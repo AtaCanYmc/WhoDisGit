@@ -53,13 +53,13 @@
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="./assets/network-light.webp" />
-    <img src="./assets/network-dark.webp" alt="Network view of the fictional demo profile: groups of accounts with their counts on the left, the searchable list on the right" width="100%" />
+    <img src="./assets/network-dark.webp" alt="Network view of the fictional demo profile: two overlapping discs with one mark per account, and groups of accounts with their counts beside it" width="100%" />
   </picture>
 </div>
 
 | View | Content |
 | :--- | :--- |
-| **Network** | Accounts only you follow, accounts that only follow you, both ways, all followers, and everyone you follow |
+| **Network** | A figure of two overlapping discs, one mark per account, next to the lists: accounts only you follow, accounts that only follow you, both ways, all followers, and everyone you follow |
 | **Changes** | New followers, and accounts that no longer follow you, since the baseline saved in your browser |
 | **Repositories** | Stars, forks, languages and dates in a table with search, filters and four sort orders |
 | **Profile** | Profile details, public gists, main language, and an optional contribution chart |

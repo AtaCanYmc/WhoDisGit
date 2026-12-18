@@ -8,3 +8,10 @@ afterEach(async () => {
   localStorage.clear();
   window.history.replaceState({}, '', '/');
 });
+
+// jsdom has no layout, so there is nothing to observe.
+globalThis.ResizeObserver ??= class {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+};

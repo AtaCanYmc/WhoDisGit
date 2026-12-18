@@ -2,7 +2,7 @@
 
 # Motion
 
-Status: proposal. Motion explains a change or answers an action. Nothing moves while the page is idle.
+Status: the comparison below is in the app since U4. The rest is a proposal for U5. Motion explains a change or answers an action. Nothing moves while the page is idle.
 
 | Token | Duration | Use |
 | :--- | ---: | :--- |
@@ -26,16 +26,15 @@ Each step is tied to real data. Nothing is delayed to finish an animation. [Stil
 | 4 | Both lists complete | Discs slide together. Marks for the same account meet and become solid. |
 | 5 | Result | The index and filters work as soon as the data exists, also during step 4. |
 
-Steps 4 and 5 are prototyped in `dashboard.html?merge=1`. Steps 1 to 3 are design only.
+All steps are in the app, with [stills](evidence/u4-comparison.webp) and a [recording](evidence/u4-comparison.webm). The name appears with the result, not in step 2. The comparison runs once per analysis, not again after a visit to another view.
 
 | Case | Behavior |
 | :--- | :--- |
 | Cancel | Marks stop and the page returns to the form. |
-| Error | Rings stay empty. The message replaces the progress text. |
+| Error | The message replaces the figure. |
 | Incomplete list | Discs stay apart, the missing one is dashed, and the relations read "Unknown". [Still](evidence/workspace-incomplete.webp) |
 | New search | The running animation is cancelled with its request. |
 | Reduced motion | The final state appears at once. Progress stays as text. |
-| More than 1,500 accounts | The final state appears at once, because pairing marks gets slow. |
 
 ## Other motion
 
@@ -43,4 +42,4 @@ Highlight by fading the other relations. Crosshairs appear at once. Theme change
 
 ## Technique
 
-CSS for states, and `requestAnimationFrame` for the figure. View Transitions can be tried in U5 for the step from landing page to workspace, as an enhancement only. No animation library is needed so far. See [Performance budget](PERFORMANCE_BUDGET.md).
+CSS for states and for the figure. View Transitions can be tried in U5 for the step from landing page to workspace, as an enhancement only. No animation library is needed so far. See [Performance budget](PERFORMANCE_BUDGET.md).

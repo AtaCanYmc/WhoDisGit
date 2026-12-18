@@ -226,6 +226,20 @@ export interface TranslationSchema {
   loadFailedTitle: string;
   loadFailedText: string;
   reload: string;
+
+  // Constellation
+  discFollowers: (count: string) => string;
+  discFollowing: (count: string) => string;
+  networkFigureAlt: (followers: string, following: string, mutual: string) => string;
+  figureApartAlt: (followers: string, following: string) => string;
+  figureHint: string;
+  figureGroupedHint: (count: string) => string;
+  figureApartHint: string;
+  relationFollowingShort: string;
+  showInFigure: string;
+  zoomIn: string;
+  zoomOut: string;
+  zoomReset: string;
 }
 
 export const translations: Record<Language, TranslationSchema> = {
@@ -436,6 +450,19 @@ export const translations: Record<Language, TranslationSchema> = {
     loadFailedTitle: 'Uygulamanın bir bölümü yüklenemedi',
     loadFailedText: 'Bağlantınız kesilmiş veya yeni bir sürüm yayımlanmış olabilir. Sayfayı yeniden yükleyin.',
     reload: 'Yeniden yükle',
+
+    discFollowers: (count) => `Takipçi: ${count}`,
+    discFollowing: (count) => `Takip edilen: ${count}`,
+    networkFigureAlt: (followers, following, mutual) => `İç içe geçen iki daire: ${followers}, ${following}, karşılıklı: ${mutual}. Listeler aynı hesapları içerir.`,
+    figureApartAlt: (followers, following) => `Ayrı duran iki daire: ${followers}, ${following}. Kaç hesabın ortak olduğu bilinmiyor.`,
+    figureHint: 'Her işaret bir hesaptır. Alanlar sayıları gösterir, konumun anlamı yoktur. Kim olduğunu görmek için bir işaret seçin.',
+    figureGroupedHint: (count) => `Her işaret yaklaşık ${count} hesabı temsil eder. Alanlar sayıları gösterir, konumun anlamı yoktur. Tek tek hesaplar listededir.`,
+    figureApartHint: 'Listeler eksik olduğu için ortak hesaplar bilinmiyor ve daireler ayrı duruyor. Her gri işaret yüklenmiş bir hesaptır, boş alan yüklenmemiş olanları gösterir.',
+    relationFollowingShort: 'Siz takip ediyorsunuz. O sizi takip etmiyor.',
+    showInFigure: 'Şekilde göster',
+    zoomIn: 'Yakınlaştır',
+    zoomOut: 'Uzaklaştır',
+    zoomReset: 'Tüm şekli göster',
   },
   en: {
     usernameLabel: 'GitHub Username',
@@ -644,6 +671,19 @@ export const translations: Record<Language, TranslationSchema> = {
     loadFailedTitle: 'Part of the app could not be loaded',
     loadFailedText: 'The connection may have dropped, or a new version was released. Reload the page.',
     reload: 'Reload',
+
+    discFollowers: (count) => `Followers: ${count}`,
+    discFollowing: (count) => `Followed: ${count}`,
+    networkFigureAlt: (followers, following, mutual) => `Two overlapping discs: ${followers}, ${following}, both ways: ${mutual}. The lists contain the same accounts.`,
+    figureApartAlt: (followers, following) => `Two separate discs: ${followers}, ${following}. How many accounts they share is unknown.`,
+    figureHint: 'Each mark is one account. Areas show the counts, and position has no meaning. Select a mark to see who it is.',
+    figureGroupedHint: (count) => `Each mark stands for about ${count} accounts. Areas show the counts, and position has no meaning. The list has every account.`,
+    figureApartHint: 'The discs stay apart because a list is incomplete and the overlap is unknown. Gray marks are loaded accounts, and empty space stands for the rest.',
+    relationFollowingShort: 'You follow them. They do not follow you.',
+    showInFigure: 'Show in figure',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    zoomReset: 'Show the whole figure',
   },
   es: {
     usernameLabel: 'Usuario de GitHub',
@@ -852,6 +892,19 @@ export const translations: Record<Language, TranslationSchema> = {
     loadFailedTitle: 'No se pudo cargar una parte de la aplicación',
     loadFailedText: 'Puede que se haya cortado la conexión o que haya una versión nueva. Recarga la página.',
     reload: 'Recargar',
+
+    discFollowers: (count) => `Seguidores: ${count}`,
+    discFollowing: (count) => `Seguidos: ${count}`,
+    networkFigureAlt: (followers, following, mutual) => `Dos discos superpuestos: ${followers}, ${following}, en ambos sentidos: ${mutual}. Las listas contienen las mismas cuentas.`,
+    figureApartAlt: (followers, following) => `Dos discos separados: ${followers}, ${following}. No se sabe cuántas cuentas comparten.`,
+    figureHint: 'Cada marca es una cuenta. Las áreas muestran las cantidades y la posición no significa nada. Elige una marca para ver quién es.',
+    figureGroupedHint: (count) => `Cada marca representa unas ${count} cuentas. Las áreas muestran las cantidades y la posición no significa nada. La lista contiene todas las cuentas.`,
+    figureApartHint: 'Los discos están separados porque falta parte de una lista y no se sabe cuánto se superponen. Las marcas grises son cuentas cargadas y el espacio vacío representa el resto.',
+    relationFollowingShort: 'Tú sigues la cuenta. La cuenta no te sigue.',
+    showInFigure: 'Mostrar en la figura',
+    zoomIn: 'Acercar',
+    zoomOut: 'Alejar',
+    zoomReset: 'Mostrar toda la figura',
   },
   de: {
     usernameLabel: 'GitHub-Benutzername',
@@ -1060,6 +1113,19 @@ export const translations: Record<Language, TranslationSchema> = {
     loadFailedTitle: 'Ein Teil der App konnte nicht geladen werden',
     loadFailedText: 'Vielleicht war die Verbindung weg, oder es gibt eine neue Version. Lade die Seite neu.',
     reload: 'Neu laden',
+
+    discFollowers: (count) => `Follower: ${count}`,
+    discFollowing: (count) => `Gefolgt: ${count}`,
+    networkFigureAlt: (followers, following, mutual) => `Zwei sich überlappende Kreise: ${followers}, ${following}, gegenseitig: ${mutual}. Die Listen enthalten dieselben Konten.`,
+    figureApartAlt: (followers, following) => `Zwei getrennte Kreise: ${followers}, ${following}. Wie viele Konten sie gemeinsam haben, ist unbekannt.`,
+    figureHint: 'Jede Markierung ist ein Konto. Die Flächen zeigen die Anzahl, die Position hat keine Bedeutung. Wähle eine Markierung, um zu sehen, wer es ist.',
+    figureGroupedHint: (count) => `Jede Markierung steht für etwa ${count} Konten. Die Flächen zeigen die Anzahl, die Position hat keine Bedeutung. Die Liste enthält jedes Konto.`,
+    figureApartHint: 'Die Kreise bleiben getrennt, weil eine Liste unvollständig und die Überschneidung unbekannt ist. Graue Markierungen sind geladene Konten, leere Fläche steht für den Rest.',
+    relationFollowingShort: 'Du folgst dem Konto. Es folgt dir nicht.',
+    showInFigure: 'In der Grafik zeigen',
+    zoomIn: 'Vergrößern',
+    zoomOut: 'Verkleinern',
+    zoomReset: 'Ganze Grafik zeigen',
   },
   fr: {
     usernameLabel: 'Nom d\'utilisateur GitHub',
@@ -1268,5 +1334,18 @@ export const translations: Record<Language, TranslationSchema> = {
     loadFailedTitle: 'Une partie de l’application n’a pas pu être chargée',
     loadFailedText: 'La connexion a peut-être été coupée, ou une nouvelle version est sortie. Rechargez la page.',
     reload: 'Recharger',
+
+    discFollowers: (count) => `Abonnés : ${count}`,
+    discFollowing: (count) => `Suivis : ${count}`,
+    networkFigureAlt: (followers, following, mutual) => `Deux disques qui se chevauchent : ${followers}, ${following}, dans les deux sens : ${mutual}. Les listes contiennent les mêmes comptes.`,
+    figureApartAlt: (followers, following) => `Deux disques séparés : ${followers}, ${following}. Le nombre de comptes en commun est inconnu.`,
+    figureHint: 'Chaque marque est un compte. Les surfaces indiquent les nombres, la position n’a pas de sens. Choisissez une marque pour voir qui c’est.',
+    figureGroupedHint: (count) => `Chaque marque représente environ ${count} comptes. Les surfaces indiquent les nombres, la position n’a pas de sens. La liste contient tous les comptes.`,
+    figureApartHint: 'Les disques restent séparés, car une liste est incomplète et le recoupement inconnu. Les marques grises sont les comptes chargés, l’espace vide représente le reste.',
+    relationFollowingShort: 'Vous suivez ce compte. Il ne vous suit pas.',
+    showInFigure: 'Montrer dans la figure',
+    zoomIn: 'Zoomer',
+    zoomOut: 'Dézoomer',
+    zoomReset: 'Afficher toute la figure',
   }
 };

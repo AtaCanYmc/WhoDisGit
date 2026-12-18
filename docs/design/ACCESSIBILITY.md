@@ -4,6 +4,19 @@
 
 Target: WCAG 2.2 AA. Automated results find only part of all problems and do not prove conformance.
 
+## App after U4
+
+| Check | Result |
+| :--- | :--- |
+| Axe, same rules, 83 captured states | No issues |
+| Figure | Has a text summary. Every account, its relation and a button to show it are in the list. |
+| Selection | Announced as a status message. Focus stays on the pressed button. |
+| Panning | Pressing a place centers it, so dragging is never required (WCAG 2.5.7) |
+| Reduced motion | The comparison is skipped, tested |
+| Forced colors | Discs, marks and labels use system colors |
+
+The list now starts below the figure on phones. A test showed that it had no rows until it was scrolled near the screen, so the Tab key skipped it. The first and last rows now always exist.
+
 ## App after U3
 
 | Check | Result |

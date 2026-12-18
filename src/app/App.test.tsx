@@ -387,6 +387,55 @@ describe('links and raw mode', () => {
   });
 });
 
+describe('network figure', () => {
+  const figure = () => document.querySelector('svg[role="img"]')!;
+
+  it('describes the figure, and shows an account from the list in it', async () => {
+    serve(octo);
+    render(<App />);
+    const user = await analyze('octo');
+    expect(await screen.findByRole('img', { name: t.networkFigureAlt(t.discFollowers('2'), t.discFollowing('2'), '1') })).toBeInTheDocument();
+    expect(screen.getByText(t.figureHint)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: `${t.showInFigure}: cid` }));
+    expect(screen.getByText(t.relationFollowingShort)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `${t.showInFigure}: cid` })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(figure() as unknown as HTMLElement).getByText('cid')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: t.closeBtn }));
+    expect(screen.getByText(t.figureHint)).toBeInTheDocument();
+  });
+
+  it('finds a mutual account from either full list', async () => {
+    serve(octo);
+    render(<App />);
+    const user = await analyze('octo');
+    await screen.findByRole('list', { name: t.tabUnfollowers });
+    for (const group of [t.tabFollowers, t.tabFollowing]) {
+      await user.click(tab(group));
+      await user.click(screen.getByRole('button', { name: `${t.showInFigure}: bob` }));
+      expect(screen.getAllByText(t.relationMutualText).length).toBeGreaterThan(0);
+      expect(screen.getByRole('button', { name: `${t.showInFigure}: bob` })).toHaveAttribute('aria-pressed', 'true');
+      await user.click(screen.getByRole('button', { name: t.closeBtn }));
+    }
+  });
+
+  it('keeps the discs apart when a list is incomplete', async () => {
+    serve({ ...octo, remaining: 58, profile: { followers: 100_000 } });
+    render(<App />);
+    await analyze('octo');
+    expect(await screen.findByRole('img', { name: t.figureApartAlt(t.discFollowers('100,000'), t.discFollowing('2')) })).toBeInTheDocument();
+    expect(screen.getByText(t.figureApartHint)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: new RegExp(`^${t.showInFigure}`) })).not.toBeInTheDocument();
+  });
+
+  it('draws nothing for a profile without follows', async () => {
+    serve({ ...octo, followers: [], following: [] });
+    render(<App />);
+    await analyze('octo');
+    expect(await screen.findByText(t.noUsersMsgTab)).toBeInTheDocument();
+    expect(figure()).toBeNull();
+  });
+});
+
 describe('addresses', () => {
   const goBack = async () => {
     window.history.back();

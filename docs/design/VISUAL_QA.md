@@ -68,7 +68,19 @@ With the token options open, or with recent searches, the form is taller and cov
 | Forced colors underlined every tab, and the mark in the selected group was hard to see | System colors for both |
 | Fast Tab presses left the list (found by a test, not seen) | The neighbors of the focused row stay in the document |
 
+## Critique log for U4
+
+| Seen in the render | Change |
+| :--- | :--- |
+| Half of the figure was below the first screen on a laptop | Height limited to 42 rem |
+| "1 followers" | The labels name the list, then the number |
+| A disc with seven accounts had no room for a curved label | Straight label beside it |
+| The figure showed only one relation in color at the start, because its group was selected | All relations show until someone chooses a group |
+
 ## Open points
+
+- The name of a selected account can cover part of a disc label.
+- With the same accounts in both lists, one outline hides the other. Both labels remain.
 
 - At 1920 px, body text and bar labels look small next to the headline.
 - On phones the field comes after the figure. At 390 by 844 px it is still in the first screen. At 320 by 720 px the analyze button is too.

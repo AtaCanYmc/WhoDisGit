@@ -1,7 +1,10 @@
-import type React from 'react';
+import React, { useMemo } from 'react';
+import { layoutApart } from '../../domain/conjunction';
 import type { TranslationSchema } from '../../i18n/translations';
 import type { AnalysisProgress } from '../../services/github/analyzeProfile';
+import { PAGE_SIZE } from '../../services/github/pagination';
 import { Button } from '../../shared/components/Button';
+import { ApartMarks, figureViewBox } from '../../shared/components/ConjunctionFigure';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 
 interface Props {
@@ -41,6 +44,26 @@ export const AnalysisProgressPanel: React.FC<Props> = ({ username, progress, onC
         <Button onClick={onCancel}>{t.cancelBtn}</Button>
       </div>
       <ProgressBar percent={percent} label={t.analyzingBtn} />
+      <LoadingFigure progress={progress} />
     </div>
+  );
+};
+
+const NOTHING_LOADED = { followers: 0, following: 0 };
+
+/** The lists as they arrive, one mark per account. Decorative: the status text above says the same. */
+const LoadingFigure: React.FC<{ progress: AnalysisProgress }> = ({ progress }) => {
+  const expected = progress.stage === 'lists' ? progress.expected : null;
+  // Two equal rings until the profile says how long the lists are.
+  const plan = useMemo(() => layoutApart(expected ?? { followers: 1, following: 1 }), [expected]);
+  if (!plan) return null;
+  const loaded =
+    progress.stage === 'lists'
+      ? { followers: progress.pages.followers.done * PAGE_SIZE, following: progress.pages.following.done * PAGE_SIZE }
+      : NOTHING_LOADED;
+  return (
+    <svg viewBox={figureViewBox(plan).join(' ')} fill="none" aria-hidden="true" className="mx-auto block h-[min(48svh,26rem)] w-full max-w-4xl">
+      <ApartMarks plan={plan} loaded={loaded} />
+    </svg>
   );
 };

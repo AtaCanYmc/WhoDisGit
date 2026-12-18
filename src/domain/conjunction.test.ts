@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutConjunction, lensArea, nearestMark, REGIONS } from './conjunction';
+import { layoutApart, layoutConjunction, lensArea, MAX_MARKS, nearestMark, REGIONS, startApart } from './conjunction';
 
 describe('layoutConjunction', () => {
   it.each([
@@ -44,4 +44,40 @@ it('finds the nearest mark within reach', () => {
   const mark = plan.regions.mutual.marks[3];
   expect(nearestMark(plan, mark.x + 1, mark.y, 20)).toMatchObject({ region: 'mutual', index: 3 });
   expect(nearestMark(plan, -500, -500, 20)).toBeNull();
+});
+
+it('lets one mark stand for several accounts in very long lists, with true areas', () => {
+  const plan = layoutConjunction({ fans: 19_000, mutual: 3_000, following: 2 })!;
+  expect(plan.perMark).toBe(3);
+  expect(REGIONS.reduce((sum, region) => sum + plan.regions[region].marks.length, 0)).toBeLessThanOrEqual(MAX_MARKS);
+  expect(plan.regions.following.marks).toHaveLength(1);
+  expect((plan.followers.r / plan.following.r) ** 2).toBeCloseTo(22_000 / 3_002, 6);
+});
+
+describe('layoutApart', () => {
+  it.each([[248, 186], [1, 1], [0, 12], [5000, 3]])('never overlaps, and keeps areas true: %i and %i', (followers, following) => {
+    const plan = layoutApart({ followers, following })!;
+    expect(plan.marks.followers.marks).toHaveLength(followers);
+    expect(plan.marks.following.marks).toHaveLength(following);
+    expect(plan.following.x - plan.followers.x).toBeGreaterThan(plan.followers.r + plan.following.r);
+    expect(plan.followers.r ** 2 * following).toBeCloseTo(plan.following.r ** 2 * followers, 3);
+  });
+
+  it('has nothing to draw without accounts', () => {
+    expect(layoutApart({ followers: 0, following: 0 })).toBeNull();
+  });
+});
+
+describe('startApart', () => {
+  it.each([{ fans: 136, mutual: 112, following: 74 }, { fans: 0, mutual: 60, following: 0 }, { fans: 90, mutual: 30, following: 0 }])('separates the discs before they meet: %o', (counts) => {
+    const plan = layoutConjunction(counts)!;
+    const { x, y, scale } = startApart(plan)!;
+    const distance = Math.hypot(plan.following.x + x - (plan.followers.x - x), plan.following.y + y - (plan.followers.y - y));
+    expect(distance).toBeGreaterThan(plan.followers.r + plan.following.r);
+    expect(scale).toBeLessThanOrEqual(1);
+  });
+
+  it('has nothing to bring together without mutual follows', () => {
+    expect(startApart(layoutConjunction({ fans: 4, mutual: 0, following: 4 })!)).toBeNull();
+  });
 });

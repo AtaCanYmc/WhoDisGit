@@ -217,6 +217,24 @@
 }
 
 /* Forced colors drop backgrounds, so states that rely on a fill need system colors. */
+/* The comparison of two lists: discs slide together, and marks of the same account meet. Runs once per analysis. */
+@keyframes conjoin-scale {
+  from { transform: scale(var(--from-scale)); }
+}
+@keyframes conjoin-slide {
+  from { transform: translate(var(--from-x), var(--from-y)); }
+}
+@keyframes conjoin-arrive {
+  from, 70% { opacity: 0; }
+}
+@keyframes conjoin-leave {
+  from, 70% { opacity: 1; }
+}
+.conjoin-scale { animation: conjoin-scale 900ms cubic-bezier(0.65, 0, 0.2, 1); }
+.conjoin-slide { animation: conjoin-slide 900ms cubic-bezier(0.65, 0, 0.2, 1); }
+.conjoin-arrive { animation: conjoin-arrive 900ms linear; }
+.conjoin-leave { animation: conjoin-leave 900ms linear; opacity: 0; }
+
 @media (forced-colors: active) {
   /* Browsers replace text colors but not SVG strokes or the outline of letters. Shape still tells relations apart. */
   :root,

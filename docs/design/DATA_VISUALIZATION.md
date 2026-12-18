@@ -2,7 +2,7 @@
 
 # Data Visualization
 
-Status: proposal. Prototype: `prototypes/conjunction.js`.
+Status: the constellation is in the app since U4 (`src/domain/conjunction.ts`, `src/features/network/NetworkFigure.tsx`). The chart rules apply to later milestones.
 
 ## Developer Constellation
 
@@ -17,20 +17,20 @@ The constellation is drawn as a conjunction, not as a force-directed graph. A gr
 | Solid dot, text color | Both ways |
 | Dash, copper | You follow only |
 | Small gray dot | Relation unknown |
-| Position inside a region | No meaning. It gives the account a grid reference. |
+| Position inside a region | No meaning |
 
-Shape repeats color, so the figure works without color vision. Layout is deterministic for the same lists and size. Grid references change with the size of the map, so exports must not contain them.
+Shape repeats color, so the figure works without color vision. Layout is deterministic for the same lists and frame.
 
 ## Interaction
 
 | Need | Solution | State |
 | :--- | :--- | :--- |
-| Filter | Choice list with counts | Prototyped |
-| Select | Click a mark, or an entry of the index. Crosshairs lead to the grid. | Prototyped |
-| Search | Field above the index | Prototyped |
-| Keyboard and screen reader | The index is a list of buttons. The figure has a text summary. | Keyboard prototyped, screen reader not tested |
-| Profile preview | Panel with avatar, relation and a link to GitHub | U4 |
-| Zoom, pan, reset | Only when marks get smaller than about 6 px | U4 |
+| Filter | Choosing a group fades the other marks | Done |
+| Select | Press a mark, or "Show in figure" in the list. Crosshairs mark the account. | Done |
+| Search | Field above the list | Done |
+| Keyboard and screen reader | The list has every account and a button to show it. The figure has a text summary. | Keyboard tested, screen reader not tested |
+| Profile preview | Avatar, relation, copy and a link to GitHub below the figure | Done |
+| Zoom, pan, reset | Buttons, only when marks are closer than 14 px. Drag to pan, or press a place to center it. | Done |
 
 ## Rendering
 
@@ -47,15 +47,17 @@ Median of five runs, headless Chromium 161 on an Apple M5 Pro. The first row inc
 
 | Option | Size, gzip | Verdict |
 | :--- | ---: | :--- |
-| SVG, own code | 3.5 KB | Recommended |
+| SVG, own code | 3.5 KB | Used |
 | Canvas | None | Fallback if painting is slow on real phones |
 | D3 force, zoom, selection | 21 KB | No force layout is needed |
 | Sigma.js and Graphology | 113 KB | Built for real graphs |
 | Three.js | 130 KB | No benefit |
 
-When marks become too small, one mark stands for several accounts, and the legend must say how many.
+Above 10,000 accounts one mark stands for several, and the text below the figure says how many. Areas still follow the real counts.
 
-[Tested range](evidence/figure-range.webp): no accounts, one account, only mutuals, no mutuals, one list inside the other, and 2,000 accounts. For an empty profile the product shows text instead. Very small discs lose their curved label, so U4 needs a straight one.
+[Tested range](evidence/figure-range.webp): no accounts, one account, only mutuals, no mutuals, one list inside the other, and 2,000 accounts. For an empty profile the product shows text instead. Very small discs have a straight label. The app was rendered with [small](evidence/u4-range-small.webp) and [large](evidence/u4-range-large.webp) profiles, up to 28,000 accounts.
+
+When a list is incomplete, the discs stand apart. Their area follows the count on the profile, gray marks are the loaded accounts, and a dashed rim means that some are missing.
 
 ## Charts
 

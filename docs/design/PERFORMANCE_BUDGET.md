@@ -73,6 +73,21 @@ Scrolling a list of 10,000 accounts at 1440 px, time between frames in headless 
 
 At most 96 rows are in the document. These runs used embedded avatars. With a separate, simulated request for each avatar, the extreme flick dropped to 29 ms per frame, and 111 ms on the slowed CPU, while normal scrolling stayed at 60 frames per second. Real avatars from GitHub were not measured.
 
+## After U4
+
+Lighthouse is unchanged for the landing page and the demo: 100, 100, 100 and 92, no layout shift, Largest Contentful Paint 0.90 s on mobile and 0.24 s on desktop. JavaScript is 277.7 KB (92.6 KB gzip) for the first view and 27.9 KB (9.6 KB gzip) for the results. CSS is 35.3 KB (7.8 KB gzip).
+
+Time between frames at 390 by 844 px in headless Chromium, median and 95%:
+
+| Marks | CPU | Comparison | Dragging |
+| ---: | :--- | ---: | ---: |
+| 1,500 | Full | 16.7, 17.3 ms | 16.7, 17.4 ms |
+| 1,500 | Slowed 4 times | 16.6, 17.7 ms | 16.6, 17.7 ms |
+| 1,500 | Slowed 6 times | 16.7, 18.6 ms | 16.6, 18.0 ms |
+| 9,500 | Slowed 4 times | 16.7, 17.4 ms | 16.6, 17.5 ms |
+
+The slowest single frame of the comparison took 35 ms, 71 ms and 108 ms on the slowed CPU. A slowed desktop is not a phone: its graphics are faster. A test on a real mid-range phone is still needed.
+
 ## Landing prototype
 
 Same method, served by a plain file server without compression. It has no React, so this shows only that the design itself is cheap.

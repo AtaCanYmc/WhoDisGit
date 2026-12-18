@@ -21,6 +21,7 @@ const SHOTS = [
   ...[320, 375, 430, 1024, 1280, 1920, 2560].map((width) => ({ name: `repositories-${width}-light-de`, width, theme: 'light', lang: 'de', user: OWNER, view: 'repositories' })),
   ...['tr', 'es', 'fr'].map((lang) => ({ name: `network-390-dark-${lang}`, width: 390, theme: 'dark', lang, user: OWNER })),
   ...['loading', 'partial', 'limited'].flatMap((mode) => [1440, 390].flatMap((width) => ['dark', 'light'].map((theme) => ({ name: `${mode}-${width}-${theme}`, width, theme, user: OWNER, mode })))),
+  ...[1440, 390].flatMap((width) => ['dark', 'light'].map((theme) => ({ name: `selected-${width}-${theme}`, width, theme, user: OWNER, locate: true }))),
   { name: 'partial-repositories', width: 1440, theme: 'dark', user: OWNER, mode: 'partial', view: 'repositories' },
   { name: 'not-found', width: 1440, theme: 'dark', user: 'nobody-here' },
   { name: 'raw', width: 1440, theme: 'dark', user: OWNER, query: '&raw=1' },
@@ -38,7 +39,7 @@ const report = [];
 async function capture(shot) {
   const { name, width, theme, lang = 'en', mode } = shot;
   if (process.argv[3] && !name.includes(process.argv[3])) return;
-  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   const page = await context.newPage();
   await serveFakeGithub(page, mode);
   const baseline = shot.baseline
@@ -63,6 +64,7 @@ async function capture(shot) {
   if (shot.options) await page.locator('button[aria-controls=analysis-options]').click();
   if (shot.settings) await page.locator('header button').last().click();
   if (shot.demo) await page.getByRole('button', { name: 'Open the demo profile' }).first().click();
+  if (shot.locate) await page.getByRole('button', { name: /^Show in figure/ }).nth(3).click();
   if (shot.search) await page.locator('main input[type=search]').fill(shot.search);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: !shot.settings });

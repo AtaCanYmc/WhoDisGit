@@ -17,18 +17,35 @@ export interface Mark extends Point {
 export interface Disc extends Point {
   r: number;
 }
-export interface ConjunctionPlan {
+export interface MarkGroup {
+  marks: Mark[];
+  /** Distance between neighboring marks. */
+  gap: number;
+}
+interface DiscPlan {
   width: number;
   height: number;
   followers: Disc;
   following: Disc;
-  /** `gap` is the distance between neighboring marks. */
-  regions: Record<Region, { marks: Mark[]; gap: number }>;
+  /** Accounts that one mark stands for. More than one only for very long lists. */
+  perMark: number;
+}
+export interface ConjunctionPlan extends DiscPlan {
+  regions: Record<Region, MarkGroup>;
+}
+export interface ApartPlan extends DiscPlan {
+  marks: Record<'followers' | 'following', MarkGroup>;
 }
 
 const TAU = Math.PI * 2;
 const GOLDEN_ANGLE = 2.399;
 export const CONJUNCTION_WIDTH = 1000;
+/** Above this, one mark stands for several accounts. */
+export const MAX_MARKS = 10_000;
+
+const accountsPerMark = (accounts: number): number => Math.ceil(accounts / MAX_MARKS);
+/** Never drops a relation that exists, however small. */
+const markCount = (accounts: number, perMark: number): number => (accounts === 0 ? 0 : Math.max(1, Math.round(accounts / perMark)));
 
 const isInside = (x: number, y: number, { x: cx, y: cy }: Point, r: number): boolean => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
 
@@ -51,7 +68,7 @@ function bisect(low: number, high: number, test: (value: number) => boolean): nu
 }
 
 /** Concentric rows around the disc center, spaced so that exactly `count` marks fit the region. */
-function fillRegion(count: number, disc: Disc, unitArea: number, accepts: (x: number, y: number, margin: number) => boolean): { marks: Mark[]; gap: number } {
+function fillRegion(count: number, disc: Disc, unitArea: number, accepts: (x: number, y: number, margin: number) => boolean): MarkGroup {
   if (count === 0) return { marks: [], gap: 0 };
   const placeRows = (gap: number): Mark[] => {
     const marks: Mark[] = [];
@@ -97,7 +114,8 @@ export function layoutConjunction(counts: Record<Region, number>, tilt = -14): C
 
   const followers: Disc = { x: -left * scale, y: -top * scale, r: a * scale };
   const following: Disc = { x: (dx - left) * scale, y: (dy - top) * scale, r: b * scale };
-  const unitArea = scale * scale;
+  const perMark = accountsPerMark(counts.fans + counts.mutual + counts.following);
+  const unitArea = scale * scale * perMark;
   const inFollowers = (x: number, y: number, margin: number): boolean => isInside(x, y, followers, followers.r - margin);
   const inFollowing = (x: number, y: number, margin: number): boolean => isInside(x, y, following, following.r - margin);
   return {
@@ -105,12 +123,40 @@ export function layoutConjunction(counts: Record<Region, number>, tilt = -14): C
     height: (Math.max(a, dy + b) - top) * scale,
     followers,
     following,
+    perMark,
     regions: {
-      fans: fillRegion(counts.fans, followers, unitArea, (x, y, margin) => inFollowers(x, y, margin) && !inFollowing(x, y, -margin)),
-      mutual: fillRegion(counts.mutual, following, unitArea, (x, y, margin) => inFollowers(x, y, margin) && inFollowing(x, y, margin)),
-      following: fillRegion(counts.following, following, unitArea, (x, y, margin) => inFollowing(x, y, margin) && !inFollowers(x, y, -margin)),
+      fans: fillRegion(markCount(counts.fans, perMark), followers, unitArea, (x, y, margin) => inFollowers(x, y, margin) && !inFollowing(x, y, -margin)),
+      mutual: fillRegion(markCount(counts.mutual, perMark), following, unitArea, (x, y, margin) => inFollowers(x, y, margin) && inFollowing(x, y, margin)),
+      following: fillRegion(markCount(counts.following, perMark), following, unitArea, (x, y, margin) => inFollowing(x, y, margin) && !inFollowers(x, y, -margin)),
     },
   };
+}
+
+/** Both discs side by side, for when the overlap is not known. Null when there is nobody to show. */
+export function layoutApart(counts: { followers: number; following: number }): ApartPlan | null {
+  if (counts.followers + counts.following === 0) return null;
+  const a = Math.sqrt(counts.followers / Math.PI);
+  const b = Math.sqrt(counts.following / Math.PI);
+  const scale = CONJUNCTION_WIDTH / ((a + b) * 2.15);
+  const height = 2 * Math.max(a, b) * scale;
+  const followers: Disc = { x: a * scale, y: height / 2, r: a * scale };
+  const following: Disc = { x: CONJUNCTION_WIDTH - b * scale, y: height / 2, r: b * scale };
+  const perMark = accountsPerMark(counts.followers + counts.following);
+  const fill = (count: number, disc: Disc): MarkGroup =>
+    fillRegion(markCount(count, perMark), disc, scale * scale * perMark, (x, y, margin) => isInside(x, y, disc, disc.r - margin));
+  return { width: CONJUNCTION_WIDTH, height, followers, following, perMark, marks: { followers: fill(counts.followers, followers), following: fill(counts.following, following) } };
+}
+
+/** Where the discs of a finished figure start before they slide together. Null when they do not overlap. */
+export function startApart({ width, height, followers, following, regions }: ConjunctionPlan): { x: number; y: number; scale: number } | null {
+  if (regions.mutual.marks.length === 0) return null;
+  const distance = Math.hypot(following.x - followers.x, following.y - followers.y);
+  const missing = (followers.r + following.r) * 1.06 - distance;
+  // Equal lists share one center, so any direction will do.
+  const [ux, uy] = distance < 1e-6 ? [1, 0] : [(following.x - followers.x) / distance, (following.y - followers.y) / distance];
+  const x = (ux * missing) / 2;
+  const y = (uy * missing) / 2;
+  return { x, y, scale: Math.min(width / (width + 2 * Math.abs(x)), height / (height + 2 * Math.abs(y))) };
 }
 
 export function nearestMark(plan: ConjunctionPlan, x: number, y: number, reach: number): { region: Region; index: number; mark: Mark } | null {

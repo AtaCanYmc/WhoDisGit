@@ -9,8 +9,8 @@ A milestone starts only after the previous one is approved. It is complete only 
 | [U0. Discovery and art direction](#u0-discovery-and-art-direction) | Approved 2026-12-19 | 20 min |
 | [U1. Brand and design system](#u1-brand-and-design-system) | Approved 2026-12-19 | 15 to 30 min |
 | [U2. Landing page](#u2-landing-page) | Approved 2026-12-19 | 10 to 25 min |
-| [U3. Workspace](#u3-workspace) | Ready for review | 25 to 45 min |
-| [U4. Developer Constellation](#u4-developer-constellation) | Not started | 15 to 30 min |
+| [U3. Workspace](#u3-workspace) | Approved 2026-12-19 | 25 to 45 min |
+| [U4. Developer Constellation](#u4-developer-constellation) | Ready for review | 15 to 30 min |
 | [U5. Motion and interaction](#u5-motion-and-interaction) | Not started | 10 to 25 min |
 | [U6. Mobile and browsers](#u6-mobile-and-browsers) | Not started | 15 to 30 min |
 | [U7. Production hardening](#u7-production-hardening) | Not started | 10 to 25 min |
@@ -132,7 +132,7 @@ How the work lands:
 - **Performance:** the workspace loads separately.
 - **Accessibility:** focus after analysis, table headers, announced list size.
 - **Risks:** largest milestone. Split it into shell, network and repositories if review gets hard.
-- **Status:** ready for review. Settings stay a dialog (decision 18). Screen readers, Safari, Firefox and real phones are not tested.
+- **Status:** approved on 2026-12-19 and merged. Settings stay a dialog (decision 18). Screen readers, Safari, Firefox and real phones are not tested.
 
 ## U4. Developer Constellation
 
@@ -140,19 +140,19 @@ How the work lands:
 - **Scope:** production version of the figure, selection, profile preview, zoom, transition.
 - **Dependencies:** U3. Agreement to take the graph view from J.
 - **Tasks:**
-  - [ ] Put layout in `domain` with tests, and drawing in `features/network`
-  - [ ] Replace inline style markup, which the security policy blocks
-  - [ ] Labels for very small discs, limits for very small and very large lists
-  - [ ] Zoom, pan and reset when marks are too small to hit
-  - [ ] Loading and comparison sequence tied to real progress
-  - [ ] Measure on a mid-range phone, and switch to canvas only if needed
+  - [x] Put layout in `domain` with tests, and drawing in `features/network`
+  - [x] Replace inline style markup, which the security policy blocks
+  - [x] Labels for very small discs, limits for very small and very large lists
+  - [x] Zoom, pan and reset when marks are too small to hit
+  - [x] Loading and comparison sequence tied to real progress
+  - [ ] Measure on a mid-range phone, and switch to canvas only if needed. Measured only with a slowed CPU so far, which gave no reason for canvas.
 - **Acceptance:** areas match counts within 1%, the result appears without waiting for motion, incomplete data never overlaps.
 - **Testing:** unit tests for layout, browser tests for selection, cancel and repeated search.
-- **Visual evidence:** tested range of profiles, stills and a recording of the transition.
+- **Visual evidence:** [workspace](docs/design/evidence/u4-network.webp), [small profiles](docs/design/evidence/u4-range-small.webp), [large and incomplete ones](docs/design/evidence/u4-range-large.webp), [stills of the comparison](docs/design/evidence/u4-comparison.webp), [recording](docs/design/evidence/u4-comparison.webm), [phones](docs/design/evidence/u4-phones.webp), [forced colors](docs/design/evidence/u4-forced-colors.webp).
 - **Performance:** under 16 ms per frame with 1,500 marks on a mid-range phone.
 - **Accessibility:** the index gives the same information. Reduced motion shows the final state.
 - **Risks:** people may read meaning into positions. The legend must explain the figure.
-- **Status:** not started.
+- **Status:** ready for review. The performance goal is not confirmed on a real phone.
 
 ## U5. Motion and interaction
 

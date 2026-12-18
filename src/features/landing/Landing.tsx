@@ -182,7 +182,7 @@ const Relations: React.FC<{ labels: Record<Region, string>; number: NumberFormat
     <section className={`${sectionClass} grid items-center gap-x-18 gap-y-10 bg-surface wide:grid-cols-[7fr_5fr]`}>
       <figure className="space-y-4">
         {platePlan && (
-          <ConjunctionFigure plan={platePlan} label={t.figureAlt(followerCount, followingCount, number(counts.mutual))} highlight={highlight} className="mx-auto block w-full max-w-3xl" />
+          <ConjunctionFigure plan={platePlan} label={t.figureAlt(followerCount, followingCount, number(counts.mutual))} highlight={highlight && [highlight]} className="mx-auto block w-full max-w-3xl" />
         )}
         <figcaption className="mx-auto flex max-w-3xl flex-wrap justify-between gap-x-6 text-small font-semibold">
           <span>{t.followersCount(followerCount)}</span>
