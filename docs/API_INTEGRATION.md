@@ -1,135 +1,71 @@
-<!-- well-document · audit scorecard: G1:5 G2:5 G3:5 G4:5 G5:5 G6:5 · STATUS: PASS -->
-
 [← Back to Documentation Index](README.md) · [Root Repository](../README.md)
 
-# GitHub API Integration Guide
+# GitHub API Integration
 
-This document defines the REST API integration protocols, endpoint parameters, rate-limit governance, and pagination mechanics used by WhoDisGit.
+All requests are `GET` requests to `https://api.github.com`, made by `src/services/github`. The client refuses any other origin, including in `Link` headers.
 
----
+## Endpoints
 
-## Table of Contents
+| Endpoint | Purpose |
+| :--- | :--- |
+| `/users/{username}` | Profile and expected list sizes |
+| `/users/{login}/followers` | Followers |
+| `/users/{login}/following` | Followed accounts |
+| `/users/{login}/repos?type=owner&sort=updated` | Public repositories |
 
-- [API Provider & Protocols](#api-provider--protocols)
-- [Endpoints Consumed](#endpoints-consumed)
-- [HTTP Request Headers](#http-request-headers)
-- [Pagination Strategy](#pagination-strategy)
-- [Rate Limit Governance](#rate-limit-governance)
-  - [Quotas & Tiers](#quotas--tiers)
-  - [Header Extraction](#header-extraction)
-- [Deep Linking & URL Parameters](#deep-linking--url-parameters)
+Lists use `per_page=100`. An expected count of zero costs no request.
 
----
+## Headers
 
-## API Provider & Protocols
+| Header | Value |
+| :--- | :--- |
+| `Accept` | `application/vnd.github+json` |
+| `X-GitHub-Api-Version` | `2022-11-28` |
+| `Authorization` | `Bearer {token}`, only when a token was entered |
+| `If-None-Match` | Stored ETag, on repeated requests |
 
-WhoDisGit queries the official **GitHub REST API v3** over HTTPS. All requests originate directly from the user's browser runtime using standard `window.fetch`.
+Requests omit cookies and the referrer.
 
-- Base API URL: `https://api.github.com`
-- Content Type: `application/json`
-- Supported HTTP Method: `GET`
+## Pagination
 
----
+The first response's `Link` header gives the number of pages. The remaining pages load in parallel, and the client then follows `next` links until none is left. Page length never decides where a list ends. Repeated entries, which appear when a list changes during the run, are removed by ID.
 
-## Endpoints Consumed
+## Limits
 
-| Endpoint | Purpose | Query Parameters | Response Model |
-| :--- | :--- | :--- | :--- |
-| `/users/{username}` | Resolves account existence and overall statistics. | None | `GithubProfile` |
-| `/users/{username}/followers` | Fetches the accounts following the user. | `per_page=100`, `page={n}` | `GithubSimpleUser[]` |
-| `/users/{username}/following` | Fetches the accounts followed by the user. | `per_page=100`, `page={n}` | `GithubSimpleUser[]` |
-| `/users/{username}/repos` | Fetches public repositories for metric aggregation. | `per_page=100`, `page={n}`, `type=public` | `GithubRepo[]` |
+| Setting | Value |
+| :--- | :--- |
+| Parallel requests | 4 |
+| Attempts per request | 3 |
+| Timeout per attempt | 30 seconds |
+| Backoff | Random wait of up to 0.5 s, then 1 s |
+| Longest automatic wait for a secondary limit | 60 seconds |
+| Cached responses | 300, in memory only |
 
----
+**Budget.** Before loading lists, the client compares the required pages with `X-RateLimit-Remaining`. A follower or following list that cannot finish is skipped, because a partial one proves little and would use up the quota. Repositories may load partially.
 
-## HTTP Request Headers
+**ETags.** GitHub does not count a `304` response against the quota when the request is authenticated. Anonymous requests still count.
 
-Every outbound request includes explicit compatibility and content negotiation headers:
+## Errors
 
-```typescript
-const headers: Record<string, string> = {
-  'Accept': 'application/vnd.github.v3+json',
-  'X-GitHub-Api-Version': '2022-11-28'
-};
+| Kind | Cause | Retried |
+| :--- | :--- | :--- |
+| `not_found` | 404 | No |
+| `unauthorized` | 401 | No |
+| `forbidden` | 403 without signs of a rate limit | No |
+| `rate_limited` | 403 or 429 with no quota left | No. The interface shows a countdown. |
+| `secondary_rate_limited` | 429, `Retry-After`, or a secondary limit message | Yes, after the requested wait |
+| `server`, `network` | 5xx or a failed connection | Yes, with backoff |
+| `invalid_response` | Unexpected content or origin | No |
 
-if (pat && pat.trim().length > 0) {
-  headers['Authorization'] = `Bearer ${pat.trim()}`;
-}
-```
+A profile error ends the analysis. A list error keeps the pages already read and marks that dataset as partial.
 
-### Header Descriptions
+## Deep links
 
-- `Accept`: Pins the response payload schema to the v3 JSON specification.
-- `X-GitHub-Api-Version`: Enforces consistent date handling and field formatting.
-- `Authorization`: Conditionally attached when a Personal Access Token (PAT) is supplied.
+| Parameter | Meaning |
+| :--- | :--- |
+| `username` (or `user`) | Analyze this account on load |
+| `raw=1` | Show the result as JSON |
 
----
+`pat`, `token` and `access_token` are removed from the address without being used.
 
-## Pagination Strategy
-
-GitHub restricts list endpoints to a maximum of 100 items per request (`per_page=100`). High-follower profiles require sequential page traversal:
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User as Client
-    participant App as WhoDisGit
-    participant GH as GitHub REST API
-
-    User->>App: Enter handle "torvalds"
-    App->>GH: GET /users/torvalds
-    GH-->>App: 200 OK (followers: 215, following: 0)
-    Note over App: Computes total pages needed: ceil(215 / 100) = 3 pages
-    App->>GH: GET /users/torvalds/followers?per_page=100&page=1
-    GH-->>App: 200 OK (100 items)
-    App->>GH: GET /users/torvalds/followers?per_page=100&page=2
-    GH-->>App: 200 OK (100 items)
-    App->>GH: GET /users/torvalds/followers?per_page=100&page=3
-    GH-->>App: 200 OK (15 items)
-    Note over App: Aggregate lists and compute set differences
-    App->>User: Display rendered relationship dashboard
-```
-
-The application checks the returned item array length on each request. If an array returns fewer than 100 items, pagination terminates immediately without firing extra requests.
-
----
-
-## Rate Limit Governance
-
-### Quotas & Tiers
-
-GitHub enforces rate limits based on client IP or token identity:
-
-| Tier | Authentication State | Request Quota | Scope Requirement |
-| :--- | :--- | :--- | :--- |
-| **Public / Anonymous** | No token provided | 60 requests per hour per client IP | None |
-| **Personal Access Token** | Valid fine-grained or classic PAT | 5,000 requests per hour per account | Read-only public data (no scopes required) |
-
-### Header Extraction
-
-When an API response returns an HTTP 403 Forbidden status code, the response headers are parsed to extract rate limit telemetry:
-
-```typescript
-const rateLimitRemaining = response.headers.get('x-ratelimit-remaining');
-const rateLimitResetUnix = response.headers.get('x-ratelimit-reset');
-
-if (rateLimitRemaining === '0' || response.status === 403) {
-  const resetDate = new Date(parseInt(rateLimitResetUnix || '0', 10) * 1000);
-  const formattedResetTime = resetDate.toLocaleTimeString();
-  // Display rate-limit notification with calculated reset timestamp
-}
-```
-
----
-
-## Deep Linking & URL Parameters
-
-WhoDisGit supports direct execution through URL query parameters for bookmarking and automated workflows:
-
-| Parameter | Type | Default | Description | Example |
-| :--- | :--- | :--- | :--- | :--- |
-| `username` | String | None | Target GitHub account handle to query on component mount. | `?username=torvalds` |
-| `pat` | String | None | Personal Access Token applied to authorization headers. | `?pat=ghp_example` |
-| `raw` | Integer | `0` | If set to `1`, renders the raw JSON payload viewer with one-click copy. | `?raw=1` |
-
-Parameters are parsed on initial mount using `window.location.search`. If a valid `username` is provided, data fetching begins automatically.
+In raw mode, `null` means that a value cannot be known from the collected data. The `datasets` object reports the completeness of each list.

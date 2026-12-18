@@ -1,74 +1,74 @@
-import React, { useEffect } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { X, Sun, Moon, Check } from 'lucide-react';
-import type { ThemeMode, Language } from '../types/github';
-import { translations } from '../i18n/translations';
-import { APP_VERSION } from '../version';
+import { translations } from '../../i18n/translations';
+import type { Language, ThemeMode } from '../../types/github';
+import { APP_VERSION } from '../../version';
+import { LocalDataSection } from './LocalDataSection';
 
 interface SettingsModalProps {
-  isOpen: boolean;
   onClose: () => void;
   theme: ThemeMode;
   onThemeChange: (newTheme: ThemeMode) => void;
   lang: Language;
   onLanguageChange: (newLang: Language) => void;
+  onLocalDataDeleted: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
-  isOpen,
   onClose,
   theme,
   onThemeChange,
   lang,
-  onLanguageChange
+  onLanguageChange,
+  onLocalDataDeleted
 }) => {
   const t = translations[lang];
 
-  // Close on Escape key press
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  if (!isOpen) return null;
+  // showModal() provides the focus trap, Escape handling and focus restoration.
+  // A layout effect, because close() restores focus only while the dialog is still attached.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
       aria-labelledby="settings-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs overscroll-contain animate-fade-in"
-      onClick={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="m-auto w-[calc(100%-2rem)] max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overscroll-contain backdrop:bg-slate-950/60"
     >
-      <div
-        className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl overflow-hidden p-6 space-y-6 overscroll-contain"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="p-6 space-y-6">
         {/* Modal Header */}
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div>
             <div className="flex items-center gap-2">
-              <h3
+              <h2
                 id="settings-modal-title"
                 className="text-base font-semibold text-slate-900 dark:text-slate-100"
               >
                 {t.settingsTitle}
-              </h3>
+              </h2>
               <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                 v{APP_VERSION}
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               {t.settingsDesc}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-100"
+            className="p-1 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-100"
             aria-label={t.closeBtn}
           >
             <X className="w-4 h-4" />
@@ -77,13 +77,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Section 1: Theme */}
         <div className="space-y-2.5">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h3 className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             {t.themeSection}
-          </label>
+          </h3>
           <div className="grid grid-cols-2 gap-2.5">
             {/* Dark Theme Button */}
             <button
               type="button"
+              aria-pressed={theme === 'dark'}
               onClick={() => onThemeChange('dark')}
               className={`p-3 rounded-lg border text-left flex items-center justify-between transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-100 ${
                 theme === 'dark'
@@ -101,6 +102,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {/* Light Theme Button */}
             <button
               type="button"
+              aria-pressed={theme === 'light'}
               onClick={() => onThemeChange('light')}
               className={`p-3 rounded-lg border text-left flex items-center justify-between transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-100 ${
                 theme === 'light'
@@ -119,9 +121,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Section 2: Language */}
         <div className="space-y-2.5">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h3 className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             {t.languageSection}
-          </label>
+          </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {[
               { code: 'tr' as const, native: 'Türkçe' },
@@ -133,6 +135,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 key={l.code}
                 type="button"
+                aria-pressed={lang === l.code}
                 onClick={() => onLanguageChange(l.code)}
                 className={`p-2.5 rounded-lg border text-left flex items-center justify-between transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-100 ${
                   lang === l.code
@@ -152,6 +155,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
         </div>
 
+        <LocalDataSection onDeleted={onLocalDataDeleted} t={t} />
+
         {/* Modal Footer */}
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
           <button
@@ -163,8 +168,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 };
-
-export default SettingsModal;

@@ -7,12 +7,12 @@
 # WhoDisGit: GitHub Unfollowers and Profile Analytics Dashboard
 
 <div align="center">
-  <a href="https://github.com/AtaCanYmc/WhoDisGit/releases"><img src="https://img.shields.io/badge/version-1.1.0?style=flat" alt="Version 1.0.0" /></a> <!-- x-release-please-version -->
+  <a href="https://github.com/AtaCanYmc/WhoDisGit/releases"><img src="https://img.shields.io/static/v1?label=version&message=1.1.0&color=blue&style=flat" alt="Latest version" /></a> <!-- x-release-please-version -->
   <a href="https://github.com/AtaCanYmc/WhoDisGit/actions/workflows/ci.yml"><img src="https://github.com/AtaCanYmc/WhoDisGit/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/React-18.3-61DAFB?style=flat&logo=react&logoColor=black" alt="React" />
-  <img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/TypeScript-7-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/Vite-5.4-646CFF?style=flat&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Vite-6.4-646CFF?style=flat&logo=vite&logoColor=white" alt="Vite" />
   <img src="https://img.shields.io/badge/GitHub_API-v3-181717?style=flat&logo=github&logoColor=white" alt="GitHub API" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat" alt="License: MIT" /></a>
 </div>
@@ -57,34 +57,31 @@ The application runs entirely within the client browser. No user data, credentia
 
 ```mermaid
 flowchart TD
-    User(["Client Browser"]) -->|"Input Target User and Optional PAT"| AppState["Vite / React State Engine"]
-    AppState -->|"Paginated REST Requests"| GitHubAPI[("GitHub REST API v3")]
-    GitHubAPI -->|"JSON Response Stream"| AppState
-    AppState -->|"Compute Set Differences O(1)"| DiffEngine["Relationship Diff Engine"]
-    DiffEngine --> Views["Dashboard Segment Views"]
-    Views --> Tab1["Unfollowers: Following without Followback"]
-    Views --> Tab2["Fans: Followers not Followed"]
-    Views --> Tab3["Mutuals: Mutual Follow Connections"]
-    Views --> Tab4["Repository Explorer and Stargazers"]
-    Views --> ExportModule["CSV and JSON Exporters"]
-    AppState -.->|"Optional Credential Persistence"| LocalStore[("Browser LocalStorage")]
+    User(["Browser"]) -->|"Username, optional token"| App["React interface"]
+    App --> Engine["GitHub API engine"]
+    Engine -->|"GET requests"| GitHub[("GitHub REST API")]
+    GitHub --> Engine
+    Engine -->|"Datasets with completeness"| Domain["Relationships, metrics, snapshots"]
+    Domain --> App
+    App --> Export["CSV, JSON, Markdown, NDJSON"]
+    App <-->|"Preferences and snapshots, never tokens"| Storage[("localStorage")]
 ```
 
 ---
 
 ## Features
 
-- **Reciprocal Matching Engine**: Computes non-reciprocal relationships using hash set lookups with $O(1)$ complexity.
-- **Paginated GitHub API Traversal**: Automatically paginates through follower lists (`per_page=100`) for high-volume profiles.
-- **Stargazer Aggregation**: Summarizes star counts across all public repositories in real time.
-- **Authentication Flexibility**: Operates anonymously with standard quotas (60 requests/hour) or with an optional Personal Access Token (5,000 requests/hour).
-- **Zero Remote Telemetry**: Runs client-side. Sensitive tokens reside solely in volatile browser memory or `localStorage`.
-- **Deep Linking and Raw Output Mode**: Supports URL parameter prefilling (`?username=&pat=`) and an embedded JSON data viewer (`&raw=1`).
-- **Repository Explorer**: Real-time keyword search, fork filtering, primary language tags, and multi-criteria sorting by stars, update date, or name.
-- **Internationalization**: Full interface localization for English, Turkish, Spanish, German, and French.
-- **Dark and Light Theme**: Theme system powered by Tailwind CSS v4 custom variants.
-- **Tabular Data Export**: Client-side CSV and JSON export for user lists and repository datasets.
-- **PWA Ready**: Web App Manifest with maskable icons for installation on desktop and mobile platforms.
+- **Relationship analysis**: Shows who does not follow back, fans, and mutual follows, matched by GitHub ID so that renames cause no false results.
+- **Honest results**: Every list reports whether it is complete. Results that cannot be proven from partial data are withheld, not guessed.
+- **Follower changes**: Compares each analysis with a snapshot stored in your browser.
+- **Reliable API use**: Follows pagination links, respects rate limits, retries temporary failures, and can be cancelled.
+- **Optional token**: Works anonymously (60 requests per hour) or with a personal access token (5,000 per hour). The token needs no scopes and stays in memory.
+- **No telemetry**: Only GitHub is contacted. The optional contribution chart comes from a third party and loads only after you agree.
+- **Repository explorer**: Search, minimum stars, creation year, and sorting.
+- **Exports**: CSV, JSON, Markdown and NDJSON, protected against spreadsheet formula injection.
+- **Local data control**: Export, import or delete everything the app has stored.
+- **Five languages and two themes**: English, Turkish, Spanish, German and French, in dark and light.
+- **Installable**: Web app manifest with icons for desktop and mobile.
 
 ---
 
@@ -93,10 +90,10 @@ flowchart TD
 | Layer | Technology | Version | Purpose |
 | :--- | :--- | :---: | :--- |
 | **Framework** | React | 18.3 | Component hierarchy and application state |
-| **Language** | TypeScript | 5.5 | Type contracts, compile-time safety, and interfaces |
-| **Styling** | Tailwind CSS | 4.0 | Responsive design system and dark theme variants |
-| **Bundler** | Vite | 5.4 | Development server and production Rollup compilation |
-| **Icons** | Lucide React | 0.469 | Tree-shakeable SVG icon components |
+| **Language** | TypeScript | 7.1 | Type contracts, compile-time safety, and interfaces |
+| **Styling** | Tailwind CSS | 4.3 | Responsive design system and dark theme variants |
+| **Bundler** | Vite | 6.4 | Development server and production Rollup compilation |
+| **Icons** | Lucide React | 1.92 | Tree-shakeable SVG icon components |
 | **API Provider** | GitHub REST API | v3 | Data source for profiles, relationships, and repositories |
 
 ---
@@ -105,8 +102,8 @@ flowchart TD
 
 ### Prerequisites
 
-- Node.js 18.0.0 or higher
-- npm, pnpm, or yarn
+- Node.js 22.22.2 or later in the 22 series, 24.15 or later in the 24 series, or 26 and newer
+- npm
 
 ### Installation and Execution
 
@@ -143,7 +140,10 @@ make dev         # Run Vite development server
 make build       # Compile TypeScript and generate production bundle
 make preview     # Locally preview the production build
 make type-check  # Execute tsc --noEmit
-make ci          # Run CI verification (type-check and production build)
+make lint        # Run ESLint
+make test        # Run unit and integration tests
+make test-e2e    # Run browser tests
+make ci          # Run type-check, lint, tests with coverage, and build
 make clean       # Remove build output directory (dist)
 make clean-all   # Remove dist and node_modules
 make deploy      # Build and deploy to GitHub Pages
@@ -153,13 +153,12 @@ make deploy      # Build and deploy to GitHub Pages
 
 ## URL Query Parameters and Deep Linking
 
-WhoDisGit supports URL query parameters for automated query workflows and headless viewing:
+Links can open an analysis directly. Tokens are not accepted in links, because web servers and browser history record addresses.
 
 | Parameter | Type | Default | Description |
 | :--- | :--- | :---: | :--- |
 | `username` | String | None | GitHub login handle to query automatically upon mounting. |
-| `pat` | String | None | Personal Access Token to apply for GitHub API authorization headers. |
-| `raw` | Integer (`0` or `1`) | `0` | Setting to `1` renders raw API JSON payload with a one-click copy button. |
+| `raw` | Integer (`0` or `1`) | `0` | Setting to `1` shows the result as JSON with a copy button. |
 
 ### Example
 
@@ -196,13 +195,16 @@ npm run deploy
 No. Any public GitHub profile can be searched without authentication. Unauthenticated requests are subject to the GitHub IP rate limit of 60 requests per hour. Supplying a PAT with public read permissions increases this quota to 5,000 requests per hour.
 
 #### How are credentials stored and handled?
-WhoDisGit is a static web application without a backend service. Personal Access Tokens are held in browser memory during the session. If the persistence toggle is selected, the token is written to `window.localStorage`. Tokens are transmitted exclusively to `https://api.github.com` over HTTPS.
+Your token is kept in memory until you close or reload the page, and it is sent only to `https://api.github.com`. It is never saved. Releases up to 1.1 could save it in the browser, and the current version deletes any saved token at startup.
 
 #### Can I unfollow users directly from WhoDisGit?
 No. WhoDisGit is strictly read-only. Modifying follow relationships requires the `user:follow` write scope. To minimize security exposure, WhoDisGit does not request write scopes. Links are provided to open user profiles directly on GitHub.
 
 #### What happens when rate limits are exceeded?
-When GitHub returns an HTTP 403 response indicating rate limit exhaustion, the interface displays an error banner noting the reset time extracted from the `x-ratelimit-reset` response header. Providing a Personal Access Token resolves the rate limit immediately.
+The app shows when the limit resets and lets you continue with a token. Lists that your remaining quota cannot complete are skipped and marked as incomplete.
+
+#### Can WhoDisGit watch my account while it is closed?
+No. It is a static page without a server, so it sees changes only when you run an analysis.
 
 ---
 
@@ -211,8 +213,11 @@ When GitHub returns an HTTP 403 response indicating rate limit exhaustion, the i
 Detailed subsystem documentation is maintained in the [`docs/`](docs/README.md) directory:
 
 - [Documentation Index](docs/README.md): Architecture overview and technical document catalog.
-- [Architecture Specification](docs/ARCHITECTURE.md): Client-side execution model and $O(1)$ set-difference matching algorithms.
-- [GitHub API Integration](docs/API_INTEGRATION.md): REST API v3 endpoints, headers, and rate-limit governance.
+- [Engineering Audit](docs/ENGINEERING_AUDIT.md): Verified findings and their status.
+- [Architecture](docs/ARCHITECTURE.md): Layers, data completeness, identity matching and design decisions.
+- [GitHub API Integration](docs/API_INTEGRATION.md): Endpoints, pagination, rate limits and errors.
+- [Storage Schema](docs/STORAGE.md): Stored keys, snapshot format and migration.
+- [Testing](docs/TESTING.md): Test commands, layout and coverage.
 - [Theming and Internationalization](docs/THEMING_AND_I18N.md): Tailwind CSS v4 custom variants and multilingual dictionary architecture.
 - [Deployment and CI/CD Pipeline](docs/DEPLOYMENT.md): Two-stage GitHub Pages workflow and asset resolution.
 

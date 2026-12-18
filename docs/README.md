@@ -12,45 +12,13 @@ This directory contains the engineering documentation, architectural specificati
 
 | Document | Scope | Target Audience |
 | :--- | :--- | :--- |
-| [Architecture Specification](ARCHITECTURE.md) | Client-side execution model, state machine, and $O(1)$ set-difference matching algorithms. | Maintainers, Contributors |
-| [GitHub API Integration](API_INTEGRATION.md) | REST API v3 endpoints, pagination traversal, rate-limit quotas, and deep linking parameters. | Integrators, API Developers |
+| [Engineering Audit](ENGINEERING_AUDIT.md) | Verified findings, their evidence and status. | Maintainers |
+| [Architecture](ARCHITECTURE.md) | Layers, analysis flow, data completeness and decisions. | Maintainers, Contributors |
+| [Storage Schema](STORAGE.md) | Stored keys, snapshot format and migration. | Maintainers, Contributors |
+| [Testing](TESTING.md) | Commands, layout, coverage and browser tests. | Contributors |
+| [GitHub API Integration](API_INTEGRATION.md) | Endpoints, pagination, budgets, errors and deep links. | Integrators, API Developers |
 | [Theming and Internationalization](THEMING_AND_I18N.md) | Tailwind CSS v4 styling, color-scheme synchronization, and 5-locale translation dictionary architecture. | Frontend Developers, Translators |
 | [Deployment & Pipeline Guide](DEPLOYMENT.md) | GitHub Actions two-stage deployment pipeline, asset paths, and local deployment workflows. | DevOps, Maintainers |
-
----
-
-## Architecture Summary
-
-```mermaid
-flowchart LR
-    subgraph UI ["User Interface"]
-        Dashboard["Dashboard View"]
-        Settings["Settings Modal"]
-        Repos["Repository Explorer"]
-    end
-
-    subgraph State ["Client State Machine"]
-        AppState["React State Engine"]
-        Storage[("LocalStorage")]
-    end
-
-    subgraph Engine ["Computation Engine"]
-        Diff["Set Diff Engine O(1)"]
-        Exporter["CSV/JSON Exporter"]
-    end
-
-    subgraph External ["Remote API"]
-        GitHub[("GitHub REST API v3")]
-    end
-
-    UI <--> AppState
-    AppState <--> Storage
-    AppState -->|"Fetch Streams"| GitHub
-    GitHub -->|"Response Payloads"| AppState
-    AppState --> Diff
-    Diff --> UI
-    UI --> Exporter
-```
 
 ---
 

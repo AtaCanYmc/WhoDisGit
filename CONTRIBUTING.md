@@ -8,8 +8,8 @@ Contributions to WhoDisGit are welcome. To maintain codebase quality, predictabl
 
 ### Prerequisites
 
-- Node.js 18.0.0 or higher
-- npm (or compatible package manager: pnpm, yarn)
+- Node.js 24.15 or later (see `engines` in `package.json` for all supported versions)
+- npm
 - Git
 
 ### Initial Setup
@@ -26,7 +26,10 @@ npm install
 npm run dev          # Start local Vite development server
 npm run type-check   # Run TypeScript compilation check (tsc --noEmit)
 npm run build        # Build production bundle
-npm run ci           # Run verification suite (type-check + build)
+npm run lint         # Run ESLint, including the layer rules
+npm test             # Run unit and integration tests
+npm run test:e2e     # Run browser tests
+npm run ci           # Run type-check, lint, tests with coverage, and build
 ```
 
 Alternatively, use the provided `Makefile` shortcuts: `make dev`, `make type-check`, `make ci`.
@@ -80,7 +83,9 @@ WhoDisGit adheres to the [Conventional Commits](https://www.conventionalcommits.
 1. **TypeScript Rigor**: Maintain strict typing. Avoid `any`. Define interfaces and shared data contracts in `src/types/github.ts`.
 2. **Internationalization (i18n)**: Every user-facing label or status message must be defined across all 5 supported locales (`en`, `tr`, `es`, `de`, `fr`) in `src/i18n/translations.ts`.
 3. **Theme Compatibility**: Ensure styling behaves consistently across both light mode and dark mode classes (`dark:` modifier) using Tailwind CSS v4 variables.
-4. **Zero Telemetry and Sandboxing**: Never introduce network calls to third-party endpoints. API calls are restricted to the official GitHub REST API endpoints.
+4. **Tests**: Cover new behavior and bug fixes. See the [testing guide](docs/TESTING.md).
+5. **Layers**: Follow the [architecture](docs/ARCHITECTURE.md). UI code must not call `fetch` or `localStorage` directly.
+6. **Zero Telemetry and Sandboxing**: Never introduce network calls to third-party endpoints. API calls are restricted to the official GitHub REST API endpoints.
 
 ---
 

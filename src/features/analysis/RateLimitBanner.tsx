@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Clock, KeyRound, RefreshCw, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import type { TranslationSchema } from '../i18n/translations';
+import type { TranslationSchema } from '../../i18n/translations';
 
 interface RateLimitBannerProps {
   resetTimestamp: number; // Unix timestamp in seconds
@@ -73,9 +73,9 @@ export const RateLimitBanner: React.FC<RateLimitBannerProps> = ({
             {isReset ? <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" /> : <AlertTriangle className="w-5 h-5" />}
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold tracking-tight">
+            <h2 className="text-sm sm:text-base font-bold tracking-tight">
               {t.rateLimitCountdownTitle}
-            </h3>
+            </h2>
             <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
               {isReset ? t.rateLimitResetReady : t.rateLimitCountdownDesc(formatCountdown(secondsLeft))}
             </p>
@@ -85,7 +85,7 @@ export const RateLimitBanner: React.FC<RateLimitBannerProps> = ({
         {/* Live Timer Pill & Retry Action */}
         <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-amber-300/80 dark:border-amber-700 bg-white dark:bg-slate-900 font-mono text-xs font-bold text-amber-900 dark:text-amber-200 shadow-2xs">
-            <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 animate-pulse" />
+            <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 " />
             <span>{formatCountdown(secondsLeft)}</span>
           </div>
 
@@ -127,10 +127,12 @@ export const RateLimitBanner: React.FC<RateLimitBannerProps> = ({
         <div className="flex items-center gap-2">
           <input
             type="password"
+            autoComplete="off"
+            aria-label={t.patLabel}
             placeholder="ghp_xxxxxxxxxxxx"
             value={patInput}
             onChange={(e) => setPatInput(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs font-mono placeholder-amber-400/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 w-full sm:w-48"
+            className="px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs font-mono placeholder-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 w-full sm:w-48"
           />
           <button
             type="submit"

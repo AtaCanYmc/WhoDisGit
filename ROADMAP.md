@@ -1,35 +1,65 @@
 # Roadmap
 
-Development milestones and planned architectural enhancements for WhoDisGit.
+Planned and completed work for WhoDisGit. An item is checked only when it is implemented and tested. Release Please assigns version numbers, so milestones do not name them.
 
 ---
 
-## [1.0.0] - Released (2026-08-09)
+## Released
 
-- [x] Client-side GitHub REST API v3 integration with pagination (`per_page=100`).
-- [x] Set-difference calculation for unfollowers, fans, and mutual connections.
-- [x] Aggregate stargazer metrics across public repositories.
-- [x] Public repository explorer with keyword filtering, language tags, and multi-criteria sorting.
-- [x] Client-side Personal Access Token (PAT) storage with localStorage persistence toggle.
-- [x] Five-locale internationalization (English, Turkish, Spanish, German, French).
-- [x] Dark and light themes powered by Tailwind CSS v4 variables.
-- [x] CSV and JSON table export handlers.
-- [x] PWA manifest and mobile responsive assets.
-- [x] Continuous integration and automated GitHub Pages deployment pipelines.
+### [1.1.0] - 2026-11-20
 
----
+- [x] Rate limit banner with a live countdown.
+- [x] Snapshot comparison between local sessions.
+- [x] Markdown and NDJSON exports.
+- [x] Repository filters for creation year and minimum stars.
 
-## [1.1.0] - Released (2026-11-20)
+### [1.0.0] - 2026-08-09
 
-- [x] Rate limit exhaustion banner with live visual countdown timer.
-- [x] Snapshot comparison: diff follower network changes across local sessions.
-- [x] Additional table export formats (Markdown, NDJSON).
-- [x] Filter by account creation date and minimum stargazer threshold.
+- [x] Follower analysis, repository explorer, CSV and JSON exports, five languages, two themes, PWA manifest and automated deployment.
 
 ---
 
-## [1.2.0] - Backlog
+## Foundation (implemented, awaiting review)
 
-- [ ] GitHub GraphQL API v4 adapter for single-request bulk query execution.
-- [ ] Automated rate limit backoff and queuing system for high-volume follower networks.
-- [ ] Bi-directional diff view for organization members and collaborator lists.
+### A. Architecture and correctness
+
+- [x] Split the dashboard into app, feature, domain, service, storage and shared modules.
+- [x] Keep domain logic free of React, enforced by lint rules.
+- [x] Use one implementation each for exports, sanitizing and storage access.
+- [x] Prevent stale responses from replacing newer results.
+
+### B. Security and privacy
+
+- [x] Remove tokens from URLs and persistent storage.
+- [x] Ship a Content Security Policy compatible with GitHub Pages.
+- [x] Validate snapshot imports and limit their size.
+- [x] Add local data export, import and deletion.
+- [x] Ask for consent before loading the third-party contribution chart.
+
+### C. GitHub API engine
+
+- [x] `Link` header pagination, deduplication, cancellation and bounded concurrency.
+- [x] Primary and secondary rate limits, `Retry-After`, backoff with jitter, and ETag revalidation.
+- [x] Request budgets and an explicit completeness state for every dataset.
+- [ ] GraphQL adapter. Deferred until the REST engine has proven itself in production.
+
+### D. Testing and quality gates
+
+- [x] Unit, integration, accessibility and browser tests, with coverage thresholds.
+- [x] Lint, tests, audit and browser tests in CI.
+
+---
+
+## Planned
+
+| Milestone | Scope |
+| :--- | :--- |
+| E. Historical analytics | IndexedDB history with many snapshots per user, retention, growth charts and date ranges. |
+| F. Product design | Navigation between views, list virtualization, demo mode, and Lighthouse measurements. |
+| G. Developer intelligence | Profile overview that separates measured from derived metrics. |
+| H. Comparison | Two profiles side by side with shareable links. |
+| I. Repository health | Explainable checks with evidence and an "unknown" state. |
+| J. Network intelligence | Accurate terminology in the interface, graph view and watchlists. |
+| K. Reports and growth | HTML reports, profile cards, versioned export formats, and page metadata. |
+
+Each milestone starts only after the previous one has been reviewed.

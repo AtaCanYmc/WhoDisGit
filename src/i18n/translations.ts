@@ -141,6 +141,41 @@ export interface TranslationSchema {
   createdAfterFilterLabel: string;
   allStarsOption: string;
   allDatesOption: string;
+
+  // Analysis engine, data completeness and local data
+  cancelBtn: string;
+  waitingForLimit: (seconds: number) => string;
+  errForbiddenTitle: string;
+  errForbiddenMsg: string;
+  errNetworkTitle: string;
+  errNetworkMsg: string;
+  partialTitle: string;
+  partialCount: (label: string, fetched: number, expected: number) => string;
+  partialBudget: string;
+  partialFailed: string;
+  countMismatch: string;
+  relationUnavailable: string;
+  collectedAt: (date: string) => string;
+  credentialLinkIgnored: string;
+  legacyTokenRemoved: string;
+  localDataTitle: string;
+  localDataDesc: string;
+  exportSnapshots: string;
+  importSnapshots: string;
+  importSucceeded: (count: number) => string;
+  importInvalid: string;
+  importTooLarge: string;
+  storageFailed: string;
+  deleteLocalData: string;
+  deleteLocalDataConfirm: string;
+  snapshotUnverified: string;
+  snapshotSkippedPartial: string;
+  chartLoad: string;
+  chartNotice: string;
+  showToken: string;
+  hideToken: string;
+  removeRecent: (login: string) => string;
+  clearFilters: string;
 }
 
 export const translations: Record<Language, TranslationSchema> = {
@@ -152,11 +187,11 @@ export const translations: Record<Language, TranslationSchema> = {
     usernamePlaceholder: 'Örn: octocat',
     patLabel: 'Personal Access Token (PAT)',
     patOptional: '(Opsiyonel)',
-    patCreateToken: 'Token Oluştur (read:user)',
+    patCreateToken: 'Token Oluştur (yetki gerekmez)',
     patPlaceholder: 'ghp_xxxxxxxxxxxxxxxxxxxx',
     recentSearches: 'Son Aramalar:',
-    rememberMe: 'Bilgileri Hatırla',
-    rememberInfoTooltip: 'Girdiğiniz kullanıcı adı ve opsiyonel PAT bilginiz yalnızca tarayıcınızın LocalStorage havuzunda saklanır. Hiçbir sunucuya aktarılmaz veya paylaşılmaz.',
+    rememberMe: 'Kullanıcı Adını Hatırla',
+    rememberInfoTooltip: 'Yalnızca kullanıcı adı bu tarayıcıda saklanır. Token hiçbir zaman saklanmaz, sayfa kapanınca silinir.',
     clearRecords: 'Kayıtları Sil',
     analyzeBtn: 'Analizi Başlat',
     analyzingBtn: 'Analiz Ediliyor...',
@@ -218,7 +253,7 @@ export const translations: Record<Language, TranslationSchema> = {
     noUsersMsgTab: 'Bu sekmede görüntülenecek herhangi bir kullanıcı bulunmuyor.',
 
     footerRights: 'Tüm hakları saklıdır. GitHub REST API v3 kullanılarak oluşturulmuştur.',
-    footerPrivacy: 'Personal Access Token (PAT) bilgisi sadece istemci tarafında (tarayıcınızda) işlenir, hiçbir sunucuya gönderilmez.',
+    footerPrivacy: 'Token yalnızca bellekte tutulur ve yalnızca api.github.com adresine gönderilir. WhoDisGit\'in kendi sunucusu yoktur.',
 
     profileSectionTitle: 'Profil & İstatistikler',
     profileSectionSubtitle: 'Kullanıcı künyesi ve temel hesap metrikleri',
@@ -269,7 +304,41 @@ export const translations: Record<Language, TranslationSchema> = {
     minStarsFilterLabel: 'Min. Yıldız:',
     createdAfterFilterLabel: 'Oluşturulma Tarihi:',
     allStarsOption: 'Tüm Yıldızlar',
-    allDatesOption: 'Tüm Zamanlar'
+    allDatesOption: 'Tüm Zamanlar',
+
+    cancelBtn: 'İptal',
+    waitingForLimit: (seconds) => `GitHub yavaşlamamızı istedi. ${seconds} saniye bekleniyor...`,
+    errForbiddenTitle: 'Erişim Reddedildi',
+    errForbiddenMsg: 'GitHub bu isteği reddetti. Token kullanıyorsanız kuruluş veya SSO kısıtlamalarını kontrol edin.',
+    errNetworkTitle: 'Bağlantı Hatası',
+    errNetworkMsg: 'GitHub API\'ye ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.',
+    partialTitle: 'Veriler eksik',
+    partialCount: (label, fetched, expected) => `${label}: ${fetched} / ${expected} alındı.`,
+    partialBudget: 'Kalan API kotası tüm liste için yeterli değil.',
+    partialFailed: 'Bir istek başarısız oldu, bu yüzden liste yarım kaldı.',
+    countMismatch: 'GitHub\'ın bildirdiği sayı listeyle birebir aynı değil. Askıya alınmış hesaplar buna yol açabilir.',
+    relationUnavailable: 'Liste tam yüklenemediği için bu ilişki hesaplanamıyor.',
+    collectedAt: (date) => `Veri zamanı: ${date}`,
+    credentialLinkIgnored: 'Bu bağlantıda bir token vardı. Güvenlik için yok sayıldı ve adresten silindi. Token sunucu kayıtlarında kalmış olabilir, GitHub\'dan iptal edin.',
+    legacyTokenRemoved: 'Önceki sürümün bu tarayıcıda sakladığı token silindi. Tokenlar artık yalnızca bellekte tutulur.',
+    localDataTitle: 'Yerel Veriler',
+    localDataDesc: 'Tercihler, son aramalar ve anlık görüntüler yalnızca bu tarayıcıda durur.',
+    exportSnapshots: 'Anlık görüntüleri dışa aktar',
+    importSnapshots: 'Anlık görüntüleri içe aktar',
+    importSucceeded: (count) => `${count} anlık görüntü içe aktarıldı.`,
+    importInvalid: 'Bu dosya geçerli bir WhoDisGit anlık görüntüsü değil. Hiçbir şey değiştirilmedi.',
+    importTooLarge: 'Dosya 20 MB sınırını aşıyor.',
+    storageFailed: 'Tarayıcı veriyi kaydetmedi. Depolama dolu veya kapalı olabilir.',
+    deleteLocalData: 'Tüm yerel verileri sil',
+    deleteLocalDataConfirm: 'Tüm anlık görüntüler, son aramalar ve tercihler silinecek. Bu işlem geri alınamaz.',
+    snapshotUnverified: 'Bu temel görüntü eski bir sürümden geliyor ve eksik olabilir. "Yeni" listesinde eski takipçiler görünebilir.',
+    snapshotSkippedPartial: 'Veriler eksik olduğu için anlık görüntü kaydedilmedi ve karşılaştırma yapılmadı.',
+    chartLoad: 'Katkı grafiğini yükle',
+    chartNotice: 'Grafik ghchart.rshah.org adresinden gelir. Yüklerseniz bu üçüncü taraf, kullanıcı adını ve IP adresinizi görür.',
+    showToken: 'Token\'ı göster',
+    hideToken: 'Token\'ı gizle',
+    removeRecent: (login) => `${login} aramasını kaldır`,
+    clearFilters: 'Filtreleri temizle',
   },
   en: {
     heroBadge: 'GitHub Unfollowers & Profile Analytics',
@@ -279,11 +348,11 @@ export const translations: Record<Language, TranslationSchema> = {
     usernamePlaceholder: 'e.g. octocat',
     patLabel: 'Personal Access Token (PAT)',
     patOptional: '(Optional)',
-    patCreateToken: 'Create Token (read:user)',
+    patCreateToken: 'Create Token (no scopes needed)',
     patPlaceholder: 'ghp_xxxxxxxxxxxxxxxxxxxx',
     recentSearches: 'Recent Searches:',
-    rememberMe: 'Remember Info',
-    rememberInfoTooltip: 'Your username and optional PAT are stored strictly in your browser\'s LocalStorage. They are never sent or shared with any external server.',
+    rememberMe: 'Remember username',
+    rememberInfoTooltip: 'Only the username is stored in this browser. The token is never stored and is gone when you close the page.',
     clearRecords: 'Clear Records',
     analyzeBtn: 'Start Analysis',
     analyzingBtn: 'Analyzing...',
@@ -345,7 +414,7 @@ export const translations: Record<Language, TranslationSchema> = {
     noUsersMsgTab: 'There are no users to display in this tab.',
 
     footerRights: 'All rights reserved. Built using GitHub REST API v3.',
-    footerPrivacy: 'Personal Access Token (PAT) information is strictly processed client-side (in your browser) and never sent to any server.',
+    footerPrivacy: 'Your token is kept in memory and sent only to api.github.com. WhoDisGit has no server of its own.',
 
     profileSectionTitle: 'Profile & Metrics',
     profileSectionSubtitle: 'Account overview and core profile metrics',
@@ -396,7 +465,41 @@ export const translations: Record<Language, TranslationSchema> = {
     minStarsFilterLabel: 'Min. Stars:',
     createdAfterFilterLabel: 'Creation Date:',
     allStarsOption: 'All Stars',
-    allDatesOption: 'All Time'
+    allDatesOption: 'All Time',
+
+    cancelBtn: 'Cancel',
+    waitingForLimit: (seconds) => `GitHub asked us to slow down. Waiting ${seconds}s...`,
+    errForbiddenTitle: 'Access Denied',
+    errForbiddenMsg: 'GitHub refused this request. If you use a token, check its organization or SSO restrictions.',
+    errNetworkTitle: 'Connection Problem',
+    errNetworkMsg: 'Could not reach the GitHub API. Check your connection and try again.',
+    partialTitle: 'Incomplete data',
+    partialCount: (label, fetched, expected) => `${label}: ${fetched} of ${expected} loaded.`,
+    partialBudget: 'The remaining API quota is too small for the full list.',
+    partialFailed: 'A request failed, so the list was cut short.',
+    countMismatch: 'GitHub\'s reported count differs from the list. Suspended accounts can cause this.',
+    relationUnavailable: 'This cannot be worked out because the list it depends on is incomplete.',
+    collectedAt: (date) => `Data from ${date}`,
+    credentialLinkIgnored: 'This link contained a token. It was ignored and removed from the address. It may remain in server logs, so revoke it on GitHub.',
+    legacyTokenRemoved: 'A token saved in this browser by an earlier version was deleted. Tokens are now kept in memory only.',
+    localDataTitle: 'Local Data',
+    localDataDesc: 'Preferences, recent searches and snapshots are stored only in this browser.',
+    exportSnapshots: 'Export snapshots',
+    importSnapshots: 'Import snapshots',
+    importSucceeded: (count) => `Snapshots imported: ${count}.`,
+    importInvalid: 'This file is not a valid WhoDisGit snapshot export. Nothing was changed.',
+    importTooLarge: 'The file is larger than the 20 MB limit.',
+    storageFailed: 'The browser did not save the data. Storage may be full or disabled.',
+    deleteLocalData: 'Delete all local data',
+    deleteLocalDataConfirm: 'All snapshots, recent searches and preferences will be deleted. This cannot be undone.',
+    snapshotUnverified: 'This baseline comes from an older version and may be incomplete, so "new" may include earlier followers.',
+    snapshotSkippedPartial: 'No snapshot was saved or compared because the data is incomplete.',
+    chartLoad: 'Load contribution chart',
+    chartNotice: 'The chart comes from ghchart.rshah.org. Loading it shows that third party the username and your IP address.',
+    showToken: 'Show token',
+    hideToken: 'Hide token',
+    removeRecent: (login) => `Remove ${login} from recent searches`,
+    clearFilters: 'Clear filters',
   },
   es: {
     heroBadge: 'No Seguidores y Analizador de Perfil de GitHub',
@@ -406,11 +509,11 @@ export const translations: Record<Language, TranslationSchema> = {
     usernamePlaceholder: 'Ej: octocat',
     patLabel: 'Personal Access Token (PAT)',
     patOptional: '(Opcional)',
-    patCreateToken: 'Crear token (read:user)',
+    patCreateToken: 'Crear token (sin permisos)',
     patPlaceholder: 'ghp_xxxxxxxxxxxxxxxxxxxx',
     recentSearches: 'Búsquedas recientes:',
-    rememberMe: 'Recordar datos',
-    rememberInfoTooltip: 'Tu usuario y PAT opcional se guardan únicamente en el LocalStorage de tu navegador. Jamás se envían ni se comparten con servidores externos.',
+    rememberMe: 'Recordar usuario',
+    rememberInfoTooltip: 'Solo el nombre de usuario se guarda en este navegador. El token nunca se guarda y desaparece al cerrar la página.',
     clearRecords: 'Borrar registros',
     analyzeBtn: 'Iniciar análisis',
     analyzingBtn: 'Analizando...',
@@ -472,7 +575,7 @@ export const translations: Record<Language, TranslationSchema> = {
     noUsersMsgTab: 'No hay usuarios para mostrar en esta pestaña.',
 
     footerRights: 'Todos los derechos reservados. Desarrollado con GitHub REST API v3.',
-    footerPrivacy: 'Los Tokens de Acceso Personal (PAT) se procesan estrictamente en el navegador del usuario y nunca se envían a ningún servidor.',
+    footerPrivacy: 'Su token se mantiene en memoria y solo se envía a api.github.com. WhoDisGit no tiene servidor propio.',
 
     profileSectionTitle: 'Perfil y Métricas',
     profileSectionSubtitle: 'Resumen de la cuenta y métricas clave',
@@ -523,7 +626,41 @@ export const translations: Record<Language, TranslationSchema> = {
     minStarsFilterLabel: 'Estrellas mín.:',
     createdAfterFilterLabel: 'Fecha de creación:',
     allStarsOption: 'Todas las estrellas',
-    allDatesOption: 'Todo el tiempo'
+    allDatesOption: 'Todo el tiempo',
+
+    cancelBtn: 'Cancelar',
+    waitingForLimit: (seconds) => `GitHub pidió ir más despacio. Esperando ${seconds} s...`,
+    errForbiddenTitle: 'Acceso denegado',
+    errForbiddenMsg: 'GitHub rechazó la solicitud. Si usa un token, revise las restricciones de organización o SSO.',
+    errNetworkTitle: 'Problema de conexión',
+    errNetworkMsg: 'No se pudo acceder a la API de GitHub. Compruebe su conexión e inténtelo de nuevo.',
+    partialTitle: 'Datos incompletos',
+    partialCount: (label, fetched, expected) => `${label}: ${fetched} de ${expected} cargados.`,
+    partialBudget: 'La cuota restante de la API no alcanza para la lista completa.',
+    partialFailed: 'Falló una solicitud y la lista quedó incompleta.',
+    countMismatch: 'El número indicado por GitHub difiere de la lista. Puede deberse a cuentas suspendidas.',
+    relationUnavailable: 'No se puede calcular porque la lista necesaria está incompleta.',
+    collectedAt: (date) => `Datos del ${date}`,
+    credentialLinkIgnored: 'Este enlace contenía un token. Se ignoró y se quitó de la dirección. Puede seguir en registros de servidores, así que revóquelo en GitHub.',
+    legacyTokenRemoved: 'Se eliminó un token guardado en este navegador por una versión anterior. Ahora los tokens solo se guardan en memoria.',
+    localDataTitle: 'Datos locales',
+    localDataDesc: 'Las preferencias, búsquedas recientes y capturas solo se guardan en este navegador.',
+    exportSnapshots: 'Exportar capturas',
+    importSnapshots: 'Importar capturas',
+    importSucceeded: (count) => `Capturas importadas: ${count}.`,
+    importInvalid: 'Este archivo no es una exportación válida de capturas de WhoDisGit. No se cambió nada.',
+    importTooLarge: 'El archivo supera el límite de 20 MB.',
+    storageFailed: 'El navegador no guardó los datos. El almacenamiento puede estar lleno o desactivado.',
+    deleteLocalData: 'Eliminar todos los datos locales',
+    deleteLocalDataConfirm: 'Se eliminarán todas las capturas, búsquedas recientes y preferencias. No se puede deshacer.',
+    snapshotUnverified: 'Esta referencia procede de una versión anterior y puede estar incompleta, por lo que "nuevos" puede incluir seguidores antiguos.',
+    snapshotSkippedPartial: 'No se guardó ni comparó ninguna captura porque los datos están incompletos.',
+    chartLoad: 'Cargar gráfico de contribuciones',
+    chartNotice: 'El gráfico proviene de ghchart.rshah.org. Al cargarlo, ese tercero verá el nombre de usuario y su dirección IP.',
+    showToken: 'Mostrar token',
+    hideToken: 'Ocultar token',
+    removeRecent: (login) => `Quitar ${login} de las búsquedas recientes`,
+    clearFilters: 'Borrar filtros',
   },
   de: {
     heroBadge: 'GitHub Entfolger & Profil-Analytics',
@@ -533,11 +670,11 @@ export const translations: Record<Language, TranslationSchema> = {
     usernamePlaceholder: 'z. B. octocat',
     patLabel: 'Personal Access Token (PAT)',
     patOptional: '(Optional)',
-    patCreateToken: 'Token erstellen (read:user)',
+    patCreateToken: 'Token erstellen (ohne Berechtigungen)',
     patPlaceholder: 'ghp_xxxxxxxxxxxxxxxxxxxx',
     recentSearches: 'Letzte Suchen:',
-    rememberMe: 'Daten merken',
-    rememberInfoTooltip: 'Dein Benutzername und das optionale PAT werden ausschließlich im LocalStorage deines Browsers gespeichert. Sie werden niemals an externe Server übertragen.',
+    rememberMe: 'Benutzername merken',
+    rememberInfoTooltip: 'Nur der Benutzername wird in diesem Browser gespeichert. Das Token wird nie gespeichert und verschwindet beim Schließen der Seite.',
     clearRecords: 'Einträge löschen',
     analyzeBtn: 'Analyse starten',
     analyzingBtn: 'Analysiere...',
@@ -599,7 +736,7 @@ export const translations: Record<Language, TranslationSchema> = {
     noUsersMsgTab: 'In diesem Tab sind keine Benutzer vorhanden.',
 
     footerRights: 'Alle Rechte vorbehalten. Erstellt mit der GitHub REST API v3.',
-    footerPrivacy: 'Personal Access Token (PAT) werden ausschließlich im Browser verarbeitet und niemals an einen Server gesendet.',
+    footerPrivacy: 'Ihr Token bleibt im Arbeitsspeicher und wird nur an api.github.com gesendet. WhoDisGit hat keinen eigenen Server.',
 
     profileSectionTitle: 'Profil & Metriken',
     profileSectionSubtitle: 'Kontoübersicht und Profilmetriken',
@@ -650,7 +787,41 @@ export const translations: Record<Language, TranslationSchema> = {
     minStarsFilterLabel: 'Min. Sterne:',
     createdAfterFilterLabel: 'Erstellungsdatum:',
     allStarsOption: 'Alle Sterne',
-    allDatesOption: 'Gesamte Zeit'
+    allDatesOption: 'Gesamte Zeit',
+
+    cancelBtn: 'Abbrechen',
+    waitingForLimit: (seconds) => `GitHub bittet um eine Pause. Warte ${seconds} s...`,
+    errForbiddenTitle: 'Zugriff verweigert',
+    errForbiddenMsg: 'GitHub hat die Anfrage abgelehnt. Prüfen Sie bei Token-Nutzung die Organisations- oder SSO-Beschränkungen.',
+    errNetworkTitle: 'Verbindungsproblem',
+    errNetworkMsg: 'Die GitHub-API ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+    partialTitle: 'Unvollständige Daten',
+    partialCount: (label, fetched, expected) => `${label}: ${fetched} von ${expected} geladen.`,
+    partialBudget: 'Das verbleibende API-Kontingent reicht nicht für die ganze Liste.',
+    partialFailed: 'Eine Anfrage ist fehlgeschlagen, daher ist die Liste unvollständig.',
+    countMismatch: 'Die von GitHub gemeldete Anzahl weicht von der Liste ab. Gesperrte Konten können die Ursache sein.',
+    relationUnavailable: 'Dies lässt sich nicht berechnen, weil die benötigte Liste unvollständig ist.',
+    collectedAt: (date) => `Daten vom ${date}`,
+    credentialLinkIgnored: 'Dieser Link enthielt ein Token. Es wurde ignoriert und aus der Adresse entfernt. Es kann in Serverprotokollen stehen, widerrufen Sie es daher auf GitHub.',
+    legacyTokenRemoved: 'Ein von einer früheren Version in diesem Browser gespeichertes Token wurde gelöscht. Tokens bleiben jetzt nur im Arbeitsspeicher.',
+    localDataTitle: 'Lokale Daten',
+    localDataDesc: 'Einstellungen, letzte Suchen und Snapshots liegen nur in diesem Browser.',
+    exportSnapshots: 'Snapshots exportieren',
+    importSnapshots: 'Snapshots importieren',
+    importSucceeded: (count) => `Importierte Snapshots: ${count}.`,
+    importInvalid: 'Diese Datei ist kein gültiger WhoDisGit-Snapshot-Export. Es wurde nichts geändert.',
+    importTooLarge: 'Die Datei überschreitet das Limit von 20 MB.',
+    storageFailed: 'Der Browser hat die Daten nicht gespeichert. Der Speicher ist möglicherweise voll oder deaktiviert.',
+    deleteLocalData: 'Alle lokalen Daten löschen',
+    deleteLocalDataConfirm: 'Alle Snapshots, letzten Suchen und Einstellungen werden gelöscht. Das kann nicht rückgängig gemacht werden.',
+    snapshotUnverified: 'Diese Basis stammt aus einer älteren Version und ist evtl. unvollständig. "Neu" kann daher frühere Follower enthalten.',
+    snapshotSkippedPartial: 'Wegen unvollständiger Daten wurde kein Snapshot gespeichert oder verglichen.',
+    chartLoad: 'Beitragsdiagramm laden',
+    chartNotice: 'Das Diagramm kommt von ghchart.rshah.org. Beim Laden sieht dieser Dritte den Benutzernamen und Ihre IP-Adresse.',
+    showToken: 'Token anzeigen',
+    hideToken: 'Token verbergen',
+    removeRecent: (login) => `${login} aus den letzten Suchen entfernen`,
+    clearFilters: 'Filter zurücksetzen',
   },
   fr: {
     heroBadge: 'Désabonnements & Analyse de Profil GitHub',
@@ -660,11 +831,11 @@ export const translations: Record<Language, TranslationSchema> = {
     usernamePlaceholder: 'ex. octocat',
     patLabel: 'Jeton d\'accès personnel (PAT)',
     patOptional: '(Optionnel)',
-    patCreateToken: 'Créer un jeton (read:user)',
+    patCreateToken: 'Créer un jeton (sans permission)',
     patPlaceholder: 'ghp_xxxxxxxxxxxxxxxxxxxx',
     recentSearches: 'Recherches récentes :',
-    rememberMe: 'Mémoriser les données',
-    rememberInfoTooltip: 'Votre nom d\'utilisateur et votre PAT optionnel sont enregistrés uniquement dans le LocalStorage de votre navigateur. Ils ne sont jamais partagés avec des serveurs tiers.',
+    rememberMe: 'Mémoriser le nom d’utilisateur',
+    rememberInfoTooltip: 'Seul le nom d’utilisateur est stocké dans ce navigateur. Le jeton n’est jamais stocké et disparaît à la fermeture de la page.',
     clearRecords: 'Effacer les entrées',
     analyzeBtn: 'Lancer l\'analyse',
     analyzingBtn: 'Analyse en cours...',
@@ -726,7 +897,7 @@ export const translations: Record<Language, TranslationSchema> = {
     noUsersMsgTab: 'Aucun utilisateur à afficher dans cet onglet.',
 
     footerRights: 'Tous droits réservés. Conçu avec l\'API REST GitHub v3.',
-    footerPrivacy: 'Les jetons d\'accès personnels (PAT) sont traités exclusivement dans votre navigateur et ne sont jamais transmis à aucun serveur.',
+    footerPrivacy: 'Votre jeton reste en mémoire et n’est envoyé qu’à api.github.com. WhoDisGit n’a pas de serveur propre.',
 
     profileSectionTitle: 'Profil & Métriques',
     profileSectionSubtitle: 'Aperçu du compte et métriques principales',
@@ -777,6 +948,40 @@ export const translations: Record<Language, TranslationSchema> = {
     minStarsFilterLabel: 'Étoiles min. :',
     createdAfterFilterLabel: 'Date de création :',
     allStarsOption: 'Toutes les étoiles',
-    allDatesOption: 'Toutes dates'
+    allDatesOption: 'Toutes dates',
+
+    cancelBtn: 'Annuler',
+    waitingForLimit: (seconds) => `GitHub demande de ralentir. Attente de ${seconds} s...`,
+    errForbiddenTitle: 'Accès refusé',
+    errForbiddenMsg: 'GitHub a refusé la requête. Si vous utilisez un jeton, vérifiez ses restrictions d’organisation ou SSO.',
+    errNetworkTitle: 'Problème de connexion',
+    errNetworkMsg: 'Impossible de joindre l’API GitHub. Vérifiez votre connexion et réessayez.',
+    partialTitle: 'Données incomplètes',
+    partialCount: (label, fetched, expected) => `${label} : ${fetched} sur ${expected} chargés.`,
+    partialBudget: 'Le quota API restant ne suffit pas pour la liste complète.',
+    partialFailed: 'Une requête a échoué, la liste est donc tronquée.',
+    countMismatch: 'Le nombre indiqué par GitHub diffère de la liste. Des comptes suspendus peuvent en être la cause.',
+    relationUnavailable: 'Calcul impossible, car la liste nécessaire est incomplète.',
+    collectedAt: (date) => `Données du ${date}`,
+    credentialLinkIgnored: 'Ce lien contenait un jeton. Il a été ignoré et retiré de l’adresse. Il peut subsister dans des journaux de serveur : révoquez-le sur GitHub.',
+    legacyTokenRemoved: 'Un jeton enregistré dans ce navigateur par une version antérieure a été supprimé. Les jetons restent désormais uniquement en mémoire.',
+    localDataTitle: 'Données locales',
+    localDataDesc: 'Préférences, recherches récentes et captures sont stockées uniquement dans ce navigateur.',
+    exportSnapshots: 'Exporter les captures',
+    importSnapshots: 'Importer des captures',
+    importSucceeded: (count) => `Captures importées : ${count}.`,
+    importInvalid: 'Ce fichier n’est pas un export de captures WhoDisGit valide. Rien n’a été modifié.',
+    importTooLarge: 'Le fichier dépasse la limite de 20 Mo.',
+    storageFailed: 'Le navigateur n’a pas enregistré les données. Le stockage est peut-être plein ou désactivé.',
+    deleteLocalData: 'Supprimer toutes les données locales',
+    deleteLocalDataConfirm: 'Toutes les captures, recherches récentes et préférences seront supprimées. Cette action est irréversible.',
+    snapshotUnverified: 'Cette référence vient d’une ancienne version et peut être incomplète : « nouveaux » peut inclure d’anciens abonnés.',
+    snapshotSkippedPartial: 'Aucune capture n’a été enregistrée ni comparée, car les données sont incomplètes.',
+    chartLoad: 'Charger le graphique de contributions',
+    chartNotice: 'Le graphique provient de ghchart.rshah.org. En le chargeant, ce tiers voit le nom d’utilisateur et votre adresse IP.',
+    showToken: 'Afficher le jeton',
+    hideToken: 'Masquer le jeton',
+    removeRecent: (login) => `Retirer ${login} des recherches récentes`,
+    clearFilters: 'Effacer les filtres',
   }
 };
