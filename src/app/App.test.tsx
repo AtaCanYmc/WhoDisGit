@@ -42,7 +42,7 @@ async function analyze(login: string, token?: string) {
   return user;
 }
 
-const tab = (name: string): HTMLElement => within(document.getElementById('network-section')!).getByRole('button', { name: new RegExp(`^${name.replace(/[()]/g, '\\$&')}`) });
+const tab = (name: string): HTMLElement => within(document.getElementById('network-section')!).getByRole('button', { name: (label) => label.startsWith(name) });
 const networkList = (name: string): string[] =>
   within(screen.getByRole('list', { name })).getAllByRole('listitem').map((item) => item.querySelector('p')!.textContent!);
 
@@ -184,7 +184,7 @@ describe('controls', () => {
     expect(repoNames()).toEqual(['beta', 'alpha']);
     await user.click(screen.getByRole('button', { name: t.sortByName }));
     expect(repoNames()).toEqual(['alpha', 'beta']);
-    await user.click(screen.getByRole('button', { name: new RegExp(t.reposSectionTitle.replace('&', '.')) }));
+    await user.click(screen.getByRole('button', { name: (label) => label.startsWith(t.reposSectionTitle) }));
     expect(repoNames()).toEqual([]);
   });
 

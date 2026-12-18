@@ -3,6 +3,7 @@ import { expect, test as base, type Page } from '@playwright/test';
 import { translations } from '../src/i18n/translations';
 
 const t = translations.en;
+const isApiRequest = (url: string): boolean => new URL(url).origin === 'https://api.github.com';
 const user = (id: number) => ({ id, login: `user${id}`, avatar_url: `https://avatars.githubusercontent.com/u/${id}`, html_url: `https://github.com/user${id}` });
 const users = (from: number, count: number) => Array.from({ length: count }, (_, index) => user(from + index));
 
@@ -77,7 +78,7 @@ test('analyses a large network without duplicate API requests', async ({ page, r
   await open(page);
   await analyze(page);
   await expect(page.getByRole('button', { name: `${t.tabUnfollowers} 600`, exact: true })).toBeVisible();
-  const api = requests.filter((url) => url.startsWith('https://api.github.com'));
+  const api = requests.filter(isApiRequest);
   expect(api).toHaveLength(1 + 12 + 12 + 1);
   expect(new Set(api).size).toBe(api.length);
 });
@@ -98,7 +99,7 @@ test('exports what is on screen', async ({ page }) => {
 test('removes a token from the link and never sends or stores it', async ({ page, requests }) => {
   const sent: string[] = [];
   page.on('request', (request) => {
-    if (request.url().startsWith('https://api.github.com')) sent.push(JSON.stringify(request.headers()));
+    if (isApiRequest(request.url())) sent.push(JSON.stringify(request.headers()));
   });
   await open(page, '/?username=octo&pat=ghp_leakedleakedleaked&raw=0');
   await expect(page.getByText(t.credentialLinkIgnored)).toBeVisible();
