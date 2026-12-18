@@ -349,6 +349,7 @@ export default function GithubDashboard(): React.ReactElement {
             title: t.errUserNotFoundTitle,
             message: t.errUserNotFoundMsg(cleanUsername)
           });
+          return;
         } else if (userRes.status === 403) {
           const rateLimitResetHeader = userRes.headers.get('X-RateLimit-Reset');
           const resetUnix = rateLimitResetHeader ? parseInt(rateLimitResetHeader, 10) : undefined;
