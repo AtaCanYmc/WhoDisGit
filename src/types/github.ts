@@ -1,5 +1,5 @@
 /**
- * WhoDisGit - TypeScript Tip Tanımlamaları
+ * WhoDisGit - shared API and UI types
  */
 
 export type { Language } from '../i18n/translations';
@@ -46,29 +46,6 @@ export interface GithubRepo {
 
 export type RepoSortOption = 'stars' | 'forks' | 'updated' | 'name';
 
-export interface ApiError {
-  code: number;
-  title: string;
-  message: string;
-  rateLimitReset?: number; // Unix timestamp in seconds
-}
-
 export type ActiveTab = 'unfollowers' | 'fans' | 'mutuals' | 'following' | 'snapshot_lost' | 'snapshot_gained';
-export type SortOrder = 'asc' | 'desc';
 export type ExportFormat = 'csv' | 'json' | 'md' | 'ndjson';
 export type ThemeMode = 'dark' | 'light';
-
-export interface NetworkSnapshot {
-  timestamp: string; // ISO string
-  username: string;
-  followers: GithubSimpleUser[];
-  following: GithubSimpleUser[];
-}
-
-export interface SnapshotDiff {
-  previousTimestamp: string;
-  newFollowers: GithubSimpleUser[];
-  lostFollowers: GithubSimpleUser[];
-  newFollowing: GithubSimpleUser[];
-  lostFollowing: GithubSimpleUser[];
-}

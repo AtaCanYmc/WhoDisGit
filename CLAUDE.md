@@ -7,50 +7,45 @@ WhoDisGit is a purely client-side React 18 + TypeScript + Tailwind v4 SPA (Vite)
 ## Commands
 
 ```bash
-npm run dev          # Vite dev server on http://localhost:3000 (opens a browser)
-npm run type-check   # tsc --noEmit
-npm run build        # tsc && vite build -> dist/
-npm run ci           # type-check + build; run this before pushing
-npm run preview      # serve the production build
+npm run dev            # Vite dev server on http://localhost:3000 (opens a browser)
+npm run ci             # type-check, lint, tests with coverage, build; also the pre-commit hook
+npm run lint
+npm test               # unit and integration tests
+npx vitest run src/domain          # one folder or file
+npx vitest run -t "rename"         # tests by name
+npm run test:e2e       # Playwright against a fresh production build
 ```
 
-`make <target>` wraps the same scripts. There is no test runner and no linter: strict `tsc` (including `noUnusedLocals` and `noUnusedParameters`) is the only static check. The Husky pre-commit hook runs type-check and build.
-
-CI also fails on broken relative links in any `*.md` file (inline script in `.github/workflows/ci.yml`).
+Browser tests need `npx playwright install chromium` once. CI also runs `npm audit` and fails on broken relative links in any `*.md` file.
 
 Every push to `main` deploys to GitHub Pages. Vite's `base: './'` is needed because the site is served from a sub-path.
 
+`tsc` comes from `@typescript/native` (TypeScript 7). The `typescript` package is the TypeScript 6 compatibility build that `typescript-eslint` still needs. Don't merge them until it supports version 7.
+
 ## Architecture
 
-`src/components/GithubDashboard.tsx` (~1,700 lines) holds nearly everything: all app state, API calls, set computations, snapshot logic, exports, and most of the UI. The other components receive data through props; only `RepositorySection` has substantial logic of its own (repo filtering, sorting and export). There is no state library, data-fetching library or API module.
+Layers, enforced by `eslint.config.js`: `app` and `features` (React) use `services/github`, `storage`, `shared` and `domain`. `domain`, `services`, `storage`, `shared/security` and `shared/export` must not import React. UI code must not touch `fetch` or `localStorage`. Details and decisions: `docs/ARCHITECTURE.md`.
 
-Data flow, all inside `GithubDashboard`:
+Flow: `useAnalysis` runs one analysis at a time and aborts the previous one. `analyzeProfile` reads the profile, splits the remaining quota (`budget.ts`), and loads the lists through `client.ts` and `pagination.ts`. Each list is a `Dataset`. Relationships and metrics are derived from datasets and never stored.
 
-1. `runAnalysis(username, pat)` is the single entry point, called by the form and, when `?username=` is in the URL, by the mount effect. It fetches the profile, then followers, following and repos in parallel.
-2. `fetchAllPages` pages sequentially through followers/following and throws `ApiError`-shaped objects. `fetchReposAndStars` is best-effort: it swallows errors and stops at 5 pages (500 repos), so star and fork totals are partial for larger accounts.
-3. Unfollowers, fans and mutuals are never stored; they are `useMemo` derivations using `Set`s of lowercased logins. Always compare logins lowercased.
-4. `currentList` applies the active tab, search and sort. Exports write `currentList`, i.e. what the user currently sees.
+**Completeness is the central invariant.** A `Dataset` is `complete` or `partial`. `computeRelationships` returns `null` for anything a partial list cannot prove, and `null` must never be shown as zero. Partial data must never become a snapshot or be compared with one.
 
-Adding a network tab means extending `ActiveTab` in `src/types/github.ts`, the `currentList` branches, and the tab UI.
+**Identity** is the numeric GitHub ID. Logins are only a fallback when an ID is missing (`createIdentityMatcher`).
 
-**Snapshots**: the first analysis of a user saves a baseline to `localStorage` under `whodisgit_snapshot_<lowercased login>`. Later runs diff against it but do not overwrite it; only the "save baseline" button does.
+**Pagination** ends when there is no `next` link. Never infer the end from page length.
 
-**URL params**: `username`/`user`, `pat`/`token`, and `raw=1`, which replaces the dashboard with a JSON view through an early return. The token is stripped from the URL on mount and must stay out of browser history.
+**Snapshots**: one baseline per user ID, changed only by the user after the first save. Entries from release 1.1 are read but never modified (`docs/STORAGE.md`).
 
-**Rate limits**: a 403 sets `ApiError.rateLimitReset` (Unix seconds), which drives the countdown in `RateLimitBanner`. Unauthenticated quota is 60 requests/hour, and `StrictMode` runs the mount effect twice in dev, so `?username=` links cost double there.
-
-**Theme**: dark mode is a `.dark` class on `<html>` via `@custom-variant` in `src/index.css` (there is no Tailwind config file). The initial-theme logic exists twice, in an inline anti-flash script in `index.html` and in `GithubDashboard`; keep them in sync.
-
-**Export code is duplicated** in `GithubDashboard` (users) and `RepositorySection` (repos), including `sanitizeCsvCell`. A new format or a fix usually has to go in both.
+**CSP** is added to the build only (`vite.config.ts`), so check new external resources, inline scripts or inline styles with `npm run test:e2e`, not the dev server.
 
 ## Project rules
 
-- Every user-facing string goes in `src/i18n/translations.ts`: add the key to `TranslationSchema` and to all 5 locales (`tr`, `en`, `es`, `de`, `fr`). The default language is Turkish. Many code comments are in Turkish too.
-- Put shared types in `src/types/github.ts`; avoid `any`.
+- Every user-facing string goes in `src/i18n/translations.ts`, in all 5 locales (`tr`, `en`, `es`, `de`, `fr`). The default language is Turkish.
 - Style for both light and dark (`dark:`).
-- Network calls go only to `https://api.github.com`: no telemetry or other third-party endpoints. The app is read-only and must not request write scopes.
-- Persist the PAT and username only when "remember me" is on.
-- Keep the existing security guards: CSV cells through `sanitizeCsvCell` (formula injection), and user-supplied profile URLs through `sanitizeExternalUrl`.
+- Tokens live in React state only. Never put them in storage, URLs, errors, logs or exports.
+- Network calls go only to `https://api.github.com`. The contribution chart is the one third-party image and needs consent. The app is read-only: no write scopes.
+- Use `exportRows` for exports and `toSafeExternalUrl` for external links.
+- Tests must not reach the network. Use `src/test/fakeGithub.ts`.
 
 ## Commits and releases
 
@@ -60,4 +55,4 @@ Release Please derives versions from commit messages and updates `CHANGELOG.md`,
 
 ## Docs
 
-`docs/` covers architecture, API integration, theming/i18n and deployment, but some details have drifted from the code (for example the type definitions, the recent-searches storage key, which is really `whodisgit_recent`, and the `Language` type, which lives in `translations.ts`). Trust the source when they disagree.
+`docs/ENGINEERING_AUDIT.md` lists verified findings and open items. `ROADMAP.md` lists milestones: don't start the next one before the current one has been reviewed. Update the matching document when behavior changes.

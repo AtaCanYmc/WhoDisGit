@@ -1,7 +1,8 @@
 import React from 'react';
 import { History, UserPlus, UserMinus, Check, Sparkles, Calendar } from 'lucide-react';
-import type { SnapshotDiff, ActiveTab } from '../types/github';
-import type { TranslationSchema } from '../i18n/translations';
+import type { SnapshotDiff } from '../../domain/snapshots';
+import type { TranslationSchema } from '../../i18n/translations';
+import type { ActiveTab } from '../../types/github';
 
 interface SnapshotDiffBannerProps {
   diff: SnapshotDiff;
@@ -20,7 +21,7 @@ export const SnapshotDiffBanner: React.FC<SnapshotDiffBannerProps> = ({
   isBaselineSaved,
   t
 }) => {
-  const previousDate = new Date(diff.previousTimestamp).toLocaleString();
+  const previousDate = new Date(diff.previousCapturedAt).toLocaleString();
   const hasChanges = diff.newFollowers.length > 0 || diff.lostFollowers.length > 0;
 
   return (
@@ -31,18 +32,19 @@ export const SnapshotDiffBanner: React.FC<SnapshotDiffBannerProps> = ({
             <History className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <span>{t.snapshotDiffTitle}</span>
               <span className="text-[10px] font-normal px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 inline-flex items-center gap-1">
                 <Calendar className="w-2.5 h-2.5" />
                 {previousDate}
               </span>
-            </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            </h2>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
               {hasChanges
                 ? t.snapshotComparedWith(previousDate)
                 : t.snapshotUnchanged}
             </p>
+            {!diff.baselineVerified && <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">{t.snapshotUnverified}</p>}
           </div>
         </div>
 
@@ -80,7 +82,7 @@ export const SnapshotDiffBanner: React.FC<SnapshotDiffBannerProps> = ({
             onClick={() => onSelectTab('snapshot_lost')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-rose-500 ${
               activeTab === 'snapshot_lost'
-                ? 'bg-rose-600 text-white shadow-xs'
+                ? 'bg-rose-700 text-white shadow-xs'
                 : 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60'
             }`}
           >
@@ -97,7 +99,7 @@ export const SnapshotDiffBanner: React.FC<SnapshotDiffBannerProps> = ({
             onClick={() => onSelectTab('snapshot_gained')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-500 ${
               activeTab === 'snapshot_gained'
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-emerald-700 text-white shadow-xs'
                 : 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
             }`}
           >

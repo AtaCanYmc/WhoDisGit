@@ -38,44 +38,11 @@ This ensures utility classes like `dark:bg-slate-900` or `dark:text-slate-100` a
 
 ### Zero-FOUC Bootstrap Sequence
 
-To prevent a Flash of Unstyled Content (FOUC) when reloading the page in dark mode, an inline script executes before the DOM body finishes parsing:
-
-```html
-<meta name="color-scheme" content="light dark" />
-<script>
-  try {
-    const t = localStorage.getItem('whodisgit_theme') || 
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    if (t === 'dark') document.documentElement.classList.add('dark');
-    else document.documentElement.classList.remove('dark');
-    const m = document.querySelector('meta[name="color-scheme"]');
-    if (m) m.content = t;
-  } catch (e) {}
-</script>
-```
+`index.html` loads `public/theme-init.js` in the document head. It applies the saved theme, or the system preference, before the first paint. It is a separate file because the Content Security Policy forbids inline scripts. Its storage key and fallback must match `loadTheme()` in `src/storage/preferences.ts`.
 
 ### Native Color-Scheme Synchronization
 
-Whenever the user toggles between themes in the Settings Modal or through the header controls, the application synchronizes two distinct layers:
-
-1. **DOM Class**: Toggles the `.dark` class on `document.documentElement` for Tailwind styles.
-2. **Meta Element**: Updates `<meta name="color-scheme">` to `dark` or `light` so browser controls, system inputs, and scrollbars render in the matching palette.
-
-```typescript
-useEffect(() => {
-  const root = document.documentElement;
-  if (theme === 'dark') {
-    root.classList.add('dark');
-  } else {
-    root.classList.remove('dark');
-  }
-  const metaColorScheme = document.querySelector('meta[name="color-scheme"]') as HTMLMetaElement | null;
-  if (metaColorScheme) {
-    metaColorScheme.content = theme;
-  }
-  localStorage.setItem('whodisgit_theme', theme);
-}, [theme]);
-```
+`usePreferences` toggles the `.dark` class on the root element and updates `<meta name="color-scheme">`, so that native controls and scrollbars match. The theme is saved only when the user chooses one.
 
 ### Scrollbar Standardization
 
@@ -147,7 +114,7 @@ export const translations: Record<Language, TranslationSchema> = {
 
 ### Adding a New Language
 
-1. Update the `Language` union type in `src/types/github.ts`:
+1. Update the `Language` union type in `src/i18n/translations.ts`, and the `LANGUAGES` list in `src/storage/preferences.ts`:
    ```typescript
    export type Language = 'tr' | 'en' | 'es' | 'de' | 'fr' | 'it';
    ```
@@ -164,7 +131,7 @@ export const translations: Record<Language, TranslationSchema> = {
    };
    ```
 
-3. Register the option in `src/components/SettingsModal.tsx`:
+3. Register the option in `src/features/settings/SettingsModal.tsx`:
    ```typescript
    { code: 'it' as const, native: 'Italiano' }
    ```

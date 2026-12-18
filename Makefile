@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev build preview type-check ci clean clean-all deploy
+.PHONY: help install dev build preview type-check lint test test-e2e ci clean clean-all deploy
 
 help: ## Show this help message
 	@echo "Usage: make [target]"
@@ -23,7 +23,16 @@ preview: ## Preview production build locally
 type-check: ## Run TypeScript type check
 	npm run type-check
 
-ci: ## Run CI verification (type-check and build)
+lint: ## Run ESLint
+	npm run lint
+
+test: ## Run unit and integration tests
+	npm test
+
+test-e2e: ## Run browser tests
+	npm run test:e2e
+
+ci: ## Run type-check, lint, tests with coverage, and build
 	npm run ci
 
 clean: ## Remove build artifacts

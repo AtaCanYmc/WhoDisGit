@@ -29,7 +29,7 @@ WhoDisGit compiles to static HTML, CSS, and JavaScript bundles. The site is host
 flowchart TD
     Push["git push origin main"] --> CI["GitHub Actions Trigger"]
     subgraph BuildJob ["Job 1: Build"]
-        Checkout["Checkout Repository"] --> SetupNode["Setup Node.js 20"]
+        Checkout["Checkout Repository"] --> SetupNode["Setup Node.js 24"]
         SetupNode --> Install["npm ci"]
         Install --> Compile["npm run build (TSC + Vite)"]
         Compile --> Upload["Upload Artifact (actions/upload-pages-artifact@v5)"]
@@ -39,7 +39,7 @@ flowchart TD
     subgraph DeployJob ["Job 2: Deploy"]
         EnvAuth["Authorize Environment (github-pages)"] --> DeployPages["Deploy (actions/deploy-pages@v5)"]
     end
-    DeployPages --> Live["Production Release: https://atacanymc.github.io/WhoDisGit/"]
+    DeployPages --> Live["Production Release: https://atacanymc.com.tr/WhoDisGit/"]
 ```
 
 ---
@@ -94,7 +94,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install Dependencies
@@ -135,7 +135,7 @@ jobs:
 
 GitHub Pages projects are served under a subdirectory path matching the repository name (e.g. `/WhoDisGit/`).
 
-To prevent broken asset references for CSS stylesheets, JavaScript chunks, and favicon images, `vite.config.js` sets relative asset addressing:
+To prevent broken asset references for CSS stylesheets, JavaScript chunks, and favicon images, `vite.config.ts` sets relative asset addressing:
 
 ```javascript
 export default defineConfig({
@@ -165,7 +165,7 @@ make deploy
 Before committing changes or opening pull requests, verify the production build locally:
 
 ```bash
-# 1. Run type check and bundle compilation
+# 1. Run type check, lint, tests and bundle compilation
 npm run ci
 # Or: make ci
 

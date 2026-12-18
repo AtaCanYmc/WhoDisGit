@@ -22,17 +22,26 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Run TypeScript Type Check
-        run: ./node_modules/.bin/tsc --noEmit
+        run: npm run type-check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit and integration tests with coverage
+        run: npm run test:coverage
 
       - name: Build project (Production Bundle)
         run: npm run build
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
 
       - name: Validate Internal Documentation Links
         run: |
@@ -65,3 +74,26 @@ jobs:
               exit(1)
           print("Internal documentation links verified.")
           '
+
+  e2e:
+    name: Browser Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        run: npm run test:e2e
