@@ -1,0 +1,24 @@
+[← Back to Documentation Index](../README.md) · [Design roadmap](../../DESIGN_ROADMAP.md)
+
+# Design Decisions
+
+Proposed and approved by the owner on 2026-12-19.
+
+| # | Decision | Reason | Rejected |
+| :--- | :--- | :--- | :--- |
+| 1 | The constellation is two overlapping discs with exact areas | Every part has a meaning, and every profile looks different | Force graph: its position and lines would suggest links the data does not contain |
+| 2 | SVG with one path per relation | 17 elements at any size, 3.5 KB | Canvas, D3, Sigma.js, Three.js |
+| 3 | One type family, ranked by width | Hierarchy without a second family | Serif headlines, Space Grotesk, Geist |
+| 4 | Conjunction symbol and plain wordmark | Same shape as the product figure | `who.dis.git_`, question mark, graduated rim |
+| 5 | Landing from A, workspace from B, network from C | Each solves a different task | One layout for all |
+| 6 | Accent values darkened in the light theme | WCAG AA | The brief's values for text and buttons |
+| 7 | Copper and patina mean follow direction | Color carries information | Accent color on unrelated charts |
+| 8 | "You follow only" replaces "Unfollowers" | The old word claims something the data cannot show | Keeping the search-friendly word in the interface. It can stay in the page description. |
+| 9 | No animation library and no scroll effects | Nothing in the plan needs them | Motion, GSAP |
+| 10 | No command palette and no Storybook | Too few destinations and components | Building both in advance |
+| 11 | The token field moves out of the first screen | It is optional and alarms new users. It appears in settings and when the limit is near. | Keeping both fields side by side |
+| 12 | Timeline with more than two points waits for milestone E | The app stores one baseline per user | A chart with invented points |
+| 13 | Colored dots for programming languages are gone | The name is next to them, and GitHub's colors clash with the palette and fail contrast on one theme or the other | Keeping 19 fixed colors |
+| 14 | Profile links in the account list show only an icon, with a spoken label | The wide button cut off most usernames | Four narrow columns with truncated names |
+
+The trademark search for the symbol is still open and needed before launch.

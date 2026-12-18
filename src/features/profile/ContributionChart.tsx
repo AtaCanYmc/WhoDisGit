@@ -1,53 +1,48 @@
 import React, { useState } from 'react';
-import { Activity, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import type { TranslationSchema } from '../../i18n/translations';
+import { Button } from '../../shared/components/Button';
 import type { ThemeMode } from '../../types/github';
+
+/** The provider shades one color. These are the neutral data colors of the two themes. */
+const CHART_COLOR: Record<ThemeMode, string> = { dark: 'B3A18E', light: '7C715B' };
 
 /** The image comes from a third party, so it loads only after the user agrees. Mount with key={login}. */
 export const ContributionChart: React.FC<{ login: string; theme: ThemeMode; t: TranslationSchema }> = ({ login, theme, t }) => {
   const [accepted, setAccepted] = useState(false);
   return (
-    <div className="p-4 sm:p-5 bg-slate-50/60 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-xl space-y-3">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-md bg-cyan-100 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400">
-            <Activity className="w-4 h-4" aria-hidden="true" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 tracking-tight">{t.commitActivityTitle}</h3>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">{t.commitActivitySubtitle}</p>
-          </div>
+    <div className="space-y-4 border-t border-line pt-6">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        <div>
+          <h3 className="text-body font-semibold">{t.commitActivityTitle}</h3>
+          <p className="text-small text-muted">{t.commitActivitySubtitle}</p>
         </div>
         <a
           href={`https://github.com/${encodeURIComponent(login)}?tab=overview`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors self-start sm:self-auto"
+          className="inline-flex min-h-6 items-center gap-1.5 text-small text-accent underline underline-offset-4 hover:no-underline"
         >
-          <span>{t.viewOnGithub}</span>
-          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+          {t.viewOnGithub}
+          <ExternalLink className="size-4" strokeWidth={1.75} aria-hidden="true" />
         </a>
       </div>
 
       {accepted ? (
-        <div className="overflow-x-auto py-2 px-1 bg-white/60 dark:bg-slate-900/40 rounded-lg border border-slate-200/60 dark:border-slate-800/80" tabIndex={0} role="group" aria-label={t.commitActivityTitle}>
+        <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={t.commitActivityTitle}>
           <img
-            src={`https://ghchart.rshah.org/${theme === 'dark' ? '06b6d4' : '0284c7'}/${encodeURIComponent(login)}`}
+            src={`https://ghchart.rshah.org/${CHART_COLOR[theme]}/${encodeURIComponent(login)}`}
             alt={`${t.commitActivityTitle}: ${login}`}
             referrerPolicy="no-referrer"
-            className="w-full min-w-[650px] max-h-[140px] object-contain mx-auto select-none"
+            className="mx-auto max-h-[140px] w-full min-w-[650px] object-contain select-none"
           />
         </div>
       ) : (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p className="text-xs text-slate-600 dark:text-slate-400">{t.chartNotice}</p>
-          <button
-            type="button"
-            onClick={() => setAccepted(true)}
-            className="shrink-0 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-          >
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <p className="max-w-prose text-small text-muted">{t.chartNotice}</p>
+          <Button onClick={() => setAccepted(true)} className="shrink-0">
             {t.chartLoad}
-          </button>
+          </Button>
         </div>
       )}
     </div>

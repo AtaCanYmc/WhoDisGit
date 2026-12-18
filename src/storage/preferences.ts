@@ -1,4 +1,4 @@
-import type { Language, ThemeMode } from '../types/github';
+import type { Language, ThemeChoice } from '../types/github';
 import { isValidLogin } from '../domain/snapshots';
 import { listKeys, readItem, readJson, removeItem, writeItem } from './browserStorage';
 
@@ -13,12 +13,15 @@ const MAX_RECENT = 5;
 
 const LANGUAGES: readonly Language[] = ['tr', 'en', 'es', 'de', 'fr'];
 
-export function loadTheme(): ThemeMode {
+export function loadThemeChoice(): ThemeChoice {
   const saved = readItem(THEME_KEY);
-  if (saved === 'dark' || saved === 'light') return saved;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return saved === 'dark' || saved === 'light' ? saved : 'system';
 }
-export const saveTheme = (theme: ThemeMode): boolean => writeItem(THEME_KEY, theme);
+/** Following the system is the state without a saved choice. */
+export function saveThemeChoice(choice: ThemeChoice): void {
+  if (choice === 'system') removeItem(THEME_KEY);
+  else writeItem(THEME_KEY, choice);
+}
 
 export const loadLanguage = (): Language => LANGUAGES.find((language) => language === readItem(LANGUAGE_KEY)) ?? 'tr';
 export const saveLanguage = (language: Language): boolean => writeItem(LANGUAGE_KEY, language);

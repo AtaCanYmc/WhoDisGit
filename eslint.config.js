@@ -7,7 +7,7 @@ const reactImports = [{ group: ['react', 'react-dom', 'react-dom/*'], message: '
 const uiImports = [{ group: ['**/features/*', '**/app/*', '**/shared/components/*', '**/shared/hooks/*'], message: 'Lower layers must not import UI code.' }];
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'docs/design/prototypes'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -32,4 +32,6 @@ export default tseslint.config(
   },
   { files: ['public/**'], languageOptions: { globals: globals.browser } },
   { files: ['*.{js,ts}', 'e2e/**'], languageOptions: { globals: globals.node } },
+  // Capture scripts run in Node.js and pass functions to the page.
+  { files: ['docs/design/tools/**'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
 );

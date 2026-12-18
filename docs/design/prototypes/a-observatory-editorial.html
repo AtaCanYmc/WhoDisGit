@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>A. Observatory Editorial</title>
+<link rel="stylesheet" href="tokens.css">
+<script src="data.js"></script><script src="conjunction.js"></script><script src="shared.js"></script>
+<style>
+body { overflow-x: clip; }
+.stage { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: var(--s5) clamp(20px, 4vw, 64px) var(--s6); overflow: clip; }
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+header, .copy, footer { position: relative; }
+header { display: flex; justify-content: space-between; align-items: center; }
+.copy { align-self: end; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--s7); align-items: end; }
+h1 { font-size: clamp(3.5rem, 1rem + 11vw, 12.5rem); line-height: .84; letter-spacing: -.05em; }
+form { display: grid; gap: var(--s3); }
+form p { margin-bottom: var(--s3); }
+footer { margin-top: var(--s6); }
+@media (max-width: 760px) { .copy { grid-template-columns: 1fr; gap: var(--s5); } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <svg class="sky" id="sky" role="img" aria-label="Demo figure. 248 followers and 186 followed accounts overlap in 112 mutual follows."></svg>
+  <header><a class="brand" href="index.html">WhoDisGit</a><button class="button quiet" data-toggle-theme type="button"></button></header>
+  <div class="copy">
+    <h1 class="display">Beyond the username.</h1>
+    <form onsubmit="return false">
+      <p>See who follows you back, who does not, and what your repositories add up to.</p>
+      <label class="small" for="user">GitHub username</label>
+      <input class="field" id="user" autocomplete="off" spellcheck="false">
+      <button class="button">Analyze profile</button>
+    </form>
+  </div>
+  <footer class="note muted">Demo data: a fictional profile.</footer>
+</main>
+<script>
+const sky = document.getElementById('sky');
+onSize(sky, (w, h) => {
+  const narrow = w < 760;
+  Conjunction.draw(sky, Conjunction.layout(DATA, narrow ? { x: w * .12, y: -h * .06, w: w * 1.2, h: h * .62 } : { x: w * .34, y: -h * .22, w: w * .72, h: h * 1.02 }, narrow ? -30 : -14), { bands: false, axis: false });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Brand, type and color</title>
+<link rel="stylesheet" href="tokens.css">
+<script src="data.js"></script><script src="conjunction.js"></script><script src="shared.js"></script>
+<style>
+main { padding: var(--s7) clamp(20px, 4vw, 64px) var(--s8); display: grid; gap: var(--s8); }
+section { border-top: 1px solid var(--line-strong); padding-top: var(--s5); display: grid; gap: var(--s6); }
+.marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--s6); }
+.marks article { display: grid; gap: var(--s4); align-content: start; }
+.sizes { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s5); }
+.tile { background: var(--text); color: var(--canvas); border-radius: 22%; width: 96px; height: 96px; display: grid; place-items: center; }
+.tile svg { width: 66%; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s6); }
+.words b { display: flex; align-items: center; gap: 14px; font-size: 2.5rem; line-height: 1.1; font-weight: 600; margin-bottom: var(--s2); }
+.words svg { width: 46px; height: 46px; }
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: var(--s4); }
+.chips span { display: block; height: 64px; border: 1px solid var(--line-strong); margin-bottom: 6px; }
+.scale > * + * { margin-top: var(--s4); }
+.states { display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; }
+.states .field { width: 240px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="states"><a class="brand" href="landing.html">WhoDisGit</a><button class="button quiet" data-toggle-theme type="button"></button></div>
+  <section><h1 class="title">Symbol</h1><div class="marks" id="marks"></div></section>
+  <section><h2 class="title">Wordmark</h2><div class="words" id="words"></div></section>
+  <section class="scale"><h2 class="title">Type: one family, and width carries rank</h2>
+    <p class="display">Kullanıcı adının ötesinde</p>
+    <p class="title">Wer folgt dir nicht zurück?</p>
+    <p class="heading">Cuentas que no te siguen</p>
+    <p>Body text at normal width. Les comptes que vous suivez et qui ne vous suivent pas en retour, près de l’œuvre.</p>
+    <p class="num">Dense data at narrow width with tabular figures: 1,284 · 0,911 · 3 246</p>
+    <p class="mono">demo-cartographer</p></section>
+  <section><h2 class="title">Color</h2><div class="chips note" id="chips"></div></section>
+  <section><h2 class="title">Controls</h2><div class="states"><button class="button">Analyze</button><button class="button quiet">Export</button><input class="field" aria-label="GitHub username" placeholder="GitHub username"></div></section>
+</main>
+<script>
+const ticks = Array.from({ length: 24 }, (_, i) => i).filter((i) => i < 3 || i > 5).map((i) => { const a = (i / 24) * Math.PI * 2, r = i % 6 === 0 ? 17 : 21; return `M${32 + Math.cos(a) * 28} ${32 + Math.sin(a) * 28}L${32 + Math.cos(a) * r} ${32 + Math.sin(a) * r}`; }).join('');
+const SYMBOLS = {
+  Conjunction: [Conjunction.symbol(), 'Two orbits cross and the shared part is solid. It is the product’s own figure in its simplest form. Recommended.'],
+  'Open orbit': ['<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 23a19 19 0 1 1 25 18c-5 2-7 4-7 9" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="58" r="4.5" fill="currentColor"/></svg>', 'An orbit that asks “who?”. Direct, but it reads as a help button in an interface.'],
+  Limb: [`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${ticks}" stroke="currentColor" stroke-width="3.4"/><circle cx="32" cy="32" r="6" fill="currentColor"/></svg>`, 'The graduated rim of an astrolabe. Attractive when large, lost at 16 pixels, and close to a loading spinner.'],
+};
+document.getElementById('marks').innerHTML = Object.entries(SYMBOLS).map(([name, [svg, text]]) => `<article><div class="sizes">${[96, 48, 24, 16].map((size) => `<span style="width:${size}px;height:${size}px;display:block">${svg}</span>`).join('')}<span class="tile">${svg}</span></div><h3 class="heading">${name}</h3><p class="small muted">${text}</p></article>`).join('');
+document.getElementById('words').innerHTML = [
+  [`${Conjunction.symbol()}<span style="font-stretch:118%;letter-spacing:-.03em">WhoDisGit</span>`, 'Wide, one weight, one color. The capitals keep the three words readable. Recommended.'],
+  ['<span class="mono">who.dis.git_</span>', 'Reads as a web address or a prompt, and nobody types the dots when searching.'],
+  ['<span style="font-stretch:75%;letter-spacing:-.01em;font-weight:500">who dis git</span>', 'Narrow and friendly, but it loses the product’s spelling.'],
+].map(([mark, text]) => `<div><b>${mark}</b><p class="small muted">${text}</p></div>`).join('');
+const NAMES = ['canvas', 'surface', 'raised', 'text', 'muted', 'line', 'line-strong', 'accent', 'accent-fill', 'rel-in', 'rel-out', 'rel-both', 'measure', 'good', 'warn', 'bad', 'info', 'cat-1', 'cat-2', 'cat-3', 'cat-4', 'cat-5', 'seq-1', 'seq-2', 'seq-3', 'seq-4', 'seq-5'];
+document.getElementById('chips').innerHTML = NAMES.map((name) => `<div><span style="background:var(--${name})"></span>${name}</div>`).join('');
+</script>
+</body>
+</html>

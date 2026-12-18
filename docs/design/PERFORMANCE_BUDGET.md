@@ -1,0 +1,90 @@
+[← Back to Documentation Index](../README.md) · [Design roadmap](../../DESIGN_ROADMAP.md)
+
+# Performance Budget
+
+## Baseline
+
+Commit `28d45ea`, production build served by `vite preview`. Lighthouse 13.9.0, headless Chromium 161, Apple M5 Pro, Node.js 26.15, three runs each, default throttling. Laboratory values only. There is no field data, so nothing can be said about INP for real users.
+
+| | Mobile | Desktop |
+| :--- | ---: | ---: |
+| Performance | 100 | 100 |
+| Accessibility | 100 | 100 |
+| Best practices | 100 | 100 |
+| SEO | 91 | 91 |
+| Largest Contentful Paint | 0.90 s | 0.24 s |
+| Total Blocking Time | 0 ms | 0 ms |
+| Cumulative Layout Shift | 0 | 0 |
+
+The runs differed by about 1 ms. SEO loses points for an invalid `robots.txt`. Only the start screen was measured.
+
+| Asset | Raw | Gzip |
+| :--- | ---: | ---: |
+| JavaScript | 278.9 KB | 85.4 KB |
+| CSS | 48.4 KB | 8.5 KB |
+| Fonts | 0 | 0 |
+
+## After U1
+
+Same method and computer, start screen only.
+
+| | Mobile | Desktop |
+| :--- | ---: | ---: |
+| Performance, Accessibility, Best practices, SEO | 100, 100, 100, 91 | 100, 100, 100, 91 |
+| Largest Contentful Paint | 0.90 s | 0.24 s |
+| Total Blocking Time | 0 ms | 0 ms |
+| Cumulative Layout Shift | 0 | 0 |
+
+JavaScript is 249.8 KB (81.2 KB gzip), CSS 22.2 KB (5.4 KB gzip), and fonts 84 KB.
+
+## Landing prototype
+
+Same method, served by a plain file server without compression. It has no React, so this shows only that the design itself is cheap.
+
+| | Mobile | Desktop |
+| :--- | ---: | ---: |
+| Performance | 100 | 100 |
+| Largest Contentful Paint | 1.08 s | 0.29 s |
+| Cumulative Layout Shift | 0.001 | 0.038 |
+| Transferred, fonts included | 109 KB | 109 KB |
+
+Best practices was 96 because the file server has no favicon. The desktop layout shift came from the font swap. The app has a fallback font with matching metrics.
+
+## Budgets
+
+| Metric | Limit |
+| :--- | ---: |
+| Performance, Accessibility, Best practices, SEO | 95, 98, 95, 95 |
+| Largest Contentful Paint | 2.5 s |
+| Cumulative Layout Shift | 0.1 |
+| INP | 200 ms, field data needed |
+| JavaScript for the first view | 130 KB gzip (brief: 180 KB) |
+| Fonts for the first view | 95 KB |
+
+The stricter JavaScript limit is realistic: today's bundle is 85 KB and the figure adds about 4 KB. The workspace should load separately.
+
+## Dependencies
+
+Sizes are bundled, minified and gzipped, without React.
+
+| Package | Size | License | Decision |
+| :--- | ---: | :--- | :--- |
+| Archivo, Geist Mono | 84 KB | OFL 1.1 | Added in U1, self-hosted. No package needed. |
+| Motion 15.0 | 44 to 58 KB | MIT | Not now. CSS and 900 ms of own code cover the plan. |
+| GSAP 3.15 | 27 KB, 44 KB with ScrollTrigger | Own free license | No. No scroll sequences planned. |
+| D3 modules | 21 KB | ISC | No. |
+| Sigma.js 4.1, Graphology 0.26 | 113 KB | MIT | No. |
+| Three.js 0.187 | 130 KB | MIT | No. |
+
+The proposal needs no new runtime dependency. Review this if U5 shows a need for shared-element transitions that View Transitions cannot cover.
+
+## Repeat the measurement
+
+```bash
+npm run build
+npx vite preview --port 4180 --strictPort
+npx lighthouse http://localhost:4180/ --view
+npx lighthouse http://localhost:4180/ --preset=desktop --view
+```
+
+Run the tests one after another. Parallel runs distort the timings.

@@ -18,6 +18,7 @@ This directory contains the engineering documentation, architectural specificati
 | [Testing](TESTING.md) | Commands, layout, coverage and browser tests. | Contributors |
 | [GitHub API Integration](API_INTEGRATION.md) | Endpoints, pagination, budgets, errors and deep links. | Integrators, API Developers |
 | [Theming and Internationalization](THEMING_AND_I18N.md) | Tailwind CSS v4 styling, color-scheme synchronization, and 5-locale translation dictionary architecture. | Frontend Developers, Translators |
+| [Design Audit](design/DESIGN_AUDIT.md) | Interface review and baseline for the Spectral Atlas redesign. The [Design Roadmap](../DESIGN_ROADMAP.md) lists the other design documents. | Designers, Maintainers |
 | [Deployment & Pipeline Guide](DEPLOYMENT.md) | GitHub Actions two-stage deployment pipeline, asset paths, and local deployment workflows. | DevOps, Maintainers |
 
 ---

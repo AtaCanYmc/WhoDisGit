@@ -49,3 +49,4 @@ export type RepoSortOption = 'stars' | 'forks' | 'updated' | 'name';
 export type ActiveTab = 'unfollowers' | 'fans' | 'mutuals' | 'following' | 'snapshot_lost' | 'snapshot_gained';
 export type ExportFormat = 'csv' | 'json' | 'md' | 'ndjson';
 export type ThemeMode = 'dark' | 'light';
+export type ThemeChoice = 'system' | ThemeMode;

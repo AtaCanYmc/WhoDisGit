@@ -1,0 +1,226 @@
+# Design Roadmap
+
+Plan for the Spectral Atlas identity of WhoDisGit. Product and engineering milestones are in [ROADMAP.md](ROADMAP.md).
+
+A milestone starts only after the previous one is approved. It is complete only with linked evidence.
+
+| Milestone | Status | Work time |
+| :--- | :--- | ---: |
+| [U0. Discovery and art direction](#u0-discovery-and-art-direction) | Approved 2026-12-19 | 20 min |
+| [U1. Brand and design system](#u1-brand-and-design-system) | Approved 2026-12-19 | 15 to 30 min |
+| [U2. Landing page](#u2-landing-page) | Not started | 10 to 25 min |
+| [U3. Workspace](#u3-workspace) | Not started | 25 to 45 min |
+| [U4. Developer Constellation](#u4-developer-constellation) | Not started | 15 to 30 min |
+| [U5. Motion and interaction](#u5-motion-and-interaction) | Not started | 10 to 25 min |
+| [U6. Mobile and browsers](#u6-mobile-and-browsers) | Not started | 15 to 30 min |
+| [U7. Production hardening](#u7-production-hardening) | Not started | 10 to 25 min |
+| [U8. Launch preparation](#u8-launch-preparation) | Not started | 10 to 25 min |
+
+Work time means Claude Code working without interruption, estimated from U0. It is a rough guess. Reviews, tests on real devices and screen-reader tests by people come on top.
+
+## Documents
+
+| Document | Content |
+| :--- | :--- |
+| [Design audit](docs/design/DESIGN_AUDIT.md) | Current interface, findings, functions to keep |
+| [Art direction](docs/design/ART_DIRECTION.md) | Concept, explorations, research, evaluation |
+| [Brand guidelines](docs/design/BRAND_GUIDELINES.md) | Symbol, wordmark, voice |
+| [Design system](docs/design/DESIGN_SYSTEM.md) | Type, color, components, integration |
+| [Motion](docs/design/MOTION_SPEC.md) | Timing and the main transition |
+| [Data visualization](docs/design/DATA_VISUALIZATION.md) | Constellation, charts, palettes |
+| [Accessibility](docs/design/ACCESSIBILITY.md) | Results and gaps |
+| [Performance budget](docs/design/PERFORMANCE_BUDGET.md) | Measurements, limits, dependencies |
+| [Visual QA](docs/design/VISUAL_QA.md) | Capture method and critique log |
+| [Decisions](docs/design/DECISIONS.md) | Choices and open questions |
+
+Prototypes open directly in a browser: `docs/design/prototypes/landing.html`, `dashboard.html`, `foundations.html` and three explorations. Add `?theme=light`, `?state=partial`, `?select=20` or `?merge=1` to see states.
+
+## Fit with the engineering roadmap
+
+The foundation (A to D) is merged and released as 1.2.0. The new interface builds on its layers and needs no change in `domain`, `services` or `storage`.
+
+| Engineering milestone | Proposal |
+| :--- | :--- |
+| E. Historical analytics | Independent. Until it exists, the workspace compares two dates only. |
+| F. Product design | Replaced by U1 to U3: navigation, virtualization, demo mode, Lighthouse. |
+| G. Developer intelligence | After U3, with its components. |
+| H. Comparison, I. Repository health | After U7. |
+| J. Network intelligence | Terms move to U3, the graph view to U4. Watchlists stay in J. |
+| K. Reports and growth | Page metadata moves to U2. Reports stay in K, after U7. |
+
+The owner approved this on 2026-12-19. `ROADMAP.md` keeps its order and links here.
+
+How the work lands:
+
+- One branch and pull request per milestone, with Conventional Commits. Release Please sets the versions.
+- A push to `main` deploys. U1 changes colors and type of the existing screens, so the live site is never half old and half new inside one screen.
+- Business logic moves only if a component must be split. `RepositorySection.tsx` (336 lines) is the first candidate.
+
+## U0. Discovery and art direction
+
+- **Objective:** one approved direction, based on evidence.
+- **Scope:** audit, research, three explorations, recommended landing page and workspace, brand, type, color, measurements, this roadmap. No app code.
+- **Dependencies:** none.
+- **Tasks:** done, as listed in the documents above.
+- **Acceptance:** every deliverable exists, prototypes have no axe issues, colors pass AA, the owner decides.
+- **Testing:** `capture-app.mjs`, `capture-prototypes.mjs`, `contrast.mjs`, Lighthouse.
+- **Visual evidence:** `docs/design/evidence/`.
+- **Performance:** baseline recorded, no effect on the app.
+- **Accessibility:** baseline recorded. Screen readers not tested.
+- **Risks:** the direction is judged by its author only.
+- **Status:** approved on 2026-12-19.
+
+## U1. Brand and design system
+
+- **Objective:** the app uses the new tokens, type and symbol, with the same layout and functions.
+- **Scope:** tokens, fonts, both themes, system theme option, basic components, symbol and icons.
+- **Dependencies:** approval of U0, a trademark search for the symbol before launch (owner, open).
+- **Tasks:**
+  - [x] Build font files from the originals, with `≥` and a fallback font of matching size (`docs/design/tools/subset-fonts.py`)
+  - [x] Add `font-src 'self'` to the Content Security Policy
+  - [x] Map roles to Tailwind, and replace slate and cyan classes
+  - [x] Build button, field, select, choice list, dialog, notice, progress, empty and error states. Tabs use the choice list.
+  - [x] Replace favicon, app icons, manifest colors and the GitHub cat as logo
+  - [x] Add the system theme option, forced colors and `prefers-contrast: more`
+  - [x] Fix D7, D12 and D13 from the audit. D9, D11, D14 and D15 are fixed as well.
+- **Acceptance:** no raw palette classes in features, all functions in the audit checklist work, color check runs in CI.
+- **Testing:** existing unit and browser tests, axe in both themes, checklist.
+- **Visual evidence:** [start](docs/design/evidence/u1-start-dark.webp), [result](docs/design/evidence/u1-result-light.webp), [network](docs/design/evidence/u1-network-light.webp), [changes](docs/design/evidence/u1-changes-dark.webp), [phone](docs/design/evidence/u1-mobile.webp), [forced colors](docs/design/evidence/u1-forced-colors.webp). Before: the `baseline-*` files. `capture-app.mjs` renders all 31 states.
+- **Performance:** fonts add 84 KB. JavaScript fell from 85.4 to 81.2 KB gzip. LCP is 0.90 s on simulated mobile, layout shift 0.
+- **Accessibility:** no axe issue in 31 states. Forced colors were checked in Chromium emulation only.
+- **Risks:** many small class changes can hide a regression. The checklist covers this.
+- **Status:** approved on 2026-12-19. The old word "Unfollowers" stays until U3, which changes all terms together.
+
+## U2. Landing page
+
+- **Objective:** visitors understand the product and can start at once.
+- **Scope:** the approved landing page, demo profile, metadata.
+- **Dependencies:** U1. Agreement to take metadata from K and demo mode from F.
+- **Tasks:**
+  - [ ] Hero with the figure and the username field
+  - [ ] Relations, repositories, changes and facts, with labeled demo data
+  - [ ] Demo profile that opens in the workspace without any request
+  - [ ] Copy in five languages, reviewed by speakers
+  - [ ] Title, description, Open Graph image, valid `robots.txt`
+  - [ ] Give sections 3 to 5 a more distinctive form
+- **Acceptance:** analysis starts from the first screen, deep links skip the landing page, SEO is at least 95.
+- **Testing:** browser tests for start, demo and deep links. Five languages at 320 px.
+- **Visual evidence:** 390, 768, 1440 and 1920 px in both themes, German and Turkish on phones.
+- **Performance:** first view under 130 KB of JavaScript, compressed.
+- **Accessibility:** headings, labels, reading order.
+- **Risks:** without a server, social previews can use only one language.
+- **Status:** not started.
+
+## U3. Workspace
+
+- **Objective:** all current functions in the new structure, with correct terms.
+- **Scope:** app shell, identity, network with index, changes, repositories, settings, exports, all states.
+- **Dependencies:** U1, and the decision on "Unfollowers".
+- **Tasks:**
+  - [ ] Views for network, changes, repositories and settings, with addresses that work on GitHub Pages
+  - [ ] Index with search, sort, copy, profile link and export, also for all followers
+  - [ ] Repository table with filters, sort orders and labels
+  - [ ] Gists, primary language, sources, profile links and contribution chart
+  - [ ] New terms in five languages (D3, D5, D6)
+  - [ ] A quota message that tells "used up" from "saved for later" (D4)
+  - [ ] Virtualize long lists
+- **Acceptance:** the checklist is complete, unknown values are never shown as zero, 10,000 accounts scroll smoothly.
+- **Testing:** existing tests adapted, plus new ones for views, incomplete data and long lists.
+- **Visual evidence:** every state in both themes, at 390 and 1440 px.
+- **Performance:** the workspace loads separately.
+- **Accessibility:** focus after analysis, table headers, announced list size.
+- **Risks:** largest milestone. Split it into shell, network and repositories if review gets hard.
+- **Status:** not started.
+
+## U4. Developer Constellation
+
+- **Objective:** the figure works for every real profile and device.
+- **Scope:** production version of the figure, selection, profile preview, zoom, transition.
+- **Dependencies:** U3. Agreement to take the graph view from J.
+- **Tasks:**
+  - [ ] Put layout in `domain` with tests, and drawing in `features/network`
+  - [ ] Replace inline style markup, which the security policy blocks
+  - [ ] Labels for very small discs, limits for very small and very large lists
+  - [ ] Zoom, pan and reset when marks are too small to hit
+  - [ ] Loading and comparison sequence tied to real progress
+  - [ ] Measure on a mid-range phone, and switch to canvas only if needed
+- **Acceptance:** areas match counts within 1%, the result appears without waiting for motion, incomplete data never overlaps.
+- **Testing:** unit tests for layout, browser tests for selection, cancel and repeated search.
+- **Visual evidence:** tested range of profiles, stills and a recording of the transition.
+- **Performance:** under 16 ms per frame with 1,500 marks on a mid-range phone.
+- **Accessibility:** the index gives the same information. Reduced motion shows the final state.
+- **Risks:** people may read meaning into positions. The legend must explain the figure.
+- **Status:** not started.
+
+## U5. Motion and interaction
+
+- **Objective:** every change is easy to follow.
+- **Scope:** states, view changes, loading, error and empty states.
+- **Dependencies:** U4.
+- **Tasks:**
+  - [ ] Apply motion tokens to all components
+  - [ ] Try View Transitions between landing page and workspace
+  - [ ] Review loading, error, empty and cancelled states
+  - [ ] Confirm or drop the command palette with usage reasons
+- **Acceptance:** nothing moves while idle, no interaction waits for an animation, reduced motion covers everything.
+- **Testing:** browser tests with reduced motion and interrupted animations.
+- **Visual evidence:** recordings of the main sequences.
+- **Performance:** no long tasks above 50 ms caused by motion.
+- **Accessibility:** announcements do not repeat or interrupt.
+- **Risks:** too much motion. Remove before adding.
+- **Status:** not started.
+
+## U6. Mobile and browsers
+
+- **Objective:** equal quality on phones and in all main browsers.
+- **Scope:** touch, safe areas, all ten widths, Safari, Firefox, five languages.
+- **Dependencies:** U5. Real iPhone and Android devices (owner).
+- **Tasks:**
+  - [ ] Add WebKit and Firefox to the browser tests
+  - [ ] Review phone layouts, small phones and landscape
+  - [ ] Touch selection on the figure
+  - [ ] Check dates, numbers, plurals and wrapping in five languages
+- **Acceptance:** no overflow from 320 to 2560 px, main flows pass in three engines, touch targets at least 40 px in lists.
+- **Testing:** browser matrix, manual checks on two real phones.
+- **Visual evidence:** device photos or recordings, captures per language.
+- **Performance:** measured on a real phone.
+- **Accessibility:** VoiceOver and TalkBack on the main flows.
+- **Risks:** variable font width and curved text can differ in Safari.
+- **Status:** not started.
+
+## U7. Production hardening
+
+- **Objective:** a release that stays good.
+- **Scope:** budgets, regression tests, audits.
+- **Dependencies:** U6.
+- **Tasks:**
+  - [ ] Lighthouse limits and bundle limits in CI
+  - [ ] Visual comparison tests with demo data
+  - [ ] Full accessibility review with a screen reader
+  - [ ] Dependency and license review, with font licenses shipped
+  - [ ] Final critique and cleanup of prototypes
+- **Acceptance:** all budgets met or explained, no critical axe issue, checklist complete.
+- **Testing:** full CI, e2e and manual checklist.
+- **Visual evidence:** final captures next to the U0 baseline.
+- **Performance:** limits from the [Performance budget](docs/design/PERFORMANCE_BUDGET.md).
+- **Accessibility:** WCAG 2.2 AA review, with open issues listed.
+- **Risks:** image comparison is fragile between systems. Run it on one only.
+- **Status:** not started.
+
+## U8. Launch preparation
+
+- **Objective:** material for launch and award entries.
+- **Scope:** screenshots, social images, case study, recordings, entry texts. No submission.
+- **Dependencies:** U7.
+- **Tasks:**
+  - [ ] Product and social images from demo data
+  - [ ] README banner and final brand guidelines
+  - [ ] Case study and motion recording
+  - [ ] Video plan and drafts for award entries
+- **Acceptance:** everything shows the released product and no real people.
+- **Testing:** check claims against the live site.
+- **Visual evidence:** the material itself.
+- **Performance:** images stay out of the app bundle.
+- **Accessibility:** alternative texts and captions.
+- **Risks:** an award cannot be planned. Entry fees and submissions need separate approval.
+- **Status:** not started.

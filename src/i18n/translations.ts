@@ -2,7 +2,6 @@ export type Language = 'tr' | 'en' | 'es' | 'de' | 'fr';
 
 export interface TranslationSchema {
   heroBadge: string;
-  heroTitleSuffix: string;
   heroSubtitle: string;
   usernameLabel: string;
   usernamePlaceholder: string;
@@ -23,6 +22,7 @@ export interface TranslationSchema {
   analysisComplete: string;
   themeDark: string;
   themeLight: string;
+  themeSystem: string;
   settingsTitle: string;
   settingsDesc: string;
   themeSection: string;
@@ -70,7 +70,6 @@ export interface TranslationSchema {
   exportJson: string;
 
   // Card & Empty State
-  userGithubBadge: string;
   copyUsername: string;
   profileBtn: string;
   noUsersTitle: string;
@@ -150,7 +149,7 @@ export interface TranslationSchema {
   errNetworkTitle: string;
   errNetworkMsg: string;
   partialTitle: string;
-  partialCount: (label: string, fetched: number, expected: number) => string;
+  partialCount: (label: string, fetched: string, expected: string) => string;
   partialBudget: string;
   partialFailed: string;
   countMismatch: string;
@@ -176,12 +175,14 @@ export interface TranslationSchema {
   hideToken: string;
   removeRecent: (login: string) => string;
   clearFilters: string;
+  hireable: string;
+  repoStars: (count: string) => string;
+  repoForks: (count: string) => string;
 }
 
 export const translations: Record<Language, TranslationSchema> = {
   tr: {
     heroBadge: 'GitHub Takip Etmeyenler & Profil Analizi',
-    heroTitleSuffix: 'Git',
     heroSubtitle: 'Sizi takip etmeyen GitHub kullanıcılarını anında tespit edin, profil istatistiklerinizi analiz edin ve takipçi dengenizi yönetin.',
     usernameLabel: 'GitHub Kullanıcı Adı',
     usernamePlaceholder: 'Örn: octocat',
@@ -202,6 +203,7 @@ export const translations: Record<Language, TranslationSchema> = {
     analysisComplete: 'Analiz başarıyla tamamlandı!',
     themeDark: 'Koyu Tema',
     themeLight: 'Açık Tema',
+    themeSystem: 'Sistem Teması',
     settingsTitle: 'Ayarlar',
     settingsDesc: 'Görünüm ve dil tercihlerini yönetin',
     themeSection: 'Tema Tercihi',
@@ -245,7 +247,6 @@ export const translations: Record<Language, TranslationSchema> = {
     exportCsv: 'CSV',
     exportJson: 'JSON',
 
-    userGithubBadge: 'GitHub Kullanıcısı',
     copyUsername: 'Kullanıcı adını kopyala',
     profileBtn: 'Profil',
     noUsersTitle: 'Hiç Kullanıcı Bulunamadı',
@@ -339,10 +340,12 @@ export const translations: Record<Language, TranslationSchema> = {
     hideToken: 'Token\'ı gizle',
     removeRecent: (login) => `${login} aramasını kaldır`,
     clearFilters: 'Filtreleri temizle',
+    hireable: 'İşe açık',
+    repoStars: (count) => `${count} yıldız`,
+    repoForks: (count) => `${count} fork`,
   },
   en: {
     heroBadge: 'GitHub Unfollowers & Profile Analytics',
-    heroTitleSuffix: 'Git',
     heroSubtitle: 'Instantly identify GitHub users who don\'t follow you back, analyze your profile metrics, and manage your follower balance.',
     usernameLabel: 'GitHub Username',
     usernamePlaceholder: 'e.g. octocat',
@@ -363,6 +366,7 @@ export const translations: Record<Language, TranslationSchema> = {
     analysisComplete: 'Analysis completed successfully!',
     themeDark: 'Dark Theme',
     themeLight: 'Light Theme',
+    themeSystem: 'System Theme',
     settingsTitle: 'Settings',
     settingsDesc: 'Manage appearance and language preferences',
     themeSection: 'Theme Preference',
@@ -406,7 +410,6 @@ export const translations: Record<Language, TranslationSchema> = {
     exportCsv: 'CSV',
     exportJson: 'JSON',
 
-    userGithubBadge: 'GitHub User',
     copyUsername: 'Copy username',
     profileBtn: 'Profile',
     noUsersTitle: 'No Users Found',
@@ -500,10 +503,12 @@ export const translations: Record<Language, TranslationSchema> = {
     hideToken: 'Hide token',
     removeRecent: (login) => `Remove ${login} from recent searches`,
     clearFilters: 'Clear filters',
+    hireable: 'Available for hire',
+    repoStars: (count) => `${count} stars`,
+    repoForks: (count) => `${count} forks`,
   },
   es: {
     heroBadge: 'No Seguidores y Analizador de Perfil de GitHub',
-    heroTitleSuffix: 'Git',
     heroSubtitle: 'Detecta al instante quién no te sigue en GitHub, analiza las métricas de tu perfil y gestiona tu balance de seguidores.',
     usernameLabel: 'Usuario de GitHub',
     usernamePlaceholder: 'Ej: octocat',
@@ -524,6 +529,7 @@ export const translations: Record<Language, TranslationSchema> = {
     analysisComplete: '¡Análisis completado con éxito!',
     themeDark: 'Tema Oscuro',
     themeLight: 'Tema Claro',
+    themeSystem: 'Tema del Sistema',
     settingsTitle: 'Configuración',
     settingsDesc: 'Gestiona tus preferencias de apariencia e idioma',
     themeSection: 'Preferencia de Tema',
@@ -567,7 +573,6 @@ export const translations: Record<Language, TranslationSchema> = {
     exportCsv: 'CSV',
     exportJson: 'JSON',
 
-    userGithubBadge: 'Usuario de GitHub',
     copyUsername: 'Copiar usuario',
     profileBtn: 'Perfil',
     noUsersTitle: 'No se encontraron usuarios',
@@ -661,10 +666,12 @@ export const translations: Record<Language, TranslationSchema> = {
     hideToken: 'Ocultar token',
     removeRecent: (login) => `Quitar ${login} de las búsquedas recientes`,
     clearFilters: 'Borrar filtros',
+    hireable: 'Disponible para trabajar',
+    repoStars: (count) => `${count} estrellas`,
+    repoForks: (count) => `${count} forks`,
   },
   de: {
     heroBadge: 'GitHub Entfolger & Profil-Analytics',
-    heroTitleSuffix: 'Git',
     heroSubtitle: 'Erkenne sofort GitHub-Nutzer, die dir nicht zurückfolgen, analysiere deine Profilstatistiken und verwalte dein Follower-Gleichgewicht.',
     usernameLabel: 'GitHub-Benutzername',
     usernamePlaceholder: 'z. B. octocat',
@@ -685,6 +692,7 @@ export const translations: Record<Language, TranslationSchema> = {
     analysisComplete: 'Analyse erfolgreich abgeschlossen!',
     themeDark: 'Dunkles Design',
     themeLight: 'Helles Design',
+    themeSystem: 'Systemdesign',
     settingsTitle: 'Einstellungen',
     settingsDesc: 'Erscheinungsbild und Spracheinstellungen verwalten',
     themeSection: 'Design-Einstellung',
@@ -728,7 +736,6 @@ export const translations: Record<Language, TranslationSchema> = {
     exportCsv: 'CSV',
     exportJson: 'JSON',
 
-    userGithubBadge: 'GitHub-Nutzer',
     copyUsername: 'Benutzernamen kopieren',
     profileBtn: 'Profil',
     noUsersTitle: 'Keine Benutzer gefunden',
@@ -822,10 +829,12 @@ export const translations: Record<Language, TranslationSchema> = {
     hideToken: 'Token verbergen',
     removeRecent: (login) => `${login} aus den letzten Suchen entfernen`,
     clearFilters: 'Filter zurücksetzen',
+    hireable: 'Offen für Jobangebote',
+    repoStars: (count) => `${count} Sterne`,
+    repoForks: (count) => `${count} Forks`,
   },
   fr: {
     heroBadge: 'Désabonnements & Analyse de Profil GitHub',
-    heroTitleSuffix: 'Git',
     heroSubtitle: 'Identifiez instantanément les utilisateurs GitHub qui ne vous suivent pas en retour, analysez vos métriques et gérez votre communauté.',
     usernameLabel: 'Nom d\'utilisateur GitHub',
     usernamePlaceholder: 'ex. octocat',
@@ -846,6 +855,7 @@ export const translations: Record<Language, TranslationSchema> = {
     analysisComplete: 'Analyse terminée avec succès !',
     themeDark: 'Thème Sombre',
     themeLight: 'Thème Clair',
+    themeSystem: 'Thème du Système',
     settingsTitle: 'Paramètres',
     settingsDesc: 'Gérer les préférences d\'affichage et de langue',
     themeSection: 'Préférence de thème',
@@ -889,7 +899,6 @@ export const translations: Record<Language, TranslationSchema> = {
     exportCsv: 'CSV',
     exportJson: 'JSON',
 
-    userGithubBadge: 'Utilisateur GitHub',
     copyUsername: 'Copier l\'identifiant',
     profileBtn: 'Profil',
     noUsersTitle: 'Aucun utilisateur trouvé',
@@ -983,5 +992,8 @@ export const translations: Record<Language, TranslationSchema> = {
     hideToken: 'Masquer le jeton',
     removeRecent: (login) => `Retirer ${login} des recherches récentes`,
     clearFilters: 'Effacer les filtres',
+    hireable: 'Disponible pour un emploi',
+    repoStars: (count) => `${count} étoiles`,
+    repoForks: (count) => `${count} forks`,
   }
 };

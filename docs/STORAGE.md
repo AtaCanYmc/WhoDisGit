@@ -6,7 +6,7 @@ WhoDisGit stores data only in the browser's `localStorage`. All access goes thro
 
 | Key | Content |
 | :--- | :--- |
-| `whodisgit_theme` | `dark` or `light`, after an explicit choice |
+| `whodisgit_theme` | `dark` or `light`, after an explicit choice. Absent while the theme follows the system. |
 | `whodisgit_lang` | `tr`, `en`, `es`, `de` or `fr`, after an explicit choice |
 | `whodisgit_username` | Login, only if the user asked to remember it |
 | `whodisgit_recent` | Up to five recent logins |

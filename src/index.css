@@ -2,65 +2,171 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@layer base {
-  html,
-  body {
-    overflow-x: clip;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* Display headers wrap inside long words on small viewports */
-  h1, h2, h3, h4, h5, h6 {
-    overflow-wrap: anywhere;
-    min-width: 0;
-  }
+@font-face {
+  font-family: Archivo;
+  src: url("./assets/fonts/archivo.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 75% 125%;
+  font-display: swap;
 }
 
-/* Standard scrollbar styling */
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./assets/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Arial scaled to the size of Archivo, so text does not move when the font arrives. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 98.4%;
+  ascent-override: 89.22%;
+  descent-override: 21.34%;
+  line-gap-override: 0%;
+}
+
+/* Theme values. src/theme.test.ts checks their contrast. */
 :root {
-  color-scheme: light dark;
-  --scrollbar-thumb: #cbd5e1;
-  --scrollbar-track: #f8fafc;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-  scrollbar-width: thin;
+  color-scheme: light;
+  --canvas: #F0E9D9;
+  --surface: #F8F3E8;
+  --raised: #E2D9C6;
+  --ink: #222D36;
+  --muted: #575C57;
+  --line: #CDC3B0;
+  --line-strong: #7C715B;
+  --accent: #9E3B25;
+  --accent-fill: #A8412A;
+  --on-accent: #F8F3E8;
+  --good: #3B6631;
+  --warn: #7A5600;
+  --bad: #A32A2A;
 }
 
 :root.dark {
   color-scheme: dark;
-  --scrollbar-thumb: #1e293b;
-  --scrollbar-track: #020617;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  --canvas: #151210;
+  --surface: #231E1A;
+  --raised: #302923;
+  --ink: #EDE3D5;
+  --muted: #A99D92;
+  --line: #3B322B;
+  --line-strong: #857668;
+  --accent: #E89B73;
+  --accent-fill: #E89B73;
+  --on-accent: #151210;
+  --good: #8FBF7F;
+  --warn: #E3B65B;
+  --bad: #F0877A;
 }
 
-/* Fallback for WebKit browsers lacking standard scrollbar-color */
-@supports not (scrollbar-color: auto) {
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+@media (prefers-contrast: more) {
+  :root,
+  :root.dark {
+    --muted: var(--ink);
+    --line: var(--line-strong);
+  }
+}
+
+/* Roles are the only colors and text sizes that exist as classes. Tailwind's own scales are removed. */
+@theme inline {
+  --color-*: initial;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+
+  --font-sans: Archivo, "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --text-*: initial;
+  --text-note: 0.8125rem;
+  --text-note--line-height: 1.45;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.2;
+  --text-figure: 2rem;
+  --text-figure--line-height: 1.1;
+
+  --radius-*: initial;
+  --radius-xs: 2px;
+  --shadow-*: initial;
+}
+
+/* Width carries rank: wide for titles, normal for reading, narrow for dense data. */
+@utility type-wide {
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+}
+
+@utility type-data {
+  font-stretch: 84%;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
   }
 
-  html.dark ::-webkit-scrollbar-track {
-    background: #020617;
-  }
-  html:not(.dark) ::-webkit-scrollbar-track {
-    background: #f8fafc;
+  html {
+    scrollbar-color: var(--line-strong) var(--canvas);
+    scrollbar-width: thin;
   }
 
-  html.dark ::-webkit-scrollbar-thumb {
-    background: #1e293b;
-    border-radius: 3px;
-  }
-  html:not(.dark) ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 3px;
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  html.dark ::-webkit-scrollbar-thumb:hover {
-    background: #334155;
+  h1, h2, h3 {
+    overflow-wrap: anywhere;
+    min-width: 0;
   }
-  html:not(.dark) ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+/* Forced colors drop backgrounds, so states that rely on a fill need system colors. */
+@media (forced-colors: active) {
+  [aria-pressed="true"],
+  [data-fill] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Settings } from 'lucide-react';
 import { computeRelationships } from '../domain/relationships';
 import { AnalysisForm } from '../features/analysis/AnalysisForm';
 import { AnalysisProgressPanel } from '../features/analysis/AnalysisProgressPanel';
@@ -15,7 +14,8 @@ import { RepositorySection } from '../features/repositories/RepositorySection';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import { usePreferences } from '../features/settings/usePreferences';
 import { translations } from '../i18n/translations';
-import { GithubIcon } from '../shared/components/GithubIcon';
+import { BrandSymbol } from '../shared/components/BrandSymbol';
+import { Button } from '../shared/components/Button';
 import { Notice } from '../shared/components/Notice';
 import { addRecentSearch, loadRecentSearches, loadUsername, removeRecentSearch, saveUsername } from '../storage/preferences';
 import type { ActiveTab } from '../types/github';
@@ -27,7 +27,7 @@ export type StartupNotice = 'credential_link' | 'legacy_token';
 const scrollTo = (id: string): void => document.getElementById(id)?.scrollIntoView({ block: 'start' });
 
 export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ startupNotices = [] }) => {
-  const { theme, setTheme, lang, setLang } = usePreferences();
+  const { theme, themeChoice, setThemeChoice, lang, setLang } = usePreferences();
   const t = translations[lang];
 
   const [initialUrl] = useState(() => readUrlState(window.location.search));
@@ -93,32 +93,18 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
   const resetAt = error ? error.resetAt : (analysis?.rateLimitResetAt ?? null);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <header className="border-b border-slate-200 dark:border-slate-800/80 pb-6 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950">
-            <GithubIcon className="w-5 h-5" />
-          </div>
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <header className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <BrandSymbol className="size-9 shrink-0 max-[359px]:hidden" />
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                WhoDis<span className="text-cyan-700 dark:text-cyan-400">{t.heroTitleSuffix}</span>
-              </h1>
-              <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
-                v{APP_VERSION}
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 hidden sm:block mt-0.5">{t.heroSubtitle}</p>
+            <h1 className="type-wide text-heading font-semibold whitespace-nowrap">WhoDisGit</h1>
+            <p className="text-small text-muted max-sm:hidden">{t.heroSubtitle}</p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsSettingsOpen(true)}
-          className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-100"
-        >
-          <Settings className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
-          <span>{t.settingsTitle}</span>
-        </button>
+        <Button onClick={() => setIsSettingsOpen(true)} className="shrink-0">
+          {t.settingsTitle}
+        </Button>
       </header>
 
       <main className="space-y-6">
@@ -150,23 +136,14 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
         {resetAt !== null && <RateLimitBanner key={resetAt} resetTimestamp={resetAt} onRetry={() => analyze()} onApplyPat={applyToken} t={t} />}
 
         {state.status === 'error' && resetAt === null && (
-          <section
-            role="alert"
-            className="bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-xl p-4 flex items-start gap-3.5 text-rose-800 dark:text-rose-300"
-          >
-            <div className="p-1.5 bg-rose-100 dark:bg-rose-900/40 rounded-md text-rose-600 dark:text-rose-400 shrink-0">
-              <AlertTriangle className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div className="space-y-0.5">
-              <h2 className="font-semibold text-sm text-rose-900 dark:text-rose-200">{errorText(state.error, state.username, t).title}</h2>
-              <p className="text-xs leading-relaxed">{errorText(state.error, state.username, t).message}</p>
-            </div>
-          </section>
+          <Notice tone="bad" role="alert" title={errorText(state.error, state.username, t).title}>
+            <p>{errorText(state.error, state.username, t).message}</p>
+          </Notice>
         )}
 
         {state.status === 'success' && analysis && relationships && (
           <>
-            <CompletenessNotice analysis={analysis} t={t} />
+            <CompletenessNotice analysis={analysis} lang={lang} t={t} />
             {state.history.baseline === 'skipped_partial' && (
               <Notice>
                 <p>{t.snapshotSkippedPartial}</p>
@@ -189,10 +166,10 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
             {state.history.diff && (
               <SnapshotDiffBanner
                 diff={state.history.diff}
-                activeTab={activeTab}
                 onSelectTab={openNetwork}
                 onSaveBaseline={saveBaseline}
                 isBaselineSaved={state.history.baseline === 'saved'}
+                lang={lang}
                 t={t}
               />
             )}
@@ -204,6 +181,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
               onTabChange={setActiveTab}
               isOpen={isNetworkOpen}
               onToggle={() => setIsNetworkOpen((open) => !open)}
+              lang={lang}
               t={t}
             />
             <RepositorySection
@@ -211,24 +189,25 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
               username={analysis.profile.login}
               isOpen={isReposOpen}
               onToggle={() => setIsReposOpen((open) => !open)}
+              lang={lang}
               t={t}
             />
           </>
         )}
       </main>
 
-      <footer className="text-center py-6 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+      <footer className="space-y-1 border-t border-line py-6 text-note text-muted">
         <p>
-          WhoDisGit <span className="font-mono font-semibold">v{APP_VERSION}</span> &copy; {new Date().getFullYear()} · {t.footerRights}
+          WhoDisGit v{APP_VERSION} &copy; {new Date().getFullYear()}. {t.footerRights}
         </p>
-        <p className="text-[11px]">{t.footerPrivacy}</p>
+        <p>{t.footerPrivacy}</p>
       </footer>
 
       {isSettingsOpen && (
         <SettingsModal
           onClose={() => setIsSettingsOpen(false)}
-          theme={theme}
-          onThemeChange={setTheme}
+          themeChoice={themeChoice}
+          onThemeChange={setThemeChoice}
           lang={lang}
           onLanguageChange={setLang}
           onLocalDataDeleted={() => {

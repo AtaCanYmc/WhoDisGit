@@ -9,6 +9,7 @@ const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
+  "font-src 'self'",
   // ghchart.rshah.org is requested only after the user opts in to the chart.
   "img-src 'self' data: https://*.githubusercontent.com https://ghchart.rshah.org",
   'connect-src https://api.github.com',

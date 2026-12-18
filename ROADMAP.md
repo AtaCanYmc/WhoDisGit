@@ -1,6 +1,6 @@
 # Roadmap
 
-Planned and completed work for WhoDisGit. An item is checked only when it is implemented and tested. Release Please assigns version numbers, so milestones do not name them.
+Planned and completed work for WhoDisGit. An item is checked only when it is implemented and tested. Release Please assigns version numbers, so milestones do not name them. The visual redesign is planned in [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md), which proposes changes to milestones F, J and K.
 
 ---
 

@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Key, RefreshCw, Search } from 'lucide-react';
+import { Eye, EyeOff, X } from 'lucide-react';
 import type { TranslationSchema } from '../../i18n/translations';
-import { GithubIcon } from '../../shared/components/GithubIcon';
+import { Button, IconButton } from '../../shared/components/Button';
+import { fieldClass } from '../../shared/components/Field';
 
 const TOKEN_URL = 'https://github.com/settings/tokens/new?description=WhoDisGit';
-const inputClass =
-  'w-full pl-10 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-slate-400 dark:focus:border-slate-600 focus:ring-1 focus:ring-slate-400 transition-all';
-const labelClass = 'block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300';
 
 interface AnalysisFormProps {
   username: string;
@@ -39,56 +37,38 @@ export const AnalysisForm: React.FC<AnalysisFormProps> = ({
 }) => {
   const [showToken, setShowToken] = useState(false);
   return (
-    <section className="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-sm">
+    <section className="rounded-xs border border-line bg-surface p-5 sm:p-8">
       <form
         onSubmit={(event) => {
           event.preventDefault();
           onSubmit();
         }}
-        className="space-y-5"
+        className="space-y-6"
       >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="space-y-1.5">
-            <label htmlFor="github-username" className={labelClass}>
-              {t.usernameLabel} <span className="text-rose-600 dark:text-rose-400">*</span>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="space-y-2">
+            <label htmlFor="github-username" className="block text-small font-semibold">
+              {t.usernameLabel} <span className="text-bad">*</span>
             </label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <GithubIcon />
-              </div>
-              <input
-                id="github-username"
-                type="text"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                placeholder={t.usernamePlaceholder}
-                value={username}
-                onChange={(event) => onUsernameChange(event.target.value)}
-                className={`${inputClass} pr-3.5 font-medium`}
-                required
-              />
-            </div>
+            <input
+              id="github-username"
+              type="text"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder={t.usernamePlaceholder}
+              value={username}
+              onChange={(event) => onUsernameChange(event.target.value)}
+              className={fieldClass}
+              required
+            />
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <label htmlFor="github-pat" className={labelClass}>
-                {t.patLabel} <span className="text-slate-500 dark:text-slate-400 text-[11px] font-normal normal-case">{t.patOptional}</span>
-              </label>
-              <a
-                href={TOKEN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-cyan-700 dark:text-cyan-400 hover:underline inline-flex items-center gap-1"
-              >
-                <Key className="w-3 h-3" aria-hidden="true" /> {t.patCreateToken}
-              </a>
-            </div>
+          <div className="space-y-2">
+            <label htmlFor="github-pat" className="block text-small font-semibold">
+              {t.patLabel} <span className="font-normal text-muted">{t.patOptional}</span>
+            </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <Key className="w-4 h-4" aria-hidden="true" />
-              </div>
               <input
                 id="github-pat"
                 type={showToken ? 'text' : 'password'}
@@ -97,69 +77,58 @@ export const AnalysisForm: React.FC<AnalysisFormProps> = ({
                 placeholder={t.patPlaceholder}
                 value={token}
                 onChange={(event) => onTokenChange(event.target.value)}
-                className={`${inputClass} pr-10 font-mono`}
+                className={`${fieldClass} pr-12 font-mono`}
               />
-              <button
-                type="button"
-                onClick={() => setShowToken((shown) => !shown)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
-                aria-label={showToken ? t.hideToken : t.showToken}
-              >
-                {showToken ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
-              </button>
+              <IconButton onClick={() => setShowToken((shown) => !shown)} aria-label={showToken ? t.hideToken : t.showToken} className="absolute top-1 right-1">
+                {showToken ? <EyeOff className="size-5" strokeWidth={1.75} aria-hidden="true" /> : <Eye className="size-5" strokeWidth={1.75} aria-hidden="true" />}
+              </IconButton>
             </div>
+            <a href={TOKEN_URL} target="_blank" rel="noopener noreferrer" className="inline-block min-h-6 text-small text-accent underline underline-offset-4 hover:no-underline">
+              {t.patCreateToken}
+            </a>
           </div>
         </div>
 
         {recentSearches.length > 0 && (
-          <div className="flex items-center gap-2 flex-wrap pt-1">
-            <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">{t.recentSearches}</span>
+          <div className="flex flex-wrap items-center gap-2 text-small">
+            <span className="text-muted">{t.recentSearches}</span>
             {recentSearches.map((login) => (
-              <span
-                key={login}
-                className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 rounded-md text-xs text-slate-700 dark:text-slate-300 font-mono"
-              >
-                <button type="button" onClick={() => onUsernameChange(login)} className="hover:text-cyan-700 dark:hover:text-cyan-400 cursor-pointer">
+              <span key={login} className="inline-flex items-center rounded-xs border border-line font-mono">
+                <button type="button" onClick={() => onUsernameChange(login)} className="min-h-8 pl-2.5 hover:text-accent">
                   @{login}
                 </button>
                 <button
                   type="button"
                   onClick={() => onRemoveRecent(login)}
-                  className="text-slate-500 dark:text-slate-400 hover:text-rose-600 rounded cursor-pointer leading-none"
+                  className="inline-flex size-8 items-center justify-center text-muted hover:text-bad"
                   aria-label={t.removeRecent(login)}
                 >
-                  ×
+                  <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </span>
             ))}
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80">
-          <div className="w-full sm:w-auto space-y-1">
-            <label className="flex items-center gap-2 cursor-pointer">
+        <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <label className="flex min-h-6 cursor-pointer items-center gap-2.5 text-small">
               <input
                 type="checkbox"
                 checked={remember}
                 onChange={(event) => onRememberChange(event.target.checked)}
                 aria-describedby="remember-info"
-                className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-slate-900 focus:ring-slate-400 bg-white dark:bg-slate-950"
+                className="size-5 shrink-0 accent-accent-fill"
               />
-              <span className="text-xs text-slate-700 dark:text-slate-300">{t.rememberMe}</span>
+              {t.rememberMe}
             </label>
-            <p id="remember-info" className="text-[11px] text-slate-600 dark:text-slate-400 max-w-md">
+            <p id="remember-info" className="max-w-prose text-note text-muted">
               {t.rememberInfoTooltip}
             </p>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full sm:w-auto px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-950 text-sm font-semibold rounded-lg shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-100"
-          >
-            {loading ? <RefreshCw className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Search className="w-4 h-4" aria-hidden="true" />}
-            <span>{loading ? t.analyzingBtn : t.analyzeBtn}</span>
-          </button>
+          <Button type="submit" variant="primary" size="normal" disabled={loading} className="w-full shrink-0 sm:w-auto">
+            {loading ? t.analyzingBtn : t.analyzeBtn}
+          </Button>
         </div>
       </form>
       {children}

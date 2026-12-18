@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -19,7 +19,7 @@ afterEach(() => server.resetHandlers());
 
 beforeEach(() => {
   localStorage.setItem('whodisgit_lang', 'en');
-  window.matchMedia = vi.fn().mockReturnValue({ matches: false });
+  window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
   Element.prototype.scrollIntoView = vi.fn();
   // jsdom lacks modal dialogs; focus handling is covered by the Playwright suite.
   HTMLDialogElement.prototype.showModal = function () {
@@ -207,6 +207,36 @@ describe('controls', () => {
     await user.click(screen.getByRole('button', { name: t.themeLight }));
     expect(document.documentElement).not.toHaveClass('dark');
   });
+
+  it('follows the system theme until one is chosen, and again when asked to', async () => {
+    const query = { matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    window.matchMedia = vi.fn().mockReturnValue(query);
+    const setSystemDark = (matches: boolean): void => {
+      query.matches = matches;
+      act(() => query.addEventListener.mock.calls.forEach(([, onChange]) => onChange()));
+    };
+    render(<App />);
+    setSystemDark(true);
+    expect(document.documentElement).toHaveClass('dark');
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: t.settingsTitle }));
+    expect(screen.getByRole('button', { name: t.themeSystem })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: t.themeLight }));
+    expect(document.documentElement).not.toHaveClass('dark');
+    await user.click(screen.getByRole('button', { name: t.themeSystem }));
+    expect(document.documentElement).toHaveClass('dark');
+    expect(localStorage.getItem('whodisgit_theme')).toBeNull();
+  });
+
+  it('writes numbers in the chosen language', async () => {
+    localStorage.setItem('whodisgit_lang', 'de');
+    serve({ ...octo, repos: [makeRepo(1, { name: 'alpha', stargazers_count: 43210 })] });
+    render(<App />);
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(new RegExp(translations.de.usernameLabel)), 'octo');
+    await user.click(screen.getByRole('button', { name: translations.de.analyzeBtn }));
+    expect((await screen.findAllByText('43.210')).length).toBe(2);
+  });
 });
 
 describe('incomplete data', () => {
@@ -332,7 +362,7 @@ describe('privacy', () => {
     const button = await screen.findByRole('button', { name: t.chartLoad });
     expect(document.querySelector('img[src*="rshah"]')).toBeNull();
     await user.click(button);
-    expect(document.querySelector('img[src*="rshah"]')).toHaveAttribute('src', 'https://ghchart.rshah.org/0284c7/octo');
+    expect(document.querySelector('img[src*="rshah"]')).toHaveAttribute('src', 'https://ghchart.rshah.org/7C715B/octo');
   });
 
   it('remembers only the username', async () => {

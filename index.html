@@ -3,9 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/src/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#151210" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="WhoDisGit" />
@@ -17,7 +18,7 @@
     <title>WhoDisGit - GitHub Takip Etmeyenler Analizi &amp; Dashboard</title>
     <meta name="description" content="GitHub hesabınızda sizi geri takip etmeyen kullanıcıları tespit edin, detaylı profil metriklerinizi görün ve istatistiklerinizi analiz edin." />
   </head>
-  <body class="font-sans antialiased min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+  <body class="min-h-screen bg-canvas font-sans text-body text-ink">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

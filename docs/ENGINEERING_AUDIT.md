@@ -63,5 +63,5 @@ Each finding was confirmed in the source or by running a command. "Fixed" means 
 | :--- | :--- |
 | Labels such as "Unfollowers" describe people who never followed. | Terminology belongs to Milestone J. The internal names are already accurate. |
 | Long lists are not virtualized. They use `content-visibility`, which skips offscreen rendering but still creates the elements. | Planned for Milestone F. |
-| Lighthouse scores were not measured. | Planned for Milestone F, together with the redesign. |
+| Lighthouse was measured only for the start screen. | See the [Performance budget](design/PERFORMANCE_BUDGET.md). Other views follow with the redesign. |
 | The page title and description are Turkish only. | Planned for Milestone K. |

@@ -1,0 +1,55 @@
+[← Back to Documentation Index](../README.md) · [Design roadmap](../../DESIGN_ROADMAP.md)
+
+# Accessibility
+
+Target: WCAG 2.2 AA. Automated results find only part of all problems and do not prove conformance.
+
+## App after U1
+
+| Check | Result |
+| :--- | :--- |
+| Axe, same rules, 31 captured states | No issues |
+| Lighthouse accessibility, start screen | 100 |
+| Sideways scrolling, 320 to 2560 px | None |
+| Smallest target | 24 px or more. The 20 px checkbox sits in a larger label. |
+| Color pairs | Tested in CI by `src/theme.test.ts` |
+| Forced colors | Rendered in Chromium emulation, selection stays visible |
+
+## App before U1
+
+| Check | Result |
+| :--- | :--- |
+| Axe, WCAG 2.0 to 2.2 A and AA plus best practices, 31 captured states | One issue type: `target-size` on the remove button of recent searches (7 by 12 px) |
+| Lighthouse accessibility, start screen | 100 |
+| Keyboard, first 14 stops | Logical order, visible focus on each |
+| Sideways scrolling, 320 to 2560 px | None |
+| Elements under 44 px | 196 of 202 on the result page. Allowed at level AA, uncomfortable for touch. |
+
+## Prototypes
+
+| Check | Result |
+| :--- | :--- |
+| Axe, WCAG 2.0 to 2.2 A and AA, 42 renders | No issues |
+| Text outside the viewport | None, after a fix for the German headline |
+| Targets under 24 px | None |
+| Keyboard, first 15 stops of the workspace | Logical order. Enter on an index entry selects it on the map. |
+| Color pairs | All pass, see [Design system](DESIGN_SYSTEM.md) |
+
+Axe does not judge text inside SVG. Curved labels were therefore set in the text color.
+
+## Not tested
+
+- VoiceOver, NVDA, TalkBack or any other screen reader
+- Real phones
+- Safari and Firefox
+- Forced colors in a real Windows contrast theme, and 200% text zoom
+- People with disabilities
+
+## Requirements for later milestones
+
+1. The index of accounts stays next to the figure. It is the accessible version, not a fallback.
+2. Progress is announced per stage, not per page.
+3. Unknown relations are words, not a dash alone.
+4. Every page of the app has one `h1` and sections with headings.
+5. The long index needs virtualization that keeps keyboard order and announces its size.
+6. Focus moves to the result heading after an analysis the user started.
