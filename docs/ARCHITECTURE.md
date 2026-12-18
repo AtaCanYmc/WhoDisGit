@@ -40,6 +40,8 @@ ESLint enforces these rules in `eslint.config.js`.
 
 `src/app/route.ts` reads and writes the part of the address after `#`: `#/octocat/changes` for a profile and `#demo/network` for the demo. The views are `network`, `changes`, `repositories` and `profile`. Browsers do not send this part to the server. Links with `?username=` or `?user=` still work. Opening another view does not repeat the analysis.
 
+The geometry of the network figure is in `src/domain/conjunction.ts`. `layoutConjunction` needs both complete lists. Otherwise `layoutApart` draws two separate discs, so that an unknown overlap is never shown.
+
 The result views are one separate file, `ResultView`, requested together with the data. `LoadErrorBoundary` explains what to do if it cannot be loaded.
 
 ## Data completeness

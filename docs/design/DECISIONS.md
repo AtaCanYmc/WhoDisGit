@@ -27,5 +27,9 @@ Proposed and approved by the owner on 2026-12-19.
 | 19 | Views use the part of the address after `#` | It works on GitHub Pages without a server rule, and the browser never sends it, so the host does not see the username | Paths with a `404.html` redirect |
 | 20 | Own list virtualization of about 90 lines | The rows have one height, and the list scrolls with the page | A virtualization package |
 | 21 | Repositories show 100 rows first, then all on request | A table with rows of different height cannot be virtualized simply | Pages |
+| 22 | The figure has no grid and no grid references | They invite people to read a meaning into positions. Selecting an account shows it with crosshairs instead. | The lettered frame of the prototype |
+| 23 | Marks slide with their disc and meet in place | Both discs already have each shared account at its final spot, so CSS can move two groups. It works for any number of accounts. | Pairing marks and moving each one, as in the prototype, limited to 1,500 |
+| 24 | Above 10,000 accounts one mark stands for several, and marks cannot be selected | Single marks would be smaller than a pixel on phones. The list still has every account. | Canvas or WebGL |
+| 25 | Page scrolling is never taken over for zooming | Zoom has buttons, and they appear only when marks are crowded | Zooming with the mouse wheel |
 
 The trademark search for the symbol is still open and needed before launch.

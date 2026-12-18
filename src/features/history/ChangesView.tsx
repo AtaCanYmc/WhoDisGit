@@ -1,4 +1,4 @@
-import type React from 'react';
+import React, { useState } from 'react';
 import { Check, History } from 'lucide-react';
 import type { Language, TranslationSchema } from '../../i18n/translations';
 import { Button } from '../../shared/components/Button';
@@ -16,6 +16,7 @@ interface ChangesViewProps {
 }
 
 export const ChangesView: React.FC<ChangesViewProps> = ({ history: { diff, baseline }, login, onSaveBaseline, lang, t }) => {
+  const [selectedId, setSelectedId] = useState('no-longer-following');
   if (!diff) {
     const [title, message] =
       baseline === 'saved' ? [t.baselineFirstTitle, t.baselineFirstText] : baseline === 'storage_failed' ? [t.baselineMissingTitle, t.storageFailed] : [t.baselineMissingTitle, t.snapshotSkippedPartial];
@@ -46,6 +47,8 @@ export const ChangesView: React.FC<ChangesViewProps> = ({ history: { diff, basel
         <AccountBrowser
           title={t.viewChanges}
           login={login}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
           lang={lang}
           t={t}
           groups={[

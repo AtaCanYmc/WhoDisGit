@@ -171,17 +171,18 @@ test('walks a long list with the Tab key', async ({ page }) => {
   await open(page, '/?username=octo');
   const buttons = page.getByRole('button', { name: new RegExp(`^${t.copyUsername}`) });
   await buttons.first().focus();
-  for (let step = 0; step < 80; step++) await page.keyboard.press('Tab');
+  for (let step = 0; step < 120; step++) await page.keyboard.press('Tab');
   const position = await page.evaluate(() => Number(document.activeElement?.closest('li')?.getAttribute('aria-posinset')));
-  expect(position).toBe(41); // Two stops for each account.
+  expect(position).toBe(41); // Three stops for each account.
   await expect(page.locator(':focus')).toBeInViewport();
 });
 
 test('does not lose focus in a list when Tab is faster than scrolling', async ({ page }) => {
   await open(page, '/#demo/network');
   await page.getByRole('button', { name: new RegExp(`^${t.tabFollowers}`) }).click();
+  // The demo has two stops for each account.
   await page.getByRole('button', { name: new RegExp(`^${t.copyUsername}`) }).first().focus();
-  await Promise.all(Array.from({ length: 60 }, () => page.keyboard.press('Tab')));
+  await Promise.all(Array.from({ length: 120 }, () => page.keyboard.press('Tab')));
   expect(await page.evaluate(() => document.activeElement?.closest('li')?.getAttribute('aria-posinset'))).toBe('61');
 });
 
@@ -292,4 +293,92 @@ test('names the account under the pointer', async ({ page, isMobile }) => {
   });
   await page.mouse.move(point.x, point.y);
   await expect(page.getByText(new RegExp(`: ${t.tabMutuals}$`))).toBeVisible();
+});
+
+/** Screen positions of the marks of one relation in the workspace figure. */
+const markPoints = (page: Page, color: string): Promise<{ x: number; y: number }[]> =>
+  page.locator('main svg[role="img"]').evaluate((svg, className) => {
+    const matrix = (svg as SVGSVGElement).getScreenCTM()!;
+    return [...svg.querySelector(`path.${className}`)!.getAttribute('d')!.matchAll(/M([\d.]+) ([\d.]+)/g)].map(([, x, y]) => {
+      const point = new DOMPoint(Number(x), Number(y)).matrixTransform(matrix);
+      return { x: point.x, y: point.y };
+    });
+  }, color);
+
+test.describe('network figure', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('selects the account of a pressed mark, and its group', async ({ page }) => {
+    await open(page, '/#demo/network');
+    await page.locator('main svg[role="img"]').scrollIntoViewIfNeeded();
+    const point = (await markPoints(page, 'stroke-ink'))[40];
+    await page.mouse.click(point.x, point.y);
+    await expect(page.getByRole('status').filter({ hasText: t.relationMutualText })).toBeVisible();
+    await expect(page.getByRole('button', { name: new RegExp(`^${t.tabMutuals}`) })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('brings the figure into view for an account from the list', async ({ page }) => {
+    await open(page, '/#demo/network');
+    // By name, because the rows in the document change while the page scrolls.
+    const name = await page.getByRole('button', { name: new RegExp(`^${t.showInFigure}`) }).nth(20).getAttribute('aria-label');
+    const button = page.getByRole('button', { name: name!, exact: true });
+    await button.click();
+    await expect(page.getByText(t.relationFollowingShort)).toBeInViewport();
+    await expect(button).toBeFocused();
+  });
+
+  test('zooms into crowded marks, pans by dragging, and resets', async ({ page }) => {
+    await open(page, '/#/octo/network');
+    const svg = page.locator('main svg[role="img"]');
+    await svg.scrollIntoViewIfNeeded();
+    const view = () => svg.getAttribute('viewBox');
+    const whole = await view();
+    await page.getByRole('button', { name: t.zoomIn }).click();
+    const zoomed = await view();
+    expect(Number(zoomed!.split(' ')[2])).toBeLessThan(Number(whole!.split(' ')[2]));
+    const box = (await svg.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2 - 30, { steps: 4 });
+    await page.mouse.up();
+    expect(await view()).not.toBe(zoomed);
+    await expect(page.getByText(t.figureHint)).toBeVisible(); // A drag selects nobody.
+    await page.getByRole('button', { name: t.zoomReset }).click();
+    expect(await view()).toBe(whole);
+  });
+
+  test('shows the final state at once with reduced motion', async ({ page }) => {
+    await open(page, '/#demo/network');
+    await expect(page.locator('main svg[role="img"]')).toBeVisible();
+    await expect(page.locator('.conjoin-slide')).toHaveCount(0);
+  });
+});
+
+test('compares the lists once, without holding back the result', async ({ page }) => {
+  await open(page, '/#demo/network');
+  await expect(page.locator('.conjoin-slide')).toHaveCount(2);
+  await expect(page.getByRole('list', { name: t.tabUnfollowers })).toBeVisible({ timeout: 500 });
+  await expect(page.locator('.conjoin-slide')).toHaveCount(0);
+  await page.getByRole('link', { name: t.viewProfile, exact: true }).click();
+  await page.getByRole('link', { name: t.viewNetwork, exact: true }).click();
+  await expect(page.locator('main svg[role="img"]')).toBeVisible();
+  await expect(page.locator('.conjoin-slide')).toHaveCount(0);
+});
+
+test('fills the discs as pages arrive, and a cancelled or repeated search leaves nothing behind', async ({ page }) => {
+  let hold = true;
+  await open(page);
+  await page.route(/api\.github\.com\/users\/octo\/followers/, async (route) => {
+    if (hold && Number(new URL(route.request().url()).searchParams.get('page')) > 3) return; // Never answered.
+    await route.fallback();
+  });
+  await page.getByLabel(/GitHub Username/).fill('octo');
+  await page.getByRole('button', { name: t.analyzeBtn }).click();
+  const marks = () => page.locator('main svg path.stroke-muted').first().evaluate((path) => path.getAttribute('d')!.split('M').length - 1);
+  await expect.poll(marks).toBe(300);
+  await page.getByRole('button', { name: t.cancelBtn }).click();
+  await expect(page.getByRole('heading', { level: 1, name: t.landingTitle })).toBeVisible();
+  hold = false;
+  await analyze(page);
+  await expect(page.getByRole('img', { name: t.networkFigureAlt(t.discFollowers('1,200'), t.discFollowing('1,200'), '600') })).toBeVisible();
 });

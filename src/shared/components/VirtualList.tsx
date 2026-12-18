@@ -35,7 +35,8 @@ export function VirtualList<T>({ label, items, getKey, renderItem }: VirtualList
         rowHeight,
         // Steps of four rows, so that not every scroll event renders.
         first: Math.max(0, Math.floor(-top / rowHeight / 4) * 4 - SPARE_ROWS),
-        last: Math.ceil((window.innerHeight - top) / rowHeight / 4) * 4 + SPARE_ROWS,
+        // Never below the first rows, so that the Tab key can enter a list that starts far down the page.
+        last: Math.max(0, Math.ceil((window.innerHeight - top) / rowHeight / 4) * 4) + SPARE_ROWS,
       };
       setLayout((previous) => (Object.entries(next).every(([key, value]) => previous[key as keyof typeof next] === value) ? previous : next));
     };
@@ -54,6 +55,8 @@ export function VirtualList<T>({ label, items, getKey, renderItem }: VirtualList
     for (let index = Math.max(0, from); index < Math.min(items.length, to); index++) indexes.add(index);
   };
   addRange(first * columns, last * columns);
+  // Nor past the last ones, for moving back into the list from below.
+  addRange(items.length - SPARE_ROWS, items.length);
   if (focused !== null) addRange(focused - 3, focused + 4);
 
   return (

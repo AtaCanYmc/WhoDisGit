@@ -16,7 +16,7 @@ export interface Analysis {
 
 export type AnalysisProgress =
   | { stage: 'profile' }
-  | { stage: 'lists'; pages: Record<DatasetName, PageProgress>; waitingMs: number | null };
+  | { stage: 'lists'; pages: Record<DatasetName, PageProgress>; /** Counts from the profile. */ expected: Record<DatasetName, number>; waitingMs: number | null };
 
 interface AnalyzeOptions {
   signal?: AbortSignal;
@@ -42,7 +42,7 @@ export async function analyzeProfile(
     repos: { done: 0, total: plan.repos.requiredPages },
   };
   let rateLimitResetAt: number | null = null;
-  const report = (waitingMs: number | null = null): void => onProgress?.({ stage: 'lists', pages: { ...pages }, waitingMs });
+  const report = (waitingMs: number | null = null): void => onProgress?.({ stage: 'lists', pages: { ...pages }, expected, waitingMs });
   report();
 
   const collect = async <T extends { id: number }>(
