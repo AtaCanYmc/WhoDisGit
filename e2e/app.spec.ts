@@ -319,8 +319,9 @@ test.describe('network figure', () => {
 
   test('brings the figure into view for an account from the list', async ({ page }) => {
     await open(page, '/#demo/network');
-    // By name, because the rows in the document change while the page scrolls.
-    const name = await page.getByRole('button', { name: new RegExp(`^${t.showInFigure}`) }).nth(20).getAttribute('aria-label');
+    // One of the first rows, which are always in the document. Later ones can go when the list has measured itself.
+    // By name, because the rows change again while the page scrolls.
+    const name = await page.getByRole('button', { name: new RegExp(`^${t.showInFigure}`) }).nth(8).getAttribute('aria-label');
     const button = page.getByRole('button', { name: name!, exact: true });
     await button.click();
     await expect(page.getByText(t.relationFollowingShort)).toBeInViewport();
