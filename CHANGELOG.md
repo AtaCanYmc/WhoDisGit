@@ -5,6 +5,20 @@ All notable changes to the WhoDisGit project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.1.0...whodisgit-v1.2.0) (2026-12-18)
+
+
+### Features
+
+* rebuild the foundation for correct, private and tested analysis ([d38dd17](https://github.com/AtaCanYmc/WhoDisGit/commit/d38dd176cf785c55ff4da7b414f6463af7281cd4))
+* rebuild the foundation for correct, private and tested analysis ([9ed30a4](https://github.com/AtaCanYmc/WhoDisGit/commit/9ed30a44211ac69071eeaeb21add8b937c3f1240))
+
+
+### Bug Fixes
+
+* **dashboard:** show "user not found" for unknown usernames ([f4b19ba](https://github.com/AtaCanYmc/WhoDisGit/commit/f4b19ba80bbb0e8d9718925217350ba4fd7afca6))
+* **dashboard:** stop analysis when the user is not found ([ae36b74](https://github.com/AtaCanYmc/WhoDisGit/commit/ae36b74557f7bdce16cfec3c8b6ab0aabc4d98c4))
+
 ## [1.1.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.0.0...whodisgit-v1.1.0) (2026-11-20)
 
 
