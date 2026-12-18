@@ -5,6 +5,18 @@ All notable changes to the WhoDisGit project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.2.0...whodisgit-v1.3.0) (2026-12-18)
+
+
+### Features
+
+* **network:** show follows as a figure linked to the lists ([adc1cbd](https://github.com/AtaCanYmc/WhoDisGit/commit/adc1cbdb05259afd0cc72e3732b6400388cbebb7))
+* **network:** show follows as a figure linked to the lists ([d912fd3](https://github.com/AtaCanYmc/WhoDisGit/commit/d912fd3818223a8b97f893cd56e8f39a1b20e417))
+* **ui:** add the landing page and a demo profile ([21bff53](https://github.com/AtaCanYmc/WhoDisGit/commit/21bff53cd069580819c4c00b67fab4fa0d830f80))
+* **ui:** add the workspace with addressable views ([aa6ffd1](https://github.com/AtaCanYmc/WhoDisGit/commit/aa6ffd1775a867f90c2a4e54084ab233c4a17de2))
+* **ui:** introduce the Spectral Atlas identity and design system ([6d7830f](https://github.com/AtaCanYmc/WhoDisGit/commit/6d7830f7f74e6e8b0823469af2b460ec39353958))
+* **ui:** new Spectral Atlas interface with landing page, demo and workspace ([4c299d3](https://github.com/AtaCanYmc/WhoDisGit/commit/4c299d35766827d302139cb9ec2f995f23974f30))
+
 ## [1.2.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.1.0...whodisgit-v1.2.0) (2026-12-18)
 
 
