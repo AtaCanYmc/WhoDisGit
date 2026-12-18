@@ -12,19 +12,21 @@ await mkdir(out, { recursive: true });
 
 const SHOTS = [
   ...[1920, 1440, 768, 390].flatMap((width) => ['dark', 'light'].map((theme) => ({ name: `landing-${width}-${theme}`, width, theme }))),
-  ...[1440, 768, 390].flatMap((width) => ['dark', 'light'].map((theme) => ({ name: `result-${width}-${theme}`, width, theme, user: OWNER }))),
+  ...['network', 'changes', 'repositories', 'profile'].flatMap((view) => [1440, 390].flatMap((width) => ['dark', 'light'].map((theme) => ({ name: `${view}-${width}-${theme}`, width, theme, user: OWNER, view, baseline: view === 'changes' })))),
   ...['tr', 'es', 'de', 'fr'].flatMap((lang) => [320, 390, 1100, 1440].map((width) => ({ name: `landing-${width}-dark-${lang}`, width, theme: 'dark', lang }))),
+  ...['network', 'changes', 'repositories', 'profile'].map((view) => ({ name: `${view}-320-dark-de`, width: 320, theme: 'dark', lang: 'de', user: OWNER, view, baseline: view === 'changes' })),
   { name: 'landing-320-dark-en', width: 320, theme: 'dark' },
   { name: 'landing-2560-dark', width: 2560, theme: 'dark' },
   ...[1440, 390].map((width) => ({ name: `demo-${width}`, width, theme: 'dark', demo: true })),
-  ...[320, 375, 430, 1024, 1280, 1920, 2560].map((width) => ({ name: `result-${width}-light-de`, width, theme: 'light', lang: 'de', user: OWNER })),
-  ...['tr', 'es', 'fr'].map((lang) => ({ name: `result-390-dark-${lang}`, width: 390, theme: 'dark', lang, user: OWNER })),
-  { name: 'loading', width: 1440, theme: 'dark', user: OWNER, mode: 'loading' },
-  { name: 'partial', width: 1440, theme: 'dark', user: OWNER, mode: 'partial' },
-  { name: 'limited', width: 1440, theme: 'dark', user: OWNER, mode: 'limited' },
+  ...[320, 375, 430, 1024, 1280, 1920, 2560].map((width) => ({ name: `repositories-${width}-light-de`, width, theme: 'light', lang: 'de', user: OWNER, view: 'repositories' })),
+  ...['tr', 'es', 'fr'].map((lang) => ({ name: `network-390-dark-${lang}`, width: 390, theme: 'dark', lang, user: OWNER })),
+  ...['loading', 'partial', 'limited'].flatMap((mode) => [1440, 390].flatMap((width) => ['dark', 'light'].map((theme) => ({ name: `${mode}-${width}-${theme}`, width, theme, user: OWNER, mode })))),
+  { name: 'partial-repositories', width: 1440, theme: 'dark', user: OWNER, mode: 'partial', view: 'repositories' },
   { name: 'not-found', width: 1440, theme: 'dark', user: 'nobody-here' },
   { name: 'raw', width: 1440, theme: 'dark', user: OWNER, query: '&raw=1' },
-  { name: 'diff', width: 1440, theme: 'dark', user: OWNER, baseline: true },
+  { name: 'first-analysis', width: 1440, theme: 'dark', user: OWNER, view: 'changes' },
+  { name: 'options', width: 1440, theme: 'dark', user: OWNER, options: true },
+  { name: 'options-390', width: 390, theme: 'dark', user: OWNER, options: true },
   { name: 'empty-search', width: 1440, theme: 'dark', user: OWNER, search: 'zzzz' },
   { name: 'settings-1440', width: 1440, theme: 'dark', settings: true },
   { name: 'settings-390', width: 390, theme: 'light', settings: true },
@@ -46,7 +48,8 @@ async function capture(shot) {
   if (baseline) {
     // Let the app write a valid baseline, then change who was in it.
     await page.goto(`${BASE}?username=${OWNER}`);
-    await page.locator('#network-section').waitFor();
+    await page.locator('h1').waitFor();
+    await page.waitForFunction(() => Object.keys(localStorage).some((entry) => entry.includes('snapshot')));
     await page.evaluate(() => {
       const key = Object.keys(localStorage).find((entry) => entry.includes('snapshot'));
       const stored = JSON.parse(localStorage.getItem(key));
@@ -54,11 +57,13 @@ async function capture(shot) {
       localStorage.setItem(key, lists.replace('"id":3,', '"id":8003,').replace('"id":9,', '"id":8009,'));
     });
   }
-  await page.goto(`${BASE}${shot.user ? `?username=${shot.user}${shot.query ?? ''}` : ''}`);
-  if (shot.user && !mode && shot.user === OWNER && !shot.query) await page.locator('#network-section').waitFor();
-  if (shot.settings) await page.locator('header > button').click();
+  await page.goto('about:blank'); // Forces a new page load when only the hash differs.
+  await page.goto(`${BASE}${shot.query ? `?username=${shot.user}${shot.query}` : shot.user ? `#/${shot.user}/${shot.view ?? 'network'}` : ''}`);
+  if (shot.user && !mode && shot.user === OWNER && !shot.query) await page.locator('nav').waitFor();
+  if (shot.options) await page.locator('button[aria-controls=analysis-options]').click();
+  if (shot.settings) await page.locator('header button').last().click();
   if (shot.demo) await page.getByRole('button', { name: 'Open the demo profile' }).first().click();
-  if (shot.search) await page.locator('#network-section input[type=search]').fill(shot.search);
+  if (shot.search) await page.locator('main input[type=search]').fill(shot.search);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: !shot.settings });
   const metrics = await page.evaluate(() => {

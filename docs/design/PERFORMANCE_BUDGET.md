@@ -52,6 +52,27 @@ JavaScript is 281.9 KB (92.1 KB gzip), CSS 30.3 KB (7.0 KB gzip). One desktop ru
 
 SEO misses its limit of 95 because of one audit, `robots-txt`. Lighthouse loads that file under the rules of the page, and `connect-src https://api.github.com` blocks it. The same build without the policy scored 100. Search engines are not affected: they request the file themselves, and `https://atacanymc.com.tr/robots.txt` is valid. Adding `'self'` to `connect-src` should fix the score but would loosen the rule that the app talks only to the GitHub API.
 
+## After U3
+
+Same method and computer. The demo opens the workspace directly, without network data.
+
+| | Landing, mobile | Landing, desktop | Demo, mobile | Demo, desktop |
+| :--- | ---: | ---: | ---: | ---: |
+| Performance, Accessibility, Best practices, SEO | 100, 100, 100, 92 | 100, 100, 100, 92 | 100, 100, 100, 92 | 100, 100, 100, 92 |
+| Largest Contentful Paint | 0.90 s | 0.24 s | 0.90 s | 0.24 to 0.37 s |
+| Cumulative Layout Shift | 0 | 0 | 0 | 0 |
+
+JavaScript is 269.2 KB (89.9 KB gzip) for the first view and 18.8 KB (6.5 KB gzip) for the results, which load together with the data. CSS is 33 KB (7.3 KB gzip). The footer first jumped when the results arrived, with a layout shift of 0.16. Reserved space fixed it.
+
+Scrolling a list of 10,000 accounts at 1440 px, time between frames in headless Chromium:
+
+| Speed | Full CPU, median and 95% | CPU slowed 4 times |
+| :--- | ---: | ---: |
+| 60 px per frame | 16.7, 18.9 ms | 16.6, 20.0 ms |
+| 400 px per frame, an extreme flick | 16.7, 17.6 ms | 16.8, 18.8 ms |
+
+At most 96 rows are in the document. These runs used embedded avatars. With a separate, simulated request for each avatar, the extreme flick dropped to 29 ms per frame, and 111 ms on the slowed CPU, while normal scrolling stayed at 60 frames per second. Real avatars from GitHub were not measured.
+
 ## Landing prototype
 
 Same method, served by a plain file server without compression. It has no React, so this shows only that the design itself is cheap.
@@ -76,7 +97,7 @@ Best practices was 96 because the file server has no favicon. The desktop layout
 | JavaScript for the first view | 130 KB gzip (brief: 180 KB) |
 | Fonts for the first view | 95 KB |
 
-The whole app, landing page included, stays below the JavaScript limit. Loading the workspace separately is an option for U3 if it grows.
+The whole app stays below the JavaScript limit. The result views load separately since U3.
 
 ## Dependencies
 

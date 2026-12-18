@@ -19,6 +19,7 @@ afterEach(() => server.resetHandlers());
 
 beforeEach(() => {
   localStorage.setItem('whodisgit_lang', 'en');
+  window.history.replaceState({}, '', '/');
   window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
   Element.prototype.scrollIntoView = vi.fn();
   // jsdom lacks modal dialogs; focus handling is covered by the Playwright suite.
@@ -42,7 +43,8 @@ async function analyze(login: string, token?: string) {
   return user;
 }
 
-const tab = (name: string): HTMLElement => within(document.getElementById('network-section')!).getByRole('button', { name: (label) => label.startsWith(name) });
+const tab = (name: string): HTMLElement => screen.getByRole('button', { name: (label) => label.startsWith(name) });
+const openView = async (user: ReturnType<typeof userEvent.setup>, name: string): Promise<void> => user.click(await screen.findByRole('link', { name }));
 const networkList = (name: string): string[] =>
   within(screen.getByRole('list', { name })).getAllByRole('listitem').map((item) => item.querySelector('p')!.textContent!);
 
@@ -65,9 +67,12 @@ describe('analysis', () => {
     expect(networkList(t.tabFans)).toEqual(['ann']);
     await user.click(tab(t.tabMutuals));
     expect(networkList(t.tabMutuals)).toEqual(['bob']);
+    await user.click(tab(t.tabFollowers));
+    expect(networkList(t.tabFollowers)).toEqual(['ann', 'bob']);
+    expect(screen.getByText(t.stateComplete)).toBeInTheDocument();
+    await openView(user, t.viewRepositories);
     expect(screen.getByText('43')).toBeInTheDocument();
     expect(screen.getByText(t.archivedBadge)).toBeInTheDocument();
-    expect(screen.queryByText(t.partialTitle)).not.toBeInTheDocument();
   });
 
   it('filters users and repositories', async () => {
@@ -76,6 +81,8 @@ describe('analysis', () => {
     const user = await analyze('octo');
     await user.type(await screen.findByRole('searchbox', { name: t.searchPlaceholder }), 'dor');
     expect(networkList(t.tabUnfollowers)).toEqual(['dora']);
+    expect(screen.getByText(t.accountsShown('1', '2'))).toBeInTheDocument();
+    await openView(user, t.viewRepositories);
     await user.type(screen.getByRole('searchbox', { name: t.repoSearchPlaceholder }), 'nothing');
     expect(screen.getByText(t.noReposTitle)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: t.clearFilters }));
@@ -161,8 +168,15 @@ describe('controls', () => {
     render(<App />);
     const user = await analyze('octo');
     await screen.findByRole('list', { name: t.tabUnfollowers });
-    for (const button of screen.getAllByRole('button', { name: /^(CSV|MD)$/ })) await user.click(button);
-    expect(names).toEqual(['whodisgit-unfollowers-octo.csv', 'whodisgit-unfollowers-octo.md', 'whodisgit-repos-octo.csv', 'whodisgit-repos-octo.md']);
+    const exportBoth = async () => {
+      for (const button of screen.getAllByRole('button', { name: /^(CSV|MD)$/ })) await user.click(button);
+    };
+    await exportBoth();
+    // The anchor clicks of exports are mocked above, so this one needs the address instead.
+    act(() => window.history.pushState(null, '', '#/octo/repositories'));
+    act(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    await exportBoth();
+    expect(names).toEqual(['whodisgit-not-following-back-octo.csv', 'whodisgit-not-following-back-octo.md', 'whodisgit-repos-octo.csv', 'whodisgit-repos-octo.md']);
     expect(blobs[0].type).toBe('text/csv;charset=utf-8');
   });
 
@@ -174,27 +188,39 @@ describe('controls', () => {
     expect(await navigator.clipboard.readText()).toBe('cid');
   });
 
-  it('sorts users and repositories, and collapses sections', async () => {
+  it('sorts users and repositories', async () => {
     serve({ ...octo, following: [makeUser(3, 'cid'), makeUser(4, 'dora')] });
     render(<App />);
     const user = await analyze('octo');
     await user.click(await screen.findByRole('button', { name: t.sortAsc }));
     expect(networkList(t.tabUnfollowers)).toEqual(['dora', 'cid']);
-    const repoNames = () => [...document.querySelectorAll('#repositories-section a[title]')].map((link) => link.getAttribute('title'));
+    await openView(user, t.viewRepositories);
+    const repoNames = () => screen.getAllByRole('link', { name: /^(alpha|beta)$/ }).map((link) => link.textContent);
     expect(repoNames()).toEqual(['beta', 'alpha']);
-    await user.click(screen.getByRole('button', { name: t.sortByName }));
+    expect(screen.getByRole('columnheader', { name: t.columnStars })).toHaveAttribute('aria-sort', 'descending');
+    await user.selectOptions(screen.getByRole('combobox', { name: t.sortLabel }), 'name');
     expect(repoNames()).toEqual(['alpha', 'beta']);
-    await user.click(screen.getByRole('button', { name: (label) => label.startsWith(t.reposSectionTitle) }));
-    expect(repoNames()).toEqual([]);
+    expect(screen.getByRole('columnheader', { name: t.columnName })).toHaveAttribute('aria-sort', 'ascending');
   });
 
-  it('opens the matching section from a metric card', async () => {
-    serve(octo);
+  it('shows the first 100 repositories until asked for all', async () => {
+    serve({ ...octo, repos: Array.from({ length: 130 }, (_, index) => makeRepo(index + 1)) });
     render(<App />);
     const user = await analyze('octo');
-    await user.click(await screen.findByRole('button', { name: new RegExp(t.metricMutualsDesc) }));
-    expect(networkList(t.tabMutuals)).toEqual(['bob']);
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+    await openView(user, t.viewRepositories);
+    expect(screen.getAllByRole('row')).toHaveLength(101);
+    await user.click(screen.getByRole('button', { name: t.showAllRepos('130') }));
+    expect(screen.getAllByRole('row')).toHaveLength(131);
+  });
+
+  it('keeps only nearby accounts of a long list in the document, and tells its size', async () => {
+    serve({ ...octo, following: makeUsers(1000, 900) });
+    render(<App />);
+    await analyze('octo');
+    const items = within(await screen.findByRole('list', { name: t.tabUnfollowers })).getAllByRole('listitem');
+    expect(items.length).toBeLessThan(100);
+    expect(items[0]).toHaveAttribute('aria-setsize', '900');
+    expect(items[1]).toHaveAttribute('aria-posinset', '2');
   });
 
   it('switches and remembers the theme', async () => {
@@ -235,6 +261,7 @@ describe('controls', () => {
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(new RegExp(translations.de.usernameLabel)), 'octo');
     await user.click(screen.getByRole('button', { name: translations.de.analyzeBtn }));
+    await openView(user, translations.de.viewRepositories);
     expect((await screen.findAllByText('43.210')).length).toBe(2);
   });
 });
@@ -246,6 +273,11 @@ describe('incomplete data', () => {
     await analyze('octo');
     expect(await screen.findByText(t.relationUnavailable)).toBeInTheDocument();
     expect(screen.getAllByText(t.partialTitle).length).toBeGreaterThan(0);
+    expect(tab(t.tabUnfollowers)).toHaveTextContent(t.unknown);
+    // Requests were left, so the page must not claim that the limit is used up.
+    expect(screen.getByRole('alert')).toHaveTextContent(t.quotaSavedText('1,002', '58'));
+    expect(screen.queryByText(t.rateLimitCountdownTitle)).not.toBeInTheDocument();
+    await openView(userEvent.setup(), t.viewChanges);
     expect(screen.getByText(t.snapshotSkippedPartial)).toBeInTheDocument();
     expect(Object.keys(localStorage).filter((key) => key.includes('snapshot'))).toEqual([]);
   });
@@ -254,8 +286,9 @@ describe('incomplete data', () => {
     serve(octo);
     server.use(http.get(`${API}/users/octo/repos`, () => HttpResponse.json({}, { status: 422 })));
     render(<App />);
-    await analyze('octo');
-    expect((await screen.findAllByText('≥ 0')).length).toBe(2);
+    await openView(await analyze('octo'), t.viewRepositories);
+    expect((await screen.findAllByText('≥ 0')).length).toBe(4);
+    expect(screen.getByText(t.reposNotLoaded)).toBeInTheDocument();
   });
 
   it('still shows results when the browser cannot store the baseline', async () => {
@@ -264,9 +297,10 @@ describe('incomplete data', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('', 'QuotaExceededError');
     });
-    await analyze('octo');
-    expect(await screen.findByText(t.storageFailed)).toBeInTheDocument();
-    expect(networkList(t.tabUnfollowers)).toEqual(['cid']);
+    const user = await analyze('octo');
+    expect(await screen.findByRole('list', { name: t.tabUnfollowers })).toBeInTheDocument();
+    await openView(user, t.viewChanges);
+    expect(screen.getByText(t.storageFailed)).toBeInTheDocument();
   });
 });
 
@@ -274,13 +308,12 @@ describe('history', () => {
   it('reports a lost follower but not a renamed one, and updates the baseline on request', async () => {
     serve(octo);
     render(<App />);
-    await analyze('octo');
-    await screen.findByRole('list', { name: t.tabUnfollowers });
+    await openView(await analyze('octo'), t.viewChanges);
+    expect(screen.getByText(t.baselineFirstTitle)).toBeInTheDocument();
 
     serve({ ...octo, followers: [makeUser(1, 'ann-renamed')] });
     const user = await analyze('octo');
-    await screen.findByText(t.snapshotDiffTitle);
-    await user.click(tab(t.snapshotTabLost));
+    await openView(user, t.viewChanges);
     expect(networkList(t.snapshotTabLost)).toEqual(['bob']);
     await user.click(screen.getByRole('button', { name: t.snapshotSaveBaseline }));
     expect(screen.getByText(t.snapshotBaselineSaved)).toBeInTheDocument();
@@ -294,7 +327,7 @@ describe('history', () => {
     );
     serve(octo);
     render(<App />);
-    await analyze('octo');
+    await openView(await analyze('octo'), t.viewChanges);
     expect(await screen.findByText(t.snapshotUnverified)).toBeInTheDocument();
   });
 });
@@ -338,7 +371,7 @@ describe('links and raw mode', () => {
     await waitFor(() => expect(read().status).toBe('success'));
     expect(read()).toMatchObject({ metrics: { unfollowersCount: 1, totalStars: 43 }, datasets: { followers: { status: 'complete' } } });
     await userEvent.click(screen.getByRole('button', { name: /Dashboard/ }));
-    expect(screen.getByRole('list', { name: t.tabUnfollowers })).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: t.tabUnfollowers })).toBeInTheDocument();
     expect(window.location.search).toBe('?username=octo');
   });
 
@@ -354,11 +387,56 @@ describe('links and raw mode', () => {
   });
 });
 
+describe('addresses', () => {
+  const goBack = async () => {
+    window.history.back();
+    await waitFor(() => undefined);
+  };
+
+  it('gives every view an address, and follows back and forward', async () => {
+    serve(octo);
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewRepositories);
+    expect(window.location.hash).toBe('#/octo/repositories');
+    expect(document.title).toBe(`octo: ${t.viewRepositories} | WhoDisGit`);
+    await goBack();
+    expect(await screen.findByRole('list', { name: t.tabUnfollowers })).toBeInTheDocument();
+    await goBack();
+    expect(await screen.findByRole('heading', { level: 1, name: t.landingTitle })).toBeInTheDocument();
+  });
+
+  it('opens a view directly and runs its analysis once', async () => {
+    window.history.replaceState({}, '', '/#/octo/repositories');
+    const log: string[] = [];
+    serve(octo, log);
+    render(<App />);
+    expect(await screen.findByRole('table', { name: t.viewRepositories })).toBeInTheDocument();
+    await openView(userEvent.setup(), t.viewNetwork);
+    expect(log.filter((entry) => entry === 'profile')).toHaveLength(1);
+  });
+
+  it('opens the demo from its address without storing it', async () => {
+    window.history.replaceState({}, '', '/#demo/changes');
+    render(<App />);
+    expect(await screen.findByRole('list', { name: t.snapshotTabLost })).toBeInTheDocument();
+    expect(Object.keys(localStorage)).toEqual(['whodisgit_lang']);
+  });
+
+  it('moves focus to the result, so that keyboard users continue there', async () => {
+    serve(octo);
+    render(<App />);
+    await analyze('octo');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'octo' })).toHaveFocus());
+  });
+});
+
 describe('privacy', () => {
   it('contacts the chart provider only after consent', async () => {
     serve(octo);
     render(<App />);
     const user = await analyze('octo');
+    await openView(user, t.viewProfile);
     const button = await screen.findByRole('button', { name: t.chartLoad });
     expect(document.querySelector('img[src*="rshah"]')).toBeNull();
     await user.click(button);
@@ -373,6 +451,8 @@ describe('privacy', () => {
     await screen.findByRole('list', { name: t.tabUnfollowers });
     expect(localStorage.getItem('whodisgit_username')).toBe('octo');
     expect(JSON.stringify({ ...localStorage })).not.toContain('neverstored');
+    await user.click(screen.getByRole('button', { name: t.landingOptions }));
+    expect(screen.getByLabelText(/Personal Access Token/)).toHaveValue('ghp_neverstored');
     await user.click(screen.getByRole('checkbox'));
     expect(localStorage.getItem('whodisgit_username')).toBeNull();
     await user.click(screen.getByRole('button', { name: t.removeRecent('octo') }));
@@ -419,6 +499,7 @@ it('never offers to store the demo, and returns to a clean start page', async ()
   const user = userEvent.setup();
   render(<App />);
   await user.click(screen.getAllByRole('button', { name: t.openDemo })[0]);
+  await openView(user, t.viewChanges);
   expect(screen.getByText(t.demoNotice)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: t.snapshotSaveBaseline })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: t.snapshotBaselineSaved })).not.toBeInTheDocument();

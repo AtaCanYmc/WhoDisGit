@@ -55,6 +55,19 @@ Both scripts use fictional data from `prototypes/data.js`, contact no network, a
 
 With the token options open, or with recent searches, the form is taller and covers part of the figure on wide screens. This is accepted.
 
+## Critique log for U3
+
+| Seen in the render | Change |
+| :--- | :--- |
+| The tabs broke into two lines on phones | Smaller type and even spacing. At 320 px in German they still need two lines. |
+| The biography pushed the content down in every view | Moved to the profile view |
+| Two warnings stood above the name of the profile | They follow the tabs |
+| "The incomplete lists need 3 requests, but GitHub allowed only 3 more" | The message compares all lists with the remaining requests |
+| The search hint in the repository view was cut off | Shorter text |
+| Loading and error pages had no heading (axe) | The username is the heading |
+| Forced colors underlined every tab, and the mark in the selected group was hard to see | System colors for both |
+| Fast Tab presses left the list (found by a test, not seen) | The neighbors of the focused row stay in the document |
+
 ## Open points
 
 - At 1920 px, body text and bar labels look small next to the headline.

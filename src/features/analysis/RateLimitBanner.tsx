@@ -1,15 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
-import type { TranslationSchema } from '../../i18n/translations';
+import type { Language, TranslationSchema } from '../../i18n/translations';
 import { Button } from '../../shared/components/Button';
 import { smallFieldClass } from '../../shared/components/Field';
 import { Notice } from '../../shared/components/Notice';
 import { ProgressBar } from '../../shared/components/ProgressBar';
+import { formatNumber } from '../../shared/format';
+import type { SavedQuota } from './quota';
 
 interface RateLimitBannerProps {
   resetTimestamp: number; // Unix timestamp in seconds
   onRetry: () => void;
   onApplyPat: (token: string) => void;
+  /** Set when requests were left over, because the missing lists need more than that. */
+  saved: SavedQuota | null;
+  lang: Language;
   t: TranslationSchema;
 }
 
@@ -17,6 +22,8 @@ export const RateLimitBanner: React.FC<RateLimitBannerProps> = ({
   resetTimestamp,
   onRetry,
   onApplyPat,
+  saved,
+  lang,
   t
 }) => {
   const [secondsLeft, setSecondsLeft] = useState<number>(() => {
@@ -66,8 +73,9 @@ export const RateLimitBanner: React.FC<RateLimitBannerProps> = ({
   };
 
   return (
-    <Notice tone={isReset ? 'good' : 'warn'} role="alert" title={t.rateLimitCountdownTitle}>
+    <Notice tone={isReset ? 'good' : 'warn'} role="alert" title={saved ? t.quotaSavedTitle : t.rateLimitCountdownTitle}>
       <div className="space-y-4">
+        {saved && <p>{t.quotaSavedText(formatNumber(saved.required, lang), formatNumber(saved.available, lang))}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* The text changes every second, so screen readers must not announce it each time. */}
           <p aria-live={isReset ? undefined : 'off'} className="tabular-nums">

@@ -1,93 +1,111 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { computeRelationships } from '../domain/relationships';
-import { AnalysisForm } from '../features/analysis/AnalysisForm';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnalysisProgressPanel } from '../features/analysis/AnalysisProgressPanel';
 import { CompletenessNotice } from '../features/analysis/CompletenessNotice';
 import { errorText } from '../features/analysis/errorText';
+import { savedQuota } from '../features/analysis/quota';
 import { RateLimitBanner } from '../features/analysis/RateLimitBanner';
 import { RawView } from '../features/analysis/RawView';
 import { useAnalysis } from '../features/analysis/useAnalysis';
 import { demoAnalysis, demoDiff } from '../features/demo/demoProfile';
-import { SnapshotDiffBanner } from '../features/history/SnapshotDiffBanner';
 import { Landing } from '../features/landing/Landing';
-import { NetworkSection } from '../features/network/NetworkSection';
-import { ProfileSection } from '../features/profile/ProfileSection';
-import { RepositorySection } from '../features/repositories/RepositorySection';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import { usePreferences } from '../features/settings/usePreferences';
 import { translations } from '../i18n/translations';
-import { BrandSymbol } from '../shared/components/BrandSymbol';
 import { Button } from '../shared/components/Button';
 import { Notice } from '../shared/components/Notice';
 import { addRecentSearch, loadRecentSearches, loadUsername, removeRecentSearch, saveUsername } from '../storage/preferences';
-import type { ActiveTab } from '../types/github';
 import { APP_VERSION } from '../version';
+import { LoadErrorBoundary } from './LoadErrorBoundary';
+import { ProfileHeading, viewLabels } from './ProfileHeading';
+import { parseRoute, pushRoute, type Route } from './route';
 import { readUrlState, removeRawParam } from './urlState';
+import { edgeClass, WorkspaceHeader } from './WorkspaceHeader';
+
+const importResultView = () => import('./ResultView');
+const ResultView = lazy(() => importResultView().then((module) => ({ default: module.ResultView })));
 
 export type StartupNotice = 'credential_link' | 'legacy_token';
 
 const SOURCE_URL = 'https://github.com/AtaCanYmc/WhoDisGit';
 
-const scrollTo = (id: string): void => document.getElementById(id)?.scrollIntoView({ block: 'start' });
+const isSameLogin = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ startupNotices = [] }) => {
   const { theme, themeChoice, setThemeChoice, lang, setLang } = usePreferences();
   const t = translations[lang];
 
-  const [initialUrl] = useState(() => readUrlState(window.location.search));
-  const [isRaw, setIsRaw] = useState(initialUrl.raw);
-  const [username, setUsername] = useState(() => initialUrl.username || (loadUsername() ?? ''));
-  const [remember, setRemember] = useState(() => !initialUrl.username && loadUsername() !== null);
+  const [initialRoute] = useState(() => parseRoute(window.location));
+  const initialLogin = initialRoute.kind === 'profile' ? initialRoute.login : '';
+  const [route, setRoute] = useState<Route>(initialRoute);
+  const [isRaw, setIsRaw] = useState(() => readUrlState(window.location.search).raw);
+  const [username, setUsername] = useState(() => initialLogin || (loadUsername() ?? ''));
+  const [remember, setRemember] = useState(() => !initialLogin && loadUsername() !== null);
   // Lives in memory only. Never write it to storage, the URL or an export.
   const [token, setToken] = useState('');
   const [recentSearches, setRecentSearches] = useState(loadRecentSearches);
   const [notices, setNotices] = useState(startupNotices);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('unfollowers');
-  const [isNetworkOpen, setIsNetworkOpen] = useState(true);
-  const [isReposOpen, setIsReposOpen] = useState(true);
 
   const { state, run, cancel, showDemo, saveBaseline } = useAnalysis();
-  const [isHome, setIsHome] = useState(!initialUrl.username);
+  const analysis = state.status === 'success' ? state.analysis : null;
+  const isHome = route.kind === 'home';
   const mainRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // The button that was pressed is gone after a change of view, so focus and scroll position start over.
-  const previousHome = useRef(isHome);
-  useEffect(() => {
-    if (previousHome.current === isHome) return;
-    previousHome.current = isHome;
-    document.documentElement.scrollTop = 0;
-    if (isHome) document.getElementById('github-username')?.focus({ preventScroll: true });
-    else mainRef.current?.focus({ preventScroll: true });
-  }, [isHome]);
-
-  useEffect(() => {
-    document.title = t.pageTitle;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t.pageDescription);
-  }, [t]);
+  const load = useCallback(
+    (login: string, withToken: string, shouldRemember = false): void => {
+      // Requested together with the data, so the two do not wait for each other. A failure shows up when it is rendered.
+      importResultView().catch(() => undefined);
+      void run(login, withToken, ({ profile }) => {
+        setRecentSearches(addRecentSearch(profile.login));
+        if (shouldRemember) saveUsername(profile.login);
+      });
+    },
+    [run],
+  );
 
   useEffect(() => {
-    if (initialUrl.username) {
-      void run(initialUrl.username, '', ({ profile }) => setRecentSearches(addRecentSearch(profile.login)));
-    }
-  }, [initialUrl, run]);
+    if (initialRoute.kind === 'profile') load(initialRoute.login, '');
+    if (initialRoute.kind === 'demo') showDemo(demoAnalysis, demoDiff);
+  }, [initialRoute, load, showDemo]);
+
+  // Back, forward and links between views. No dependency list: the handler needs the current state.
+  useEffect(() => {
+    const follow = (): void => {
+      const next = parseRoute(window.location);
+      setRoute(next);
+      if (next.kind === 'home') cancel();
+      if (next.kind === 'demo' && route.kind !== 'demo') showDemo(demoAnalysis, demoDiff);
+      if (next.kind === 'profile' && !(route.kind === 'profile' && isSameLogin(next.login, route.login))) {
+        setUsername(next.login);
+        load(next.login, token);
+      }
+    };
+    window.addEventListener('popstate', follow);
+    return () => window.removeEventListener('popstate', follow);
+  });
+
+  const go = (next: Route): void => {
+    pushRoute(next);
+    setRoute(next);
+  };
 
   const analyze = (nextToken = token): void => {
-    setIsHome(false);
-    void run(username, nextToken, ({ profile }) => {
-      setRecentSearches(addRecentSearch(profile.login));
-      saveUsername(remember ? profile.login : null);
-    });
+    const login = username.trim().replace(/^@/, '');
+    const isRepeat = route.kind === 'profile' && isSameLogin(route.login, login);
+    if (login) go({ kind: 'profile', login, view: isRepeat ? route.view : 'network' });
+    if (!remember) saveUsername(null);
+    mainRef.current?.focus({ preventScroll: true });
+    load(login, nextToken, remember);
   };
 
   const openDemo = (): void => {
     showDemo(demoAnalysis, demoDiff);
-    setActiveTab('unfollowers');
-    setIsHome(false);
+    go({ kind: 'demo', view: 'network' });
   };
   const goHome = (): void => {
     cancel();
-    setIsHome(true);
+    go({ kind: 'home' });
   };
 
   const applyToken = (nextToken: string): void => {
@@ -95,18 +113,34 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
     analyze(nextToken);
   };
 
-  const analysis = state.status === 'success' ? state.analysis : null;
-  const relationships = useMemo(() => analysis && computeRelationships(analysis.followers, analysis.following), [analysis]);
+  // The pressed button is gone after a switch between start page and workspace, so focus starts over.
+  const previousHome = useRef(isHome);
+  useEffect(() => {
+    if (previousHome.current === isHome) return;
+    previousHome.current = isHome;
+    if (isHome) document.getElementById('github-username')?.focus({ preventScroll: true });
+    else mainRef.current?.focus({ preventScroll: true });
+  }, [isHome]);
 
-  const openNetwork = (tab: ActiveTab): void => {
-    setActiveTab(tab);
-    setIsNetworkOpen(true);
-    scrollTo('network-section');
-  };
-  const openRepositories = (): void => {
-    setIsReposOpen(true);
-    scrollTo('repositories-section');
-  };
+  const view = isHome ? 'home' : route.view;
+  const previousView = useRef(view);
+  useEffect(() => {
+    if (previousView.current !== view) document.documentElement.scrollTop = 0;
+    previousView.current = view;
+  }, [view]);
+
+  // Moves to the result, but never away from a field someone is using.
+  useEffect(() => {
+    if (analysis && [null, document.body, mainRef.current].includes(document.activeElement as HTMLElement | null)) {
+      headingRef.current?.focus({ preventScroll: true });
+    }
+  }, [analysis]);
+
+  const title = analysis && !isHome ? `${analysis.profile.login}: ${viewLabels(t)[route.view]} | WhoDisGit` : t.pageTitle;
+  useEffect(() => {
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t.pageDescription);
+  }, [title, t]);
 
   if (isRaw) {
     return (
@@ -146,6 +180,10 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
     </Notice>
   ));
 
+  const rateLimitBanner = resetAt !== null && (
+    <RateLimitBanner key={resetAt} resetTimestamp={resetAt} saved={analysis && savedQuota(analysis)} onRetry={() => analyze()} onApplyPat={applyToken} lang={lang} t={t} />
+  );
+
   return (
     <>
       {isHome ? (
@@ -153,38 +191,24 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
           {notices.length > 0 && noticeList}
         </Landing>
       ) : (
-        <div className="mx-auto max-w-6xl space-y-6 px-4 pt-6 sm:px-6 sm:pt-8">
-          <header className="flex items-center justify-between gap-4">
-            <div>
-              <h1>
-                <button type="button" onClick={goHome} title={t.home} className="type-wide flex min-h-9 items-center gap-3 text-heading font-semibold whitespace-nowrap">
-                  <BrandSymbol className="size-9 shrink-0 max-[359px]:hidden" />
-                  WhoDisGit
-                </button>
-              </h1>
-              <p className="mt-1 text-small text-muted max-sm:hidden">{t.heroSubtitle}</p>
-            </div>
-            <Button onClick={() => setIsSettingsOpen(true)} className="shrink-0">
-              {t.settingsTitle}
-            </Button>
-          </header>
-
-          <main ref={mainRef} tabIndex={-1} className="space-y-6 outline-none">
+        <>
+          <WorkspaceHeader {...fields} loading={state.status === 'loading'} onGoHome={goHome} onOpenSettings={() => setIsSettingsOpen(true)} />
+          <main ref={mainRef} tabIndex={-1} className={`${edgeClass} min-h-[70svh] space-y-8 py-8 outline-none`}>
             {noticeList}
 
-            {isDemo ? (
-              <Notice tone="info" title={t.demoNotice}>
-                <Button onClick={goHome} className="mt-2">
-                  {t.demoExit}
-                </Button>
+            {isDemo && (
+              <Notice tone="info">
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                  <p>{t.demoNotice}</p>
+                  <Button onClick={goHome}>{t.demoExit}</Button>
+                </div>
               </Notice>
-            ) : (
-              <AnalysisForm {...fields} loading={state.status === 'loading'}>
-                {state.status === 'loading' && <AnalysisProgressPanel progress={state.progress} onCancel={cancel} t={t} />}
-              </AnalysisForm>
             )}
 
-            {resetAt !== null && <RateLimitBanner key={resetAt} resetTimestamp={resetAt} onRetry={() => analyze()} onApplyPat={applyToken} t={t} />}
+            {state.status === 'loading' && <AnalysisProgressPanel username={state.username} progress={state.progress} onCancel={goHome} t={t} />}
+
+            {state.status === 'error' && <h1 className="type-headline text-title wrap-anywhere">{state.username || 'WhoDisGit'}</h1>}
+            {state.status === 'error' && rateLimitBanner}
 
             {state.status === 'error' && resetAt === null && (
               <Notice tone="bad" role="alert" title={errorText(state.error, state.username, t).title}>
@@ -192,64 +216,25 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
               </Notice>
             )}
 
-            {state.status === 'success' && analysis && relationships && (
+            {state.status === 'success' && (
               <>
-                <CompletenessNotice analysis={analysis} lang={lang} t={t} />
-                {state.history.baseline === 'skipped_partial' && (
-                  <Notice>
-                    <p>{t.snapshotSkippedPartial}</p>
-                  </Notice>
-                )}
-                {state.history.baseline === 'storage_failed' && (
-                  <Notice>
-                    <p>{t.storageFailed}</p>
-                  </Notice>
-                )}
-                <ProfileSection
-                  analysis={analysis}
-                  relationships={relationships}
-                  theme={theme}
-                  lang={lang}
-                  t={t}
-                  onOpenNetwork={openNetwork}
-                  onOpenRepositories={openRepositories}
-                />
-                {state.history.diff && (
-                  <SnapshotDiffBanner
-                    diff={state.history.diff}
-                    onSelectTab={openNetwork}
-                    onSaveBaseline={isDemo ? null : saveBaseline}
-                    isBaselineSaved={state.history.baseline === 'saved'}
-                    lang={lang}
-                    t={t}
-                  />
-                )}
-                <NetworkSection
-                  analysis={analysis}
-                  relationships={relationships}
-                  diff={state.history.diff}
-                  activeTab={activeTab}
-                  onTabChange={setActiveTab}
-                  isOpen={isNetworkOpen}
-                  onToggle={() => setIsNetworkOpen((open) => !open)}
-                  lang={lang}
-                  t={t}
-                />
-                <RepositorySection
-                  repos={analysis.repos.items}
-                  username={analysis.profile.login}
-                  isOpen={isReposOpen}
-                  onToggle={() => setIsReposOpen((open) => !open)}
-                  lang={lang}
-                  t={t}
-                />
+                <ProfileHeading analysis={state.analysis} route={route} headingRef={headingRef} lang={lang} t={t} />
+                {rateLimitBanner}
+                <CompletenessNotice analysis={state.analysis} lang={lang} t={t} />
+                <LoadErrorBoundary t={t}>
+                  {/* Keeps the footer out of the first screen, so that nothing visible jumps. */}
+                  <Suspense fallback={<div className="min-h-svh" />}>
+                    <ResultView view={route.view} result={state} onSaveBaseline={saveBaseline} theme={theme} lang={lang} t={t} />
+                  </Suspense>
+                </LoadErrorBoundary>
               </>
             )}
           </main>
-        </div>
+        </>
       )}
 
-      <footer className={`space-y-1 border-t border-line py-6 text-note text-muted ${isHome ? 'px-[clamp(1rem,4vw,4rem)]' : 'mx-auto mt-6 w-[calc(100%-2rem)] max-w-6xl'}`}>
+      <footer className="border-t border-line text-note text-muted">
+        <div className={`space-y-1 py-6 ${isHome ? 'px-[clamp(1rem,4vw,4rem)]' : edgeClass}`}>
         <p>
           WhoDisGit v{APP_VERSION} &copy; {new Date().getFullYear()}. {t.footerRights}
         </p>
@@ -259,6 +244,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
             {t.sourceCode}
           </a>
         </p>
+        </div>
       </footer>
 
       {isSettingsOpen && (

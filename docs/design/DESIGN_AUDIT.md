@@ -47,22 +47,24 @@ Start screen, loading, result, incomplete data, rate limit, unknown user, empty 
 | D15, fixed in U1 | Low | At 320 px in German, the product name breaks into three lines. | 320 px capture |
 | D16 | Low | Page title and description are Turkish only. Known, see the [Engineering audit](../ENGINEERING_AUDIT.md). | `index.html` |
 
-D1 is fixed in U2, and so is D16 except for social previews, which stay in English. The relation names of D3 changed in U2 as well. D8 belongs to U3. D3 to D6 and D10 belong to U3.
+D1 is fixed in U2, and so is D16 except for social previews, which stay in English. The relation names of D3 changed in U2 as well. D3 to D6, D8 and D10 are fixed in U3: new terms, two quota messages, a list of all followers, groups ranked by size of type, and four views without inner scrolling.
 
 ## Functions that must not regress
 
-- [ ] Analysis by username, cancel, retry, and stale results discarded
-- [ ] Optional token: show or hide, use for retry, kept in memory only
-- [ ] Deep links `?username=`, `?user=`, `?raw=1`, and removal of credentials from links
-- [ ] Recent searches, remembered username, removal of both
-- [ ] Not following back, fans, mutuals, all following, lost and new followers
-- [ ] Search, sort order, copy a username, open a profile
-- [ ] Repository search, minimum stars, year, four sort orders, clear filters, fork and archived labels
-- [ ] CSV, JSON, Markdown and NDJSON export of the visible rows
-- [ ] Baseline comparison and replacement, snapshot export and import, deletion of local data
-- [ ] Profile details, forks, gists, primary language, sources
-- [ ] Contribution chart only after consent
-- [ ] Completeness notices, `≥` for lower bounds, "—" for unknown
-- [ ] Rate-limit countdown, not-found, network and server errors
-- [ ] Five languages, two themes, system theme on first visit, no theme flash
-- [ ] Installable app, GitHub Pages sub-path, Content Security Policy
+Checked after U3 with unit and browser tests. Profile details were checked in the captured pages. Installing the app was not tried again.
+
+- [x] Analysis by username, cancel, retry, and stale results discarded
+- [x] Optional token: show or hide, use for retry, kept in memory only
+- [x] Deep links `?username=`, `?user=`, `?raw=1`, and removal of credentials from links
+- [x] Recent searches, remembered username, removal of both
+- [x] Not following back, fans, mutuals, all following, lost and new followers
+- [x] Search, sort order, copy a username, open a profile
+- [x] Repository search, minimum stars, year, four sort orders, clear filters, fork and archived labels
+- [x] CSV, JSON, Markdown and NDJSON export of the visible rows
+- [x] Baseline comparison and replacement, snapshot export and import, deletion of local data
+- [x] Profile details, forks, gists, primary language, sources
+- [x] Contribution chart only after consent
+- [x] Completeness notices, `≥` for lower bounds, the word "Unknown" for unknown
+- [x] Rate-limit countdown, not-found, network and server errors
+- [x] Five languages, two themes, system theme on first visit, no theme flash
+- [x] Installable app, GitHub Pages sub-path, Content Security Policy

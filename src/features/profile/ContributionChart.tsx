@@ -14,7 +14,7 @@ export const ContributionChart: React.FC<{ login: string; theme: ThemeMode; t: T
     <div className="space-y-4 border-t border-line pt-6">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
         <div>
-          <h3 className="text-body font-semibold">{t.commitActivityTitle}</h3>
+          <h2 className="text-body font-semibold">{t.commitActivityTitle}</h2>
           <p className="text-small text-muted">{t.commitActivitySubtitle}</p>
         </div>
         <a

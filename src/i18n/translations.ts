@@ -1,8 +1,6 @@
 export type Language = 'tr' | 'en' | 'es' | 'de' | 'fr';
 
 export interface TranslationSchema {
-  heroBadge: string;
-  heroSubtitle: string;
   usernameLabel: string;
   usernamePlaceholder: string;
   patLabel: string;
@@ -12,14 +10,12 @@ export interface TranslationSchema {
   recentSearches: string;
   rememberMe: string;
   rememberInfoTooltip: string;
-  clearRecords: string;
   analyzeBtn: string;
   analyzingBtn: string;
   fetchingProfile: string;
   fetchingFollowers: (page: number, total: number) => string;
   fetchingFollowing: (page: number, total: number) => string;
   calculatingStars: string;
-  analysisComplete: string;
   themeDark: string;
   themeLight: string;
   themeSystem: string;
@@ -43,18 +39,10 @@ export interface TranslationSchema {
 
   // Profile Card & Metrics
   openGithubProfile: string;
-  metricUnfollowers: string;
-  metricUnfollowersDesc: string;
   metricTotalStars: string;
-  metricTotalStarsDesc: string;
   metricFollowers: string;
-  metricFollowersDesc: string;
   metricFollowing: string;
-  metricFollowingDesc: string;
-  metricMutuals: string;
-  metricMutualsDesc: string;
   metricRepos: string;
-  metricReposDesc: string;
 
   // Tabs
   tabUnfollowers: string;
@@ -66,8 +54,6 @@ export interface TranslationSchema {
   searchPlaceholder: string;
   sortAsc: string;
   sortDesc: string;
-  exportCsv: string;
-  exportJson: string;
 
   // Card & Empty State
   copyUsername: string;
@@ -81,16 +67,8 @@ export interface TranslationSchema {
   footerPrivacy: string;
 
   // Accordion Sections
-  profileSectionTitle: string;
-  profileSectionSubtitle: string;
-  networkSectionTitle: string;
-  networkSectionSubtitle: string;
-  expandSection: string;
-  collapseSection: string;
 
   // Repositories Section
-  reposSectionTitle: string;
-  reposSectionSubtitle: string;
   repoSearchPlaceholder: string;
   sortByStars: string;
   sortByForks: string;
@@ -100,7 +78,6 @@ export interface TranslationSchema {
   noReposMsg: string;
   forkBadge: string;
   archivedBadge: string;
-  repoCountLabel: (count: number) => string;
 
   // Extended Profile & Activity Metrics
   commitActivityTitle: string;
@@ -121,19 +98,12 @@ export interface TranslationSchema {
   rateLimitResetReady: string;
 
   // Snapshot Comparison
-  snapshotDiffTitle: string;
-  snapshotComparedWith: (date: string) => string;
-  snapshotNewFollowersCount: (count: number) => string;
-  snapshotLostFollowersCount: (count: number) => string;
-  snapshotUnchanged: string;
   snapshotTabLost: string;
   snapshotTabGained: string;
   snapshotSaveBaseline: string;
   snapshotBaselineSaved: string;
 
   // Additional Export Formats
-  exportMd: string;
-  exportNdjson: string;
 
   // Repository Filtering
   minStarsFilterLabel: string;
@@ -219,12 +189,47 @@ export interface TranslationSchema {
   closingTitle: string;
   closingAction: string;
   sourceCode: string;
+
+  // Workspace
+  viewsLabel: string;
+  viewNetwork: string;
+  viewChanges: string;
+  viewRepositories: string;
+  viewProfile: string;
+  tabFollowers: string;
+  unknown: string;
+  stateComplete: string;
+  accountsShown: (shown: string, total: string) => string;
+  reposShown: (shown: string, total: string) => string;
+  noUsersIncomplete: string;
+  changesSince: (date: string) => string;
+  changesNone: (date: string) => string;
+  changesExplain: string;
+  baselineFirstTitle: string;
+  baselineFirstText: string;
+  baselineMissingTitle: string;
+  sortLabel: string;
+  columnName: string;
+  columnLanguage: string;
+  columnStars: string;
+  columnForks: string;
+  columnCreated: string;
+  columnUpdated: string;
+  showAllRepos: (count: string) => string;
+  noPublicRepos: string;
+  reposNotLoaded: string;
+  profileLocation: string;
+  profileCompany: string;
+  profileWebsite: string;
+  quotaSavedTitle: string;
+  quotaSavedText: (required: string, available: string) => string;
+  loadFailedTitle: string;
+  loadFailedText: string;
+  reload: string;
 }
 
 export const translations: Record<Language, TranslationSchema> = {
   tr: {
-    heroBadge: 'GitHub Takip Etmeyenler & Profil Analizi',
-    heroSubtitle: 'Sizi takip etmeyen GitHub kullanıcılarını anında tespit edin, profil istatistiklerinizi analiz edin ve takipçi dengenizi yönetin.',
     usernameLabel: 'GitHub Kullanıcı Adı',
     usernamePlaceholder: 'Örn: octocat',
     patLabel: 'Personal Access Token (PAT)',
@@ -234,14 +239,12 @@ export const translations: Record<Language, TranslationSchema> = {
     recentSearches: 'Son Aramalar:',
     rememberMe: 'Kullanıcı Adını Hatırla',
     rememberInfoTooltip: 'Yalnızca kullanıcı adı bu tarayıcıda saklanır. Token hiçbir zaman saklanmaz, sayfa kapanınca silinir.',
-    clearRecords: 'Kayıtları Sil',
     analyzeBtn: 'Analizi Başlat',
     analyzingBtn: 'Analiz Ediliyor...',
     fetchingProfile: 'GitHub profili sorgulanıyor...',
     fetchingFollowers: (page, total) => `Takipçiler çekiliyor... (Sayfa ${page} / ${total})`,
     fetchingFollowing: (page, total) => `Takip Edilenler çekiliyor... (Sayfa ${page} / ${total})`,
     calculatingStars: 'Kamuya açık repoların yıldız sayıları hesaplanıyor...',
-    analysisComplete: 'Analiz başarıyla tamamlandı!',
     themeDark: 'Koyu Tema',
     themeLight: 'Açık Tema',
     themeSystem: 'Sistem Teması',
@@ -264,29 +267,19 @@ export const translations: Record<Language, TranslationSchema> = {
     errGenericMsg: (status) => `GitHub API yanıt vermedi${status ? ` (HTTP ${status})` : ''}.`,
 
     openGithubProfile: 'GitHub Profilini Aç',
-    metricUnfollowers: 'Yalnızca sizin takip ettikleriniz',
-    metricUnfollowersDesc: 'Sizi takip etmeyenler',
     metricTotalStars: 'Toplam Yıldız',
-    metricTotalStarsDesc: 'Kamusal repolardaki',
     metricFollowers: 'Takipçi',
-    metricFollowersDesc: 'Sizi takip edenler',
     metricFollowing: 'Takip Edilen',
-    metricFollowingDesc: 'Sizin takip ettikleriniz',
-    metricMutuals: 'Karşılıklı',
-    metricMutualsDesc: 'Karşılıklı takipleşme',
     metricRepos: 'Repolar',
-    metricReposDesc: 'Kamusal depolar',
 
     tabUnfollowers: 'Yalnızca sizin takip ettikleriniz',
     tabFans: 'Yalnızca sizi takip edenler',
     tabMutuals: 'Karşılıklı takip',
-    tabFollowing: 'Tüm Takip Edilenler',
+    tabFollowing: 'Tüm takip edilenler',
 
     searchPlaceholder: 'Kullanıcı adı ara...',
     sortAsc: 'A - Z',
     sortDesc: 'Z - A',
-    exportCsv: 'CSV',
-    exportJson: 'JSON',
 
     copyUsername: 'Kullanıcı adını kopyala',
     profileBtn: 'Profil',
@@ -297,16 +290,7 @@ export const translations: Record<Language, TranslationSchema> = {
     footerRights: 'Tüm hakları saklıdır. GitHub REST API v3 kullanılarak oluşturulmuştur.',
     footerPrivacy: 'Token yalnızca bellekte tutulur ve yalnızca api.github.com adresine gönderilir. WhoDisGit\'in kendi sunucusu yoktur.',
 
-    profileSectionTitle: 'Profil & İstatistikler',
-    profileSectionSubtitle: 'Kullanıcı künyesi ve temel hesap metrikleri',
-    networkSectionTitle: 'Bağlantı & Takipçi Analizi',
-    networkSectionSubtitle: 'Kimin kimi takip ettiğini görün, arayın, sıralayın ve dışa aktarın',
-    expandSection: 'Bölümü Genişlet',
-    collapseSection: 'Bölümü Daralt',
-
-    reposSectionTitle: 'Depolar & Kamusal Projeler',
-    reposSectionSubtitle: 'Kullanıcının geliştirdiği kamusal depolar, yıldız sayıları ve diller',
-    repoSearchPlaceholder: 'Repo adı veya açıklama ara...',
+    repoSearchPlaceholder: 'Ad veya açıklama ara...',
     sortByStars: 'En Çok Yıldız',
     sortByForks: 'En Çok Fork',
     sortByUpdated: 'Son Güncellenen',
@@ -315,7 +299,6 @@ export const translations: Record<Language, TranslationSchema> = {
     noReposMsg: 'Arama kriterlerinize uygun herhangi bir depo bulunamadı.',
     forkBadge: 'Fork',
     archivedBadge: 'Arşivlendi',
-    repoCountLabel: (count) => `${count} Depo`,
 
     commitActivityTitle: 'Yıllık Commit & Katkı Grafiği',
     commitActivitySubtitle: 'Son 1 yıldaki kamuya açık commit, PR ve katkı yoğunluğu',
@@ -332,17 +315,10 @@ export const translations: Record<Language, TranslationSchema> = {
     rateLimitPatPrompt: 'Beklemek istemiyor musunuz? Kişisel Erişim Tokeni (PAT) girerek 5.000 istek/saat kotasına hemen geçin:',
     rateLimitApplyPat: 'Uygula ve Başlat',
     rateLimitResetReady: 'İstek kotanız sıfırlandı! Analizi tekrar başlatabilirsiniz.',
-    snapshotDiffTitle: 'Oturumlar Arası Takipçi Değişimi',
-    snapshotComparedWith: (date) => `Önceki tarama ile karşılaştırıldı (${date}):`,
-    snapshotNewFollowersCount: (count) => `+${count} Yeni Takipçi`,
-    snapshotLostFollowersCount: (count) => `-${count} Takipten Çıkan`,
-    snapshotUnchanged: 'Önceki taramadan bu yana takipçi ağınızda değişiklik tespit edilmedi.',
-    snapshotTabLost: 'Takipten Çıkanlar (Son Taramadan Beri)',
-    snapshotTabGained: 'Yeni Takipçiler (Son Taramadan Beri)',
-    snapshotSaveBaseline: 'Temel Anlık Görüntüyü Güncelle',
-    snapshotBaselineSaved: 'Anlık görüntü başarıyla kaydedildi!',
-    exportMd: 'Markdown (.md)',
-    exportNdjson: 'NDJSON (.ndjson)',
+    snapshotTabLost: 'Artık sizi takip etmeyenler',
+    snapshotTabGained: 'Yeni takipçiler',
+    snapshotSaveBaseline: 'Bu analizi karşılaştırma noktası yap',
+    snapshotBaselineSaved: 'Karşılaştırma noktası olarak kaydedildi',
     minStarsFilterLabel: 'Min. Yıldız:',
     createdAfterFilterLabel: 'Oluşturulma Tarihi:',
     allStarsOption: 'Tüm Yıldızlar',
@@ -374,7 +350,7 @@ export const translations: Record<Language, TranslationSchema> = {
     deleteLocalData: 'Tüm yerel verileri sil',
     deleteLocalDataConfirm: 'Tüm anlık görüntüler, son aramalar ve tercihler silinecek. Bu işlem geri alınamaz.',
     snapshotUnverified: 'Bu temel görüntü eski bir sürümden geliyor ve eksik olabilir. "Yeni" listesinde eski takipçiler görünebilir.',
-    snapshotSkippedPartial: 'Veriler eksik olduğu için anlık görüntü kaydedilmedi ve karşılaştırma yapılmadı.',
+    snapshotSkippedPartial: 'Veriler eksik olduğu için karşılaştırma yapılmadı ve karşılaştırma noktası kaydedilmedi.',
     chartLoad: 'Katkı grafiğini yükle',
     chartNotice: 'Grafik ghchart.rshah.org adresinden gelir. Yüklerseniz bu üçüncü taraf, kullanıcı adını ve IP adresinizi görür.',
     showToken: 'Token\'ı göster',
@@ -424,10 +400,44 @@ export const translations: Record<Language, TranslationSchema> = {
     closingTitle: 'Bu kimin gökyüzü?',
     closingAction: 'Kullanıcı adı girin',
     sourceCode: 'GitHub\'da kaynak kodu',
+
+    viewsLabel: 'Görünümler',
+    viewNetwork: 'Ağ',
+    viewChanges: 'Değişiklikler',
+    viewRepositories: 'Depolar',
+    viewProfile: 'Profil',
+    tabFollowers: 'Tüm takipçiler',
+    unknown: 'Bilinmiyor',
+    stateComplete: 'Tüm listeler eksiksiz',
+    accountsShown: (shown, total) => `${total} hesaptan ${shown} tanesi gösteriliyor`,
+    reposShown: (shown, total) => `${total} depodan ${shown} tanesi bulundu`,
+    noUsersIncomplete: 'Yüklenen hesapların hiçbiri bu gruba uymuyor. Liste eksik, bu yüzden başka hesaplar olabilir.',
+    changesSince: (date) => `${date} tarihinden beri`,
+    changesNone: (date) => `${date} tarihinden beri takipçi değişikliği yok`,
+    changesExplain: 'Bu tarayıcıda saklanan karşılaştırma noktasıyla karşılaştırıldı. Siz değiştirene kadar aynı kalır.',
+    baselineFirstTitle: 'Bu analiz karşılaştırma noktanız',
+    baselineFirstText: 'Bu tarayıcıda saklandı. Kimlerin yeni geldiğini ve kimlerin artık takip etmediğini görmek için bu hesabı daha sonra yeniden analiz edin.',
+    baselineMissingTitle: 'Karşılaştırma yapılamadı',
+    sortLabel: 'Sırala',
+    columnName: 'Ad',
+    columnLanguage: 'Dil',
+    columnStars: 'Yıldız',
+    columnForks: 'Fork',
+    columnCreated: 'Oluşturulma',
+    columnUpdated: 'Güncelleme',
+    showAllRepos: (count) => `${count} deponun tümünü göster`,
+    noPublicRepos: 'Bu profilin herkese açık deposu yok.',
+    reposNotLoaded: 'Depolar yüklenemedi, bu yüzden yıldız ve depo sayıları bilinmiyor.',
+    profileLocation: 'Konum',
+    profileCompany: 'Şirket',
+    profileWebsite: 'Web sitesi',
+    quotaSavedTitle: 'Kalan istekler tüm listelere yetmiyor',
+    quotaSavedText: (required, available) => `Listelerin tümü ${required} istek gerektiriyor, GitHub ise sıfırlanana kadar yalnızca ${available} isteğe izin veriyordu. Tamamlanamayacak listeler istenmedi.`,
+    loadFailedTitle: 'Uygulamanın bir bölümü yüklenemedi',
+    loadFailedText: 'Bağlantınız kesilmiş veya yeni bir sürüm yayımlanmış olabilir. Sayfayı yeniden yükleyin.',
+    reload: 'Yeniden yükle',
   },
   en: {
-    heroBadge: 'GitHub Unfollowers & Profile Analytics',
-    heroSubtitle: 'Instantly identify GitHub users who don\'t follow you back, analyze your profile metrics, and manage your follower balance.',
     usernameLabel: 'GitHub Username',
     usernamePlaceholder: 'e.g. octocat',
     patLabel: 'Personal Access Token (PAT)',
@@ -437,14 +447,12 @@ export const translations: Record<Language, TranslationSchema> = {
     recentSearches: 'Recent Searches:',
     rememberMe: 'Remember username',
     rememberInfoTooltip: 'Only the username is stored in this browser. The token is never stored and is gone when you close the page.',
-    clearRecords: 'Clear Records',
     analyzeBtn: 'Start Analysis',
     analyzingBtn: 'Analyzing...',
     fetchingProfile: 'Fetching GitHub profile...',
     fetchingFollowers: (page, total) => `Fetching followers... (Page ${page} / ${total})`,
     fetchingFollowing: (page, total) => `Fetching following... (Page ${page} / ${total})`,
     calculatingStars: 'Calculating total stargazers across public repos...',
-    analysisComplete: 'Analysis completed successfully!',
     themeDark: 'Dark Theme',
     themeLight: 'Light Theme',
     themeSystem: 'System Theme',
@@ -467,29 +475,19 @@ export const translations: Record<Language, TranslationSchema> = {
     errGenericMsg: (status) => `GitHub API failed to respond${status ? ` (HTTP ${status})` : ''}.`,
 
     openGithubProfile: 'Open GitHub Profile',
-    metricUnfollowers: 'You follow only',
-    metricUnfollowersDesc: 'Users not following back',
     metricTotalStars: 'Total Stars',
-    metricTotalStarsDesc: 'In public repositories',
     metricFollowers: 'Followers',
-    metricFollowersDesc: 'Users following you',
     metricFollowing: 'Following',
-    metricFollowingDesc: 'Users you follow',
-    metricMutuals: 'Mutuals',
-    metricMutualsDesc: 'Mutual connections',
     metricRepos: 'Repos',
-    metricReposDesc: 'Public repositories',
 
     tabUnfollowers: 'You follow only',
     tabFans: 'Follow you only',
     tabMutuals: 'Both ways',
-    tabFollowing: 'All Following',
+    tabFollowing: 'All followed',
 
     searchPlaceholder: 'Search username...',
     sortAsc: 'A - Z',
     sortDesc: 'Z - A',
-    exportCsv: 'CSV',
-    exportJson: 'JSON',
 
     copyUsername: 'Copy username',
     profileBtn: 'Profile',
@@ -500,16 +498,7 @@ export const translations: Record<Language, TranslationSchema> = {
     footerRights: 'All rights reserved. Built using GitHub REST API v3.',
     footerPrivacy: 'Your token is kept in memory and sent only to api.github.com. WhoDisGit has no server of its own.',
 
-    profileSectionTitle: 'Profile & Metrics',
-    profileSectionSubtitle: 'Account overview and core profile metrics',
-    networkSectionTitle: 'Network & Follower Analytics',
-    networkSectionSubtitle: 'See who follows whom, search, sort and export',
-    expandSection: 'Expand section',
-    collapseSection: 'Collapse section',
-
-    reposSectionTitle: 'Repositories & Public Projects',
-    reposSectionSubtitle: 'Public repositories, star counts, and primary languages',
-    repoSearchPlaceholder: 'Search repository name or description...',
+    repoSearchPlaceholder: 'Search name or description...',
     sortByStars: 'Most Stars',
     sortByForks: 'Most Forks',
     sortByUpdated: 'Recently Updated',
@@ -518,7 +507,6 @@ export const translations: Record<Language, TranslationSchema> = {
     noReposMsg: 'No repositories matched your search query.',
     forkBadge: 'Fork',
     archivedBadge: 'Archived',
-    repoCountLabel: (count) => `${count} Repositories`,
 
     commitActivityTitle: 'Annual Commit & Contribution Graph',
     commitActivitySubtitle: 'Public contribution density and commits over the past year',
@@ -535,17 +523,10 @@ export const translations: Record<Language, TranslationSchema> = {
     rateLimitPatPrompt: 'Do not want to wait? Supply a Personal Access Token (PAT) for 5,000 requests/hour right now:',
     rateLimitApplyPat: 'Apply & Run',
     rateLimitResetReady: 'Your API quota has reset! You can rerun the analysis now.',
-    snapshotDiffTitle: 'Cross-Session Follower Network Changes',
-    snapshotComparedWith: (date) => `Compared with previous session (${date}):`,
-    snapshotNewFollowersCount: (count) => `+${count} New Followers`,
-    snapshotLostFollowersCount: (count) => `-${count} Lost Followers`,
-    snapshotUnchanged: 'No follower changes detected since your last session.',
-    snapshotTabLost: 'Unfollowed You (Since Last Scan)',
-    snapshotTabGained: 'New Followers (Since Last Scan)',
-    snapshotSaveBaseline: 'Update Baseline Snapshot',
-    snapshotBaselineSaved: 'Snapshot saved successfully!',
-    exportMd: 'Markdown (.md)',
-    exportNdjson: 'NDJSON (.ndjson)',
+    snapshotTabLost: 'No longer follow you',
+    snapshotTabGained: 'New followers',
+    snapshotSaveBaseline: 'Use this analysis as the baseline',
+    snapshotBaselineSaved: 'Saved as the baseline',
     minStarsFilterLabel: 'Min. Stars:',
     createdAfterFilterLabel: 'Creation Date:',
     allStarsOption: 'All Stars',
@@ -577,7 +558,7 @@ export const translations: Record<Language, TranslationSchema> = {
     deleteLocalData: 'Delete all local data',
     deleteLocalDataConfirm: 'All snapshots, recent searches and preferences will be deleted. This cannot be undone.',
     snapshotUnverified: 'This baseline comes from an older version and may be incomplete, so "new" may include earlier followers.',
-    snapshotSkippedPartial: 'No snapshot was saved or compared because the data is incomplete.',
+    snapshotSkippedPartial: 'No baseline was saved or compared because the data is incomplete.',
     chartLoad: 'Load contribution chart',
     chartNotice: 'The chart comes from ghchart.rshah.org. Loading it shows that third party the username and your IP address.',
     showToken: 'Show token',
@@ -627,10 +608,44 @@ export const translations: Record<Language, TranslationSchema> = {
     closingTitle: 'Whose sky is it?',
     closingAction: 'Enter a username',
     sourceCode: 'Source code on GitHub',
+
+    viewsLabel: 'Views',
+    viewNetwork: 'Network',
+    viewChanges: 'Changes',
+    viewRepositories: 'Repositories',
+    viewProfile: 'Profile',
+    tabFollowers: 'All followers',
+    unknown: 'Unknown',
+    stateComplete: 'All lists complete',
+    accountsShown: (shown, total) => `Showing ${shown} of ${total} accounts`,
+    reposShown: (shown, total) => `${shown} of ${total} repositories`,
+    noUsersIncomplete: 'None of the loaded accounts belong here. The list is incomplete, so there may be others.',
+    changesSince: (date) => `Since ${date}`,
+    changesNone: (date) => `No follower changes since ${date}`,
+    changesExplain: 'Compared with the baseline stored in this browser. It stays the same until you replace it.',
+    baselineFirstTitle: 'This analysis is your baseline',
+    baselineFirstText: 'It was saved in this browser. Analyze this account again later to see who is new and who no longer follows.',
+    baselineMissingTitle: 'Nothing to compare',
+    sortLabel: 'Sort by',
+    columnName: 'Name',
+    columnLanguage: 'Language',
+    columnStars: 'Stars',
+    columnForks: 'Forks',
+    columnCreated: 'Created',
+    columnUpdated: 'Updated',
+    showAllRepos: (count) => `Show all ${count} repositories`,
+    noPublicRepos: 'This profile has no public repositories.',
+    reposNotLoaded: 'The repositories could not be loaded, so their number and stars are unknown.',
+    profileLocation: 'Location',
+    profileCompany: 'Company',
+    profileWebsite: 'Website',
+    quotaSavedTitle: 'Not enough requests left for every list',
+    quotaSavedText: (required, available) => `All lists together need ${required} requests, but GitHub allowed only ${available} more before the reset. Lists that could not finish were not requested.`,
+    loadFailedTitle: 'Part of the app could not be loaded',
+    loadFailedText: 'The connection may have dropped, or a new version was released. Reload the page.',
+    reload: 'Reload',
   },
   es: {
-    heroBadge: 'No Seguidores y Analizador de Perfil de GitHub',
-    heroSubtitle: 'Detecta al instante quién no te sigue en GitHub, analiza las métricas de tu perfil y gestiona tu balance de seguidores.',
     usernameLabel: 'Usuario de GitHub',
     usernamePlaceholder: 'Ej: octocat',
     patLabel: 'Personal Access Token (PAT)',
@@ -640,14 +655,12 @@ export const translations: Record<Language, TranslationSchema> = {
     recentSearches: 'Búsquedas recientes:',
     rememberMe: 'Recordar usuario',
     rememberInfoTooltip: 'Solo el nombre de usuario se guarda en este navegador. El token nunca se guarda y desaparece al cerrar la página.',
-    clearRecords: 'Borrar registros',
     analyzeBtn: 'Iniciar análisis',
     analyzingBtn: 'Analizando...',
     fetchingProfile: 'Consultando perfil de GitHub...',
     fetchingFollowers: (page, total) => `Obteniendo seguidores... (Página ${page} / ${total})`,
     fetchingFollowing: (page, total) => `Obteniendo seguidos... (Página ${page} / ${total})`,
     calculatingStars: 'Calculando estrellas totales en repositorios públicos...',
-    analysisComplete: '¡Análisis completado con éxito!',
     themeDark: 'Tema Oscuro',
     themeLight: 'Tema Claro',
     themeSystem: 'Tema del Sistema',
@@ -670,18 +683,10 @@ export const translations: Record<Language, TranslationSchema> = {
     errGenericMsg: (status) => `La API de GitHub no respondió${status ? ` (HTTP ${status})` : ''}.`,
 
     openGithubProfile: 'Abrir perfil de GitHub',
-    metricUnfollowers: 'Solo tú sigues',
-    metricUnfollowersDesc: 'Usuarios que no te siguen',
     metricTotalStars: 'Estrellas',
-    metricTotalStarsDesc: 'En repositorios públicos',
     metricFollowers: 'Seguidores',
-    metricFollowersDesc: 'Usuarios que te siguen',
     metricFollowing: 'Siguiendo',
-    metricFollowingDesc: 'Usuarios que sigues',
-    metricMutuals: 'Mutuos',
-    metricMutualsDesc: 'Conexiones mutuas',
     metricRepos: 'Repos',
-    metricReposDesc: 'Repositorios públicos',
 
     tabUnfollowers: 'Solo tú sigues',
     tabFans: 'Solo te siguen',
@@ -691,8 +696,6 @@ export const translations: Record<Language, TranslationSchema> = {
     searchPlaceholder: 'Buscar usuario...',
     sortAsc: 'A - Z',
     sortDesc: 'Z - A',
-    exportCsv: 'CSV',
-    exportJson: 'JSON',
 
     copyUsername: 'Copiar usuario',
     profileBtn: 'Perfil',
@@ -703,16 +706,7 @@ export const translations: Record<Language, TranslationSchema> = {
     footerRights: 'Todos los derechos reservados. Desarrollado con GitHub REST API v3.',
     footerPrivacy: 'Su token se mantiene en memoria y solo se envía a api.github.com. WhoDisGit no tiene servidor propio.',
 
-    profileSectionTitle: 'Perfil y Métricas',
-    profileSectionSubtitle: 'Resumen de la cuenta y métricas clave',
-    networkSectionTitle: 'Análisis de Red y Seguidores',
-    networkSectionSubtitle: 'Mira quién sigue a quién, busca, ordena y exporta',
-    expandSection: 'Expandir sección',
-    collapseSection: 'Contraer sección',
-
-    reposSectionTitle: 'Repositorios y Proyectos Públicos',
-    reposSectionSubtitle: 'Repositorios públicos, recuento de estrellas y lenguajes',
-    repoSearchPlaceholder: 'Buscar por nombre o descripción...',
+    repoSearchPlaceholder: 'Nombre o descripción...',
     sortByStars: 'Más estrellas',
     sortByForks: 'Más bifurcaciones',
     sortByUpdated: 'Recientemente actualizado',
@@ -721,7 +715,6 @@ export const translations: Record<Language, TranslationSchema> = {
     noReposMsg: 'Ningún repositorio coincide con tu búsqueda.',
     forkBadge: 'Bifurcación',
     archivedBadge: 'Archivado',
-    repoCountLabel: (count) => `${count} Repositorios`,
 
     commitActivityTitle: 'Gráfico Anual de Commits y Contribuciones',
     commitActivitySubtitle: 'Densidad de contribuciones públicas y commits durante el último año',
@@ -738,17 +731,10 @@ export const translations: Record<Language, TranslationSchema> = {
     rateLimitPatPrompt: '¿No quieres esperar? Proporciona un token de acceso personal (PAT) para 5.000 solicitudes/hora:',
     rateLimitApplyPat: 'Aplicar e iniciar',
     rateLimitResetReady: '¡Tu cuota de API se ha restablecido! Puedes volver a ejecutar el análisis.',
-    snapshotDiffTitle: 'Cambios en la red entre sesiones',
-    snapshotComparedWith: (date) => `Comparado con la sesión anterior (${date}):`,
-    snapshotNewFollowersCount: (count) => `+${count} Nuevos seguidores`,
-    snapshotLostFollowersCount: (count) => `-${count} Dejaron de seguir`,
-    snapshotUnchanged: 'No se detectaron cambios en tus seguidores desde la última sesión.',
-    snapshotTabLost: 'Dejaron de seguirte (desde último escaneo)',
-    snapshotTabGained: 'Nuevos seguidores (desde último escaneo)',
-    snapshotSaveBaseline: 'Actualizar instantánea base',
-    snapshotBaselineSaved: '¡Instantánea guardada con éxito!',
-    exportMd: 'Markdown (.md)',
-    exportNdjson: 'NDJSON (.ndjson)',
+    snapshotTabLost: 'Ya no te siguen',
+    snapshotTabGained: 'Nuevos seguidores',
+    snapshotSaveBaseline: 'Usar este análisis como referencia',
+    snapshotBaselineSaved: 'Guardado como referencia',
     minStarsFilterLabel: 'Estrellas mín.:',
     createdAfterFilterLabel: 'Fecha de creación:',
     allStarsOption: 'Todas las estrellas',
@@ -780,7 +766,7 @@ export const translations: Record<Language, TranslationSchema> = {
     deleteLocalData: 'Eliminar todos los datos locales',
     deleteLocalDataConfirm: 'Se eliminarán todas las capturas, búsquedas recientes y preferencias. No se puede deshacer.',
     snapshotUnverified: 'Esta referencia procede de una versión anterior y puede estar incompleta, por lo que "nuevos" puede incluir seguidores antiguos.',
-    snapshotSkippedPartial: 'No se guardó ni comparó ninguna captura porque los datos están incompletos.',
+    snapshotSkippedPartial: 'No se guardó ni se comparó ninguna referencia porque los datos están incompletos.',
     chartLoad: 'Cargar gráfico de contribuciones',
     chartNotice: 'El gráfico proviene de ghchart.rshah.org. Al cargarlo, ese tercero verá el nombre de usuario y su dirección IP.',
     showToken: 'Mostrar token',
@@ -830,10 +816,44 @@ export const translations: Record<Language, TranslationSchema> = {
     closingTitle: '¿De quién es este cielo?',
     closingAction: 'Escribir un usuario',
     sourceCode: 'Código fuente en GitHub',
+
+    viewsLabel: 'Vistas',
+    viewNetwork: 'Red',
+    viewChanges: 'Cambios',
+    viewRepositories: 'Repositorios',
+    viewProfile: 'Perfil',
+    tabFollowers: 'Todos los seguidores',
+    unknown: 'Desconocido',
+    stateComplete: 'Todas las listas completas',
+    accountsShown: (shown, total) => `Se muestran ${shown} de ${total} cuentas`,
+    reposShown: (shown, total) => `${shown} de ${total} repositorios`,
+    noUsersIncomplete: 'Ninguna de las cuentas cargadas pertenece a este grupo. La lista está incompleta, así que puede haber otras.',
+    changesSince: (date) => `Desde el ${date}`,
+    changesNone: (date) => `Sin cambios de seguidores desde el ${date}`,
+    changesExplain: 'Comparado con la referencia guardada en este navegador. No cambia hasta que la sustituyas.',
+    baselineFirstTitle: 'Este análisis es tu referencia',
+    baselineFirstText: 'Se guardó en este navegador. Analiza esta cuenta más adelante para ver quién es nuevo y quién ya no la sigue.',
+    baselineMissingTitle: 'No hay nada que comparar',
+    sortLabel: 'Ordenar por',
+    columnName: 'Nombre',
+    columnLanguage: 'Lenguaje',
+    columnStars: 'Estrellas',
+    columnForks: 'Forks',
+    columnCreated: 'Creado',
+    columnUpdated: 'Actualizado',
+    showAllRepos: (count) => `Mostrar los ${count} repositorios`,
+    noPublicRepos: 'Este perfil no tiene repositorios públicos.',
+    reposNotLoaded: 'No se pudieron cargar los repositorios, así que se desconocen su número y sus estrellas.',
+    profileLocation: 'Ubicación',
+    profileCompany: 'Empresa',
+    profileWebsite: 'Sitio web',
+    quotaSavedTitle: 'No quedan peticiones para todas las listas',
+    quotaSavedText: (required, available) => `Todas las listas juntas necesitan ${required} peticiones, pero GitHub solo permitía ${available} más antes del reinicio. No se pidieron las listas que no cabían.`,
+    loadFailedTitle: 'No se pudo cargar una parte de la aplicación',
+    loadFailedText: 'Puede que se haya cortado la conexión o que haya una versión nueva. Recarga la página.',
+    reload: 'Recargar',
   },
   de: {
-    heroBadge: 'GitHub Entfolger & Profil-Analytics',
-    heroSubtitle: 'Erkenne sofort GitHub-Nutzer, die dir nicht zurückfolgen, analysiere deine Profilstatistiken und verwalte dein Follower-Gleichgewicht.',
     usernameLabel: 'GitHub-Benutzername',
     usernamePlaceholder: 'z. B. octocat',
     patLabel: 'Personal Access Token (PAT)',
@@ -843,14 +863,12 @@ export const translations: Record<Language, TranslationSchema> = {
     recentSearches: 'Letzte Suchen:',
     rememberMe: 'Benutzername merken',
     rememberInfoTooltip: 'Nur der Benutzername wird in diesem Browser gespeichert. Das Token wird nie gespeichert und verschwindet beim Schließen der Seite.',
-    clearRecords: 'Einträge löschen',
     analyzeBtn: 'Analyse starten',
     analyzingBtn: 'Analysiere...',
     fetchingProfile: 'GitHub-Profil wird abgefragt...',
     fetchingFollowers: (page, total) => `Follower werden geladen... (Seite ${page} / ${total})`,
     fetchingFollowing: (page, total) => `Gefolgte werden geladen... (Seite ${page} / ${total})`,
     calculatingStars: 'Gesamtanzahl der Sterne in öffentlichen Repositories wird berechnet...',
-    analysisComplete: 'Analyse erfolgreich abgeschlossen!',
     themeDark: 'Dunkles Design',
     themeLight: 'Helles Design',
     themeSystem: 'Systemdesign',
@@ -873,18 +891,10 @@ export const translations: Record<Language, TranslationSchema> = {
     errGenericMsg: (status) => `GitHub-API hat nicht geantwortet${status ? ` (HTTP ${status})` : ''}.`,
 
     openGithubProfile: 'GitHub-Profil öffnen',
-    metricUnfollowers: 'Nur du folgst',
-    metricUnfollowersDesc: 'Folgen dir nicht zurück',
     metricTotalStars: 'Gesamtsterne',
-    metricTotalStarsDesc: 'In öffentlichen Repositories',
     metricFollowers: 'Follower',
-    metricFollowersDesc: 'Nutzer, die dir folgen',
     metricFollowing: 'Gefolgt',
-    metricFollowingDesc: 'Nutzer, denen du folgst',
-    metricMutuals: 'Gegenseitig',
-    metricMutualsDesc: 'Gegenseitige Verbindungen',
     metricRepos: 'Repos',
-    metricReposDesc: 'Öffentliche Repositories',
 
     tabUnfollowers: 'Nur du folgst',
     tabFans: 'Nur sie folgen',
@@ -894,8 +904,6 @@ export const translations: Record<Language, TranslationSchema> = {
     searchPlaceholder: 'Benutzername suchen...',
     sortAsc: 'A - Z',
     sortDesc: 'Z - A',
-    exportCsv: 'CSV',
-    exportJson: 'JSON',
 
     copyUsername: 'Benutzernamen kopieren',
     profileBtn: 'Profil',
@@ -906,16 +914,7 @@ export const translations: Record<Language, TranslationSchema> = {
     footerRights: 'Alle Rechte vorbehalten. Erstellt mit der GitHub REST API v3.',
     footerPrivacy: 'Ihr Token bleibt im Arbeitsspeicher und wird nur an api.github.com gesendet. WhoDisGit hat keinen eigenen Server.',
 
-    profileSectionTitle: 'Profil & Metriken',
-    profileSectionSubtitle: 'Kontoübersicht und Profilmetriken',
-    networkSectionTitle: 'Netzwerk- & Follower-Analyse',
-    networkSectionSubtitle: 'Sieh, wer wem folgt, suche, sortiere und exportiere',
-    expandSection: 'Bereich erweitern',
-    collapseSection: 'Bereich einklappen',
-
-    reposSectionTitle: 'Repositories & Öffentliche Projekte',
-    reposSectionSubtitle: 'Öffentliche Repositories, Sterne und primäre Sprachen',
-    repoSearchPlaceholder: 'Repository nach Name oder Beschreibung suchen...',
+    repoSearchPlaceholder: 'Name oder Beschreibung...',
     sortByStars: 'Meiste Sterne',
     sortByForks: 'Meiste Forks',
     sortByUpdated: 'Zuletzt aktualisiert',
@@ -924,7 +923,6 @@ export const translations: Record<Language, TranslationSchema> = {
     noReposMsg: 'Keine Repositories entsprechen deiner Suchanfrage.',
     forkBadge: 'Fork',
     archivedBadge: 'Archiviert',
-    repoCountLabel: (count) => `${count} Repositories`,
 
     commitActivityTitle: 'Jährliches Commit- & Beitragsdiagramm',
     commitActivitySubtitle: 'Öffentliche Beitragsdichte und Commits im vergangenen Jahr',
@@ -941,17 +939,10 @@ export const translations: Record<Language, TranslationSchema> = {
     rateLimitPatPrompt: 'Keine Lust zu warten? Geben Sie ein Personal Access Token (PAT) für 5.000 Anfragen/Stunde ein:',
     rateLimitApplyPat: 'Anwenden & Starten',
     rateLimitResetReady: 'Ihr API-Kontingent wurde zurückgesetzt! Sie können die Analyse jetzt erneut ausführen.',
-    snapshotDiffTitle: 'Sitzungsübergreifende Follower-Änderungen',
-    snapshotComparedWith: (date) => `Verglichen mit der vorherigen Sitzung (${date}):`,
-    snapshotNewFollowersCount: (count) => `+${count} Neue Follower`,
-    snapshotLostFollowersCount: (count) => `-${count} Verlorene Follower`,
-    snapshotUnchanged: 'Keine Änderungen an Ihren Followern seit der letzten Sitzung festgestellt.',
-    snapshotTabLost: 'Entfolgt (seit letztem Scan)',
-    snapshotTabGained: 'Neue Follower (seit letztem Scan)',
-    snapshotSaveBaseline: 'Basis-Schnappschuss aktualisieren',
-    snapshotBaselineSaved: 'Schnappschuss erfolgreich gespeichert!',
-    exportMd: 'Markdown (.md)',
-    exportNdjson: 'NDJSON (.ndjson)',
+    snapshotTabLost: 'Folgen dir nicht mehr',
+    snapshotTabGained: 'Neue Follower',
+    snapshotSaveBaseline: 'Diese Analyse als Vergleichsstand nehmen',
+    snapshotBaselineSaved: 'Als Vergleichsstand gespeichert',
     minStarsFilterLabel: 'Min. Sterne:',
     createdAfterFilterLabel: 'Erstellungsdatum:',
     allStarsOption: 'Alle Sterne',
@@ -983,7 +974,7 @@ export const translations: Record<Language, TranslationSchema> = {
     deleteLocalData: 'Alle lokalen Daten löschen',
     deleteLocalDataConfirm: 'Alle Snapshots, letzten Suchen und Einstellungen werden gelöscht. Das kann nicht rückgängig gemacht werden.',
     snapshotUnverified: 'Diese Basis stammt aus einer älteren Version und ist evtl. unvollständig. "Neu" kann daher frühere Follower enthalten.',
-    snapshotSkippedPartial: 'Wegen unvollständiger Daten wurde kein Snapshot gespeichert oder verglichen.',
+    snapshotSkippedPartial: 'Es wurde kein Vergleichsstand gespeichert oder verglichen, weil die Daten unvollständig sind.',
     chartLoad: 'Beitragsdiagramm laden',
     chartNotice: 'Das Diagramm kommt von ghchart.rshah.org. Beim Laden sieht dieser Dritte den Benutzernamen und Ihre IP-Adresse.',
     showToken: 'Token anzeigen',
@@ -1033,10 +1024,44 @@ export const translations: Record<Language, TranslationSchema> = {
     closingTitle: 'Wessen Himmel ist das?',
     closingAction: 'Benutzernamen eingeben',
     sourceCode: 'Quellcode auf GitHub',
+
+    viewsLabel: 'Ansichten',
+    viewNetwork: 'Netzwerk',
+    viewChanges: 'Änderungen',
+    viewRepositories: 'Repositories',
+    viewProfile: 'Profil',
+    tabFollowers: 'Alle Follower',
+    unknown: 'Unbekannt',
+    stateComplete: 'Alle Listen vollständig',
+    accountsShown: (shown, total) => `${shown} von ${total} Konten`,
+    reposShown: (shown, total) => `${shown} von ${total} Repositories`,
+    noUsersIncomplete: 'Keines der geladenen Konten gehört hierher. Die Liste ist unvollständig, es kann also weitere geben.',
+    changesSince: (date) => `Seit ${date}`,
+    changesNone: (date) => `Keine Änderungen bei den Followern seit ${date}`,
+    changesExplain: 'Verglichen mit dem Vergleichsstand in diesem Browser. Er bleibt gleich, bis du ihn ersetzt.',
+    baselineFirstTitle: 'Diese Analyse ist dein Vergleichsstand',
+    baselineFirstText: 'Er wurde in diesem Browser gespeichert. Analysiere dieses Konto später noch einmal, um zu sehen, wer neu ist und wer nicht mehr folgt.',
+    baselineMissingTitle: 'Kein Vergleich möglich',
+    sortLabel: 'Sortieren nach',
+    columnName: 'Name',
+    columnLanguage: 'Sprache',
+    columnStars: 'Sterne',
+    columnForks: 'Forks',
+    columnCreated: 'Erstellt',
+    columnUpdated: 'Aktualisiert',
+    showAllRepos: (count) => `Alle ${count} Repositories anzeigen`,
+    noPublicRepos: 'Dieses Profil hat keine öffentlichen Repositories.',
+    reposNotLoaded: 'Die Repositories konnten nicht geladen werden. Ihre Anzahl und Sterne sind daher unbekannt.',
+    profileLocation: 'Ort',
+    profileCompany: 'Firma',
+    profileWebsite: 'Website',
+    quotaSavedTitle: 'Zu wenige Anfragen für alle Listen übrig',
+    quotaSavedText: (required, available) => `Alle Listen zusammen brauchen ${required} Anfragen, GitHub erlaubte bis zum Zurücksetzen aber nur noch ${available}. Listen, die nicht fertig geworden wären, wurden nicht angefragt.`,
+    loadFailedTitle: 'Ein Teil der App konnte nicht geladen werden',
+    loadFailedText: 'Vielleicht war die Verbindung weg, oder es gibt eine neue Version. Lade die Seite neu.',
+    reload: 'Neu laden',
   },
   fr: {
-    heroBadge: 'Désabonnements & Analyse de Profil GitHub',
-    heroSubtitle: 'Identifiez instantanément les utilisateurs GitHub qui ne vous suivent pas en retour, analysez vos métriques et gérez votre communauté.',
     usernameLabel: 'Nom d\'utilisateur GitHub',
     usernamePlaceholder: 'ex. octocat',
     patLabel: 'Jeton d\'accès personnel (PAT)',
@@ -1046,14 +1071,12 @@ export const translations: Record<Language, TranslationSchema> = {
     recentSearches: 'Recherches récentes :',
     rememberMe: 'Mémoriser le nom d’utilisateur',
     rememberInfoTooltip: 'Seul le nom d’utilisateur est stocké dans ce navigateur. Le jeton n’est jamais stocké et disparaît à la fermeture de la page.',
-    clearRecords: 'Effacer les entrées',
     analyzeBtn: 'Lancer l\'analyse',
     analyzingBtn: 'Analyse en cours...',
     fetchingProfile: 'Récupération du profil GitHub...',
     fetchingFollowers: (page, total) => `Chargement des abonnés... (Page ${page} / ${total})`,
     fetchingFollowing: (page, total) => `Chargement des abonnements... (Page ${page} / ${total})`,
     calculatingStars: 'Calcul du nombre total d\'étoiles des dépôts publics...',
-    analysisComplete: 'Analyse terminée avec succès !',
     themeDark: 'Thème Sombre',
     themeLight: 'Thème Clair',
     themeSystem: 'Thème du Système',
@@ -1076,18 +1099,10 @@ export const translations: Record<Language, TranslationSchema> = {
     errGenericMsg: (status) => `L'API GitHub n'a pas répondu${status ? ` (HTTP ${status})` : ''}.`,
 
     openGithubProfile: 'Ouvrir le profil GitHub',
-    metricUnfollowers: 'Suivis sans retour',
-    metricUnfollowersDesc: 'Ne vous suivent pas en retour',
     metricTotalStars: 'Total Étoiles',
-    metricTotalStarsDesc: 'Sur les dépôts publics',
     metricFollowers: 'Abonnés',
-    metricFollowersDesc: 'Utilisateurs qui vous suivent',
     metricFollowing: 'Abonnements',
-    metricFollowingDesc: 'Utilisateurs que vous suivez',
-    metricMutuals: 'Réciproques',
-    metricMutualsDesc: 'Connexions mutuelles',
     metricRepos: 'Dépôts',
-    metricReposDesc: 'Dépôts publics',
 
     tabUnfollowers: 'Suivis sans retour',
     tabFans: 'Abonnés non suivis',
@@ -1097,8 +1112,6 @@ export const translations: Record<Language, TranslationSchema> = {
     searchPlaceholder: 'Rechercher un utilisateur...',
     sortAsc: 'A - Z',
     sortDesc: 'Z - A',
-    exportCsv: 'CSV',
-    exportJson: 'JSON',
 
     copyUsername: 'Copier l\'identifiant',
     profileBtn: 'Profil',
@@ -1109,16 +1122,7 @@ export const translations: Record<Language, TranslationSchema> = {
     footerRights: 'Tous droits réservés. Conçu avec l\'API REST GitHub v3.',
     footerPrivacy: 'Votre jeton reste en mémoire et n’est envoyé qu’à api.github.com. WhoDisGit n’a pas de serveur propre.',
 
-    profileSectionTitle: 'Profil & Métriques',
-    profileSectionSubtitle: 'Aperçu du compte et métriques principales',
-    networkSectionTitle: 'Analyse du Réseau & Abonnés',
-    networkSectionSubtitle: 'Voyez qui suit qui, cherchez, triez et exportez',
-    expandSection: 'Développer la section',
-    collapseSection: 'Réduire la section',
-
-    reposSectionTitle: 'Dépôts & Projets Publics',
-    reposSectionSubtitle: 'Dépôts publics, nombre d\'étoiles et langages',
-    repoSearchPlaceholder: 'Rechercher par nom ou description...',
+    repoSearchPlaceholder: 'Nom ou description...',
     sortByStars: 'Plus d\'étoiles',
     sortByForks: 'Plus de forks',
     sortByUpdated: 'Récemment mis à jour',
@@ -1127,7 +1131,6 @@ export const translations: Record<Language, TranslationSchema> = {
     noReposMsg: 'Aucun dépôt ne correspond à votre recherche.',
     forkBadge: 'Fork',
     archivedBadge: 'Archivé',
-    repoCountLabel: (count) => `${count} Dépôts`,
 
     commitActivityTitle: 'Graphique Annuel des Commits et Contributions',
     commitActivitySubtitle: 'Densité des contributions publiques et commits au cours de l\'année écoulée',
@@ -1144,17 +1147,10 @@ export const translations: Record<Language, TranslationSchema> = {
     rateLimitPatPrompt: 'Vous ne voulez pas attendre ? Fournissez un jeton d’accès personnel (PAT) pour 5 000 requêtes/heure :',
     rateLimitApplyPat: 'Appliquer et lancer',
     rateLimitResetReady: 'Votre quota API a été réinitialisé ! Vous pouvez relancer l’analyse.',
-    snapshotDiffTitle: 'Évolution du réseau entre sessions',
-    snapshotComparedWith: (date) => `Comparé avec la session précédente (${date}) :`,
-    snapshotNewFollowersCount: (count) => `+${count} Nouveaux abonnés`,
-    snapshotLostFollowersCount: (count) => `-${count} Désabonnements`,
-    snapshotUnchanged: 'Aucun changement détecté dans votre réseau depuis votre dernière session.',
-    snapshotTabLost: 'Désabonnés (depuis le dernier scan)',
-    snapshotTabGained: 'Nouveaux abonnés (depuis le dernier scan)',
-    snapshotSaveBaseline: 'Mettre à jour la capture de référence',
-    snapshotBaselineSaved: 'Capture enregistrée avec succès !',
-    exportMd: 'Markdown (.md)',
-    exportNdjson: 'NDJSON (.ndjson)',
+    snapshotTabLost: 'Ne vous suivent plus',
+    snapshotTabGained: 'Nouveaux abonnés',
+    snapshotSaveBaseline: 'Prendre cette analyse comme référence',
+    snapshotBaselineSaved: 'Enregistrée comme référence',
     minStarsFilterLabel: 'Étoiles min. :',
     createdAfterFilterLabel: 'Date de création :',
     allStarsOption: 'Toutes les étoiles',
@@ -1186,7 +1182,7 @@ export const translations: Record<Language, TranslationSchema> = {
     deleteLocalData: 'Supprimer toutes les données locales',
     deleteLocalDataConfirm: 'Toutes les captures, recherches récentes et préférences seront supprimées. Cette action est irréversible.',
     snapshotUnverified: 'Cette référence vient d’une ancienne version et peut être incomplète : « nouveaux » peut inclure d’anciens abonnés.',
-    snapshotSkippedPartial: 'Aucune capture n’a été enregistrée ni comparée, car les données sont incomplètes.',
+    snapshotSkippedPartial: 'Aucune référence n’a été enregistrée ni comparée, car les données sont incomplètes.',
     chartLoad: 'Charger le graphique de contributions',
     chartNotice: 'Le graphique provient de ghchart.rshah.org. En le chargeant, ce tiers voit le nom d’utilisateur et votre adresse IP.',
     showToken: 'Afficher le jeton',
@@ -1236,5 +1232,41 @@ export const translations: Record<Language, TranslationSchema> = {
     closingTitle: 'À qui est ce ciel ?',
     closingAction: 'Saisir un nom d’utilisateur',
     sourceCode: 'Code source sur GitHub',
+
+    viewsLabel: 'Vues',
+    viewNetwork: 'Réseau',
+    viewChanges: 'Changements',
+    viewRepositories: 'Dépôts',
+    viewProfile: 'Profil',
+    tabFollowers: 'Tous les abonnés',
+    unknown: 'Inconnu',
+    stateComplete: 'Toutes les listes sont complètes',
+    accountsShown: (shown, total) => `${shown} comptes affichés sur ${total}`,
+    reposShown: (shown, total) => `${shown} dépôts sur ${total}`,
+    noUsersIncomplete: 'Aucun des comptes chargés ne correspond. La liste est incomplète, il peut donc y en avoir d’autres.',
+    changesSince: (date) => `Depuis le ${date}`,
+    changesNone: (date) => `Aucun changement d’abonnés depuis le ${date}`,
+    changesExplain: 'Comparé à la référence enregistrée dans ce navigateur. Elle reste la même jusqu’à ce que vous la remplaciez.',
+    baselineFirstTitle: 'Cette analyse est votre référence',
+    baselineFirstText: 'Elle a été enregistrée dans ce navigateur. Analysez à nouveau ce compte plus tard pour voir qui est nouveau et qui ne le suit plus.',
+    baselineMissingTitle: 'Aucune comparaison possible',
+    sortLabel: 'Trier par',
+    columnName: 'Nom',
+    columnLanguage: 'Langage',
+    columnStars: 'Étoiles',
+    columnForks: 'Forks',
+    columnCreated: 'Créé',
+    columnUpdated: 'Mis à jour',
+    showAllRepos: (count) => `Afficher les ${count} dépôts`,
+    noPublicRepos: 'Ce profil n’a aucun dépôt public.',
+    reposNotLoaded: 'Les dépôts n’ont pas pu être chargés. Leur nombre et leurs étoiles sont donc inconnus.',
+    profileLocation: 'Lieu',
+    profileCompany: 'Entreprise',
+    profileWebsite: 'Site web',
+    quotaSavedTitle: 'Pas assez de requêtes pour toutes les listes',
+    quotaSavedText: (required, available) => `Toutes les listes demandent ${required} requêtes, mais GitHub n’en autorisait plus que ${available} avant la réinitialisation. Les listes impossibles à terminer n’ont pas été demandées.`,
+    loadFailedTitle: 'Une partie de l’application n’a pas pu être chargée',
+    loadFailedText: 'La connexion a peut-être été coupée, ou une nouvelle version est sortie. Rechargez la page.',
+    reload: 'Recharger',
   }
 };

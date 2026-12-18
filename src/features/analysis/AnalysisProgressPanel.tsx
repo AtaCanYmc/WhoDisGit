@@ -5,12 +5,13 @@ import { Button } from '../../shared/components/Button';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 
 interface Props {
+  username: string;
   progress: AnalysisProgress;
   onCancel: () => void;
   t: TranslationSchema;
 }
 
-export const AnalysisProgressPanel: React.FC<Props> = ({ progress, onCancel, t }) => {
+export const AnalysisProgressPanel: React.FC<Props> = ({ username, progress, onCancel, t }) => {
   let lines = [t.fetchingProfile];
   let percent = 0;
   if (progress.stage === 'lists') {
@@ -27,12 +28,15 @@ export const AnalysisProgressPanel: React.FC<Props> = ({ progress, onCancel, t }
         ];
   }
   return (
-    <div className="mt-6 space-y-3 border-t border-line pt-6">
-      <div className="flex items-start justify-between gap-4">
-        <div role="status" className="text-small tabular-nums">
-          {lines.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
+    <div className="space-y-5">
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <h1 className="type-headline text-title wrap-anywhere">{username}</h1>
+          <div role="status" className="text-small tabular-nums">
+            {lines.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
         </div>
         <Button onClick={onCancel}>{t.cancelBtn}</Button>
       </div>

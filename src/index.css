@@ -234,5 +234,8 @@
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
+    --ink: HighlightText;
+    --rel-in: HighlightText;
+    --rel-out: HighlightText;
   }
 }

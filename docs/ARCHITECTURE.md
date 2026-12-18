@@ -8,7 +8,7 @@ WhoDisGit is a static React application. It has no backend: the browser calls `h
 
 ```mermaid
 flowchart TD
-    app["app: shell, URL state"] --> features["features: landing, demo, analysis, profile, network, repositories, history, settings"]
+    app["app: shell, URL state"] --> features["features: landing, demo, analysis, profile, accounts, network, repositories, history, settings"]
     features --> services["services/github: API engine"]
     features --> storage["storage: localStorage access"]
     features --> shared["shared: components, hooks, security, export"]
@@ -35,6 +35,12 @@ ESLint enforces these rules in `eslint.config.js`.
 4. Each list becomes a `Dataset` with a status, counts, a timestamp and warnings.
 5. `compareWithBaseline` compares followers with the stored snapshot, or stores the first one.
 6. Components derive relationships and metrics from the datasets. Derived values are never stored.
+
+## Addresses
+
+`src/app/route.ts` reads and writes the part of the address after `#`: `#/octocat/changes` for a profile and `#demo/network` for the demo. The views are `network`, `changes`, `repositories` and `profile`. Browsers do not send this part to the server. Links with `?username=` or `?user=` still work. Opening another view does not repeat the analysis.
+
+The result views are one separate file, `ResultView`, requested together with the data. `LoadErrorBoundary` explains what to do if it cannot be loaded.
 
 ## Data completeness
 

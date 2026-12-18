@@ -88,9 +88,9 @@ test('exports what is on screen', async ({ page }) => {
   await analyze(page);
   await page.getByRole('searchbox', { name: t.searchPlaceholder }).fill('user1300');
   const download = page.waitForEvent('download');
-  await page.locator('#network-section').getByRole('button', { name: 'CSV', exact: true }).click();
+  await page.getByRole('button', { name: 'CSV', exact: true }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe('whodisgit-unfollowers-octo.csv');
+  expect(file.suggestedFilename()).toBe('whodisgit-not-following-back-octo.csv');
   const chunks: Buffer[] = [];
   for await (const chunk of await file.createReadStream()) chunks.push(chunk as Buffer);
   expect(Buffer.concat(chunks).toString()).toContain('"user1300"');
@@ -125,23 +125,83 @@ test('settings dialog traps focus, closes with Escape and restores focus', async
   await expect(trigger).toBeFocused();
 });
 
+const VIEWS = [t.viewNetwork, t.viewChanges, t.viewRepositories, t.viewProfile];
+const sidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
 for (const theme of ['light', 'dark']) {
-  test(`has no detectable accessibility violations (${theme})`, async ({ page }) => {
+  test(`has no detectable accessibility violations in any view (${theme})`, async ({ page }) => {
     await open(page, '/', theme);
     await analyze(page);
-    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => null))));
-    const scan = async () => (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations
+    const scan = async () => (await new AxeBuilder({ page }).analyze()).violations
       .map(({ id, nodes }) => ({ id, targets: nodes.slice(0, 4).map((node) => `${node.target} ${node.any[0]?.message ?? ''}`) }));
-    expect(await scan()).toEqual([]);
+    for (const name of VIEWS) {
+      await page.getByRole('link', { name, exact: true }).click();
+      await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => null))));
+      expect(await scan()).toEqual([]);
+    }
     await page.getByRole('button', { name: t.settingsTitle }).click();
     expect(await scan()).toEqual([]);
   });
 }
 
-test('does not scroll sideways', async ({ page }) => {
+for (const [lang, copy] of Object.entries(translations)) {
+  test(`workspace fits 320 px (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.addInitScript((value) => localStorage.setItem('whodisgit_lang', value), lang);
+    for (const view of ['network', 'changes', 'repositories', 'profile']) {
+      await page.goto(`/#demo/${view}`);
+      await expect(page.getByRole('link', { name: copy.viewNetwork, exact: true })).toBeVisible();
+      expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test('scrolls a long list with few elements and reaches its end', async ({ page }) => {
+  await open(page, '/?username=octo');
+  await page.getByRole('button', { name: new RegExp(`^${t.tabFollowers}`) }).click();
+  const list = page.getByRole('list', { name: t.tabFollowers });
+  await expect(list.getByRole('listitem').first()).toHaveAttribute('aria-setsize', '1200');
+  expect(await list.getByRole('listitem').count()).toBeLessThan(150);
+  await page.evaluate(() => document.documentElement.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(list.getByText('user999', { exact: true })).toBeVisible();
+  expect(await list.getByRole('listitem').count()).toBeLessThan(150);
+});
+
+test('walks a long list with the Tab key', async ({ page }) => {
+  await open(page, '/?username=octo');
+  const buttons = page.getByRole('button', { name: new RegExp(`^${t.copyUsername}`) });
+  await buttons.first().focus();
+  for (let step = 0; step < 80; step++) await page.keyboard.press('Tab');
+  const position = await page.evaluate(() => Number(document.activeElement?.closest('li')?.getAttribute('aria-posinset')));
+  expect(position).toBe(41); // Two stops for each account.
+  await expect(page.locator(':focus')).toBeInViewport();
+});
+
+test('does not lose focus in a list when Tab is faster than scrolling', async ({ page }) => {
+  await open(page, '/#demo/network');
+  await page.getByRole('button', { name: new RegExp(`^${t.tabFollowers}`) }).click();
+  await page.getByRole('button', { name: new RegExp(`^${t.copyUsername}`) }).first().focus();
+  await Promise.all(Array.from({ length: 60 }, () => page.keyboard.press('Tab')));
+  expect(await page.evaluate(() => document.activeElement?.closest('li')?.getAttribute('aria-posinset'))).toBe('61');
+});
+
+test('explains a part of the app that cannot be loaded', async ({ page }) => {
+  await page.route('**/assets/ResultView-*.js', (route) => route.abort());
+  await open(page, '/?username=octo');
+  await expect(page.getByRole('alert')).toContainText(t.loadFailedTitle);
+  await expect(page.getByRole('heading', { name: /Octo Cat/ })).toBeVisible();
+});
+
+test('never sends the username of an address to the host', async ({ page }) => {
+  const toHost: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).hostname === 'localhost') toHost.push(request.url());
+  });
   await open(page);
   await analyze(page);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /Octo Cat/ })).toBeVisible();
+  expect(toHost.join()).not.toContain('octo');
 });
 
 test('opens the demo without a request and stores nothing about it', async ({ page, requests }) => {
@@ -150,8 +210,9 @@ test('opens the demo without a request and stores nothing about it', async ({ pa
   await page.getByRole('button', { name: t.openDemo }).first().click();
   await expect(page.getByText(t.demoNotice)).toBeVisible();
   await expect(page.getByRole('button', { name: `${t.tabUnfollowers} 74`, exact: true })).toBeVisible();
-  await expect(page.locator('main')).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   expect(requests).toEqual([]);
+  expect(page.url()).toContain('#demo/network');
   expect(await page.evaluate(() => Object.keys(localStorage).sort())).toEqual(['whodisgit_lang', 'whodisgit_theme']);
 
   await page.getByRole('button', { name: t.demoExit }).click();

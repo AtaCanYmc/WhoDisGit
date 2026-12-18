@@ -4,6 +4,21 @@
 
 Target: WCAG 2.2 AA. Automated results find only part of all problems and do not prove conformance.
 
+## App after U3
+
+| Check | Result |
+| :--- | :--- |
+| Axe, same rules, 79 captured states | No issues |
+| Axe in every view and the settings, two themes, two screen sizes | No issues, tested in `e2e/app.spec.ts` |
+| Lighthouse accessibility, landing page and demo | 100 |
+| Sideways scrolling at 320 px, four views, five languages | None, tested |
+| Focus after an analysis | Moves to the profile name, the `h1` |
+| Long lists | Each item reports its position and the size of the list. Focus stays in the list even when Tab is faster than scrolling. Both tested. |
+| Repository table | Real headers, `aria-sort` on the sorted column, table roles kept in the stacked phone layout |
+| Forced colors | The current view and the selected group stay visible in Chromium emulation |
+
+A screen reader can read only the rows near the screen. The others appear while the reader moves through the list, and search finds any account.
+
 ## App after U2
 
 | Check | Result |

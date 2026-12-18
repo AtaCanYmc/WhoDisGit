@@ -9,7 +9,7 @@ A milestone starts only after the previous one is approved. It is complete only 
 | [U0. Discovery and art direction](#u0-discovery-and-art-direction) | Approved 2026-12-19 | 20 min |
 | [U1. Brand and design system](#u1-brand-and-design-system) | Approved 2026-12-19 | 15 to 30 min |
 | [U2. Landing page](#u2-landing-page) | Approved 2026-12-19 | 10 to 25 min |
-| [U3. Workspace](#u3-workspace) | Not started | 25 to 45 min |
+| [U3. Workspace](#u3-workspace) | Ready for review | 25 to 45 min |
 | [U4. Developer Constellation](#u4-developer-constellation) | Not started | 15 to 30 min |
 | [U5. Motion and interaction](#u5-motion-and-interaction) | Not started | 10 to 25 min |
 | [U6. Mobile and browsers](#u6-mobile-and-browsers) | Not started | 15 to 30 min |
@@ -119,20 +119,20 @@ How the work lands:
 - **Scope:** app shell, identity, network with index, changes, repositories, settings, exports, all states.
 - **Dependencies:** U1, and the decision on "Unfollowers".
 - **Tasks:**
-  - [ ] Views for network, changes, repositories and settings, with addresses that work on GitHub Pages
-  - [ ] Index with search, sort, copy, profile link and export, also for all followers
-  - [ ] Repository table with filters, sort orders and labels
-  - [ ] Gists, primary language, sources, profile links and contribution chart
-  - [ ] New terms in five languages (D3, D5, D6)
-  - [ ] A quota message that tells "used up" from "saved for later" (D4)
-  - [ ] Virtualize long lists
+  - [x] Views for network, changes, repositories and profile, with addresses that work on GitHub Pages
+  - [x] Index with search, sort, copy, profile link and export, also for all followers
+  - [x] Repository table with filters, sort orders and labels
+  - [x] Gists, primary language, sources, profile links and contribution chart
+  - [x] New terms in five languages (D3, D5, D6)
+  - [x] A quota message that tells "used up" from "saved for later" (D4)
+  - [x] Virtualize long lists
 - **Acceptance:** the checklist is complete, unknown values are never shown as zero, 10,000 accounts scroll smoothly.
 - **Testing:** existing tests adapted, plus new ones for views, incomplete data and long lists.
-- **Visual evidence:** every state in both themes, at 390 and 1440 px.
+- **Visual evidence:** [network](docs/design/evidence/u3-network.webp), [changes](docs/design/evidence/u3-changes.webp), [repositories](docs/design/evidence/u3-repositories.webp), [profile](docs/design/evidence/u3-profile.webp), [phones](docs/design/evidence/u3-phones.webp), [loading, incomplete and limited](docs/design/evidence/u3-states.webp), [forced colors](docs/design/evidence/u3-forced-colors.webp). `capture-app.mjs` renders all 79 states, with each view and main state in both themes at 390 and 1440 px.
 - **Performance:** the workspace loads separately.
 - **Accessibility:** focus after analysis, table headers, announced list size.
 - **Risks:** largest milestone. Split it into shell, network and repositories if review gets hard.
-- **Status:** not started.
+- **Status:** ready for review. Settings stay a dialog (decision 18). Screen readers, Safari, Firefox and real phones are not tested.
 
 ## U4. Developer Constellation
 

@@ -23,5 +23,9 @@ Proposed and approved by the owner on 2026-12-19.
 | 15 | The token and the remembered name are behind "Token and options" on the landing page, not in the settings | One place before and after an analysis, next to the field they belong to | Moving them into the settings dialog, as decision 11 planned |
 | 16 | Demo accounts have no links and drawn avatars | A made-up name could belong to a real account, and the demo must not send a request | Links to GitHub that lead nowhere or to strangers |
 | 17 | Social previews are in English | Networks read one static page, and English reaches the most people | Turkish, the default language of the app |
+| 18 | Settings stay a dialog | They apply to every view and to the landing page, and closing them returns to the same place | A settings view, as planned in U3 |
+| 19 | Views use the part of the address after `#` | It works on GitHub Pages without a server rule, and the browser never sends it, so the host does not see the username | Paths with a `404.html` redirect |
+| 20 | Own list virtualization of about 90 lines | The rows have one height, and the list scrolls with the page | A virtualization package |
+| 21 | Repositories show 100 rows first, then all on request | A table with rows of different height cannot be virtualized simply | Pages |
 
 The trademark search for the symbol is still open and needed before launch.
