@@ -1,10 +1,17 @@
 <!-- well-document · audit scorecard: G1:5 G2:5 G3:5 G4:5 G5:5 G6:5 · STATUS: PASS -->
 
 <div align="center">
-  <img src="./assets/banner.svg" alt="WhoDisGit - GitHub Unfollowers and Profile Analytics Dashboard" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="./assets/landing-light.webp" />
+    <img src="./assets/landing-dark.webp" alt="WhoDisGit start page: the headline Beyond the username, a username field, and two overlapping discs of marks, one mark per account" width="100%" />
+  </picture>
 </div>
 
-# WhoDisGit: GitHub Unfollowers and Profile Analytics Dashboard
+# WhoDisGit
+
+**See who follows you back on GitHub, who does not, and what your repositories add up to.** It runs in your browser, needs no account and is read-only.
+
+[Open the app](https://atacanymc.com.tr/WhoDisGit/) · [Try the demo profile](https://atacanymc.com.tr/WhoDisGit/#demo/network)
 
 <div align="center">
   <a href="https://github.com/AtaCanYmc/WhoDisGit/releases"><img src="https://img.shields.io/static/v1?label=version&message=1.2.0&color=blue&style=flat" alt="Latest version" /></a> <!-- x-release-please-version -->
@@ -21,15 +28,16 @@
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [System Architecture](#system-architecture)
+- [What It Shows](#what-it-shows)
 - [Features](#features)
+- [Privacy](#privacy)
+- [System Architecture](#system-architecture)
 - [Tech Stack](#tech-stack)
 - [Quick Start](#quick-start)
   - [Prerequisites](#prerequisites)
   - [Installation and Execution](#installation-and-execution)
   - [Makefile Targets](#makefile-targets)
-- [URL Query Parameters and Deep Linking](#url-query-parameters-and-deep-linking)
+- [Links to a Result](#links-to-a-result)
 - [Deployment](#deployment)
   - [Automated Deployment (GitHub Actions)](#automated-deployment-github-actions)
   - [Manual Deployment](#manual-deployment)
@@ -40,16 +48,55 @@
 
 ---
 
-## Overview
+## What It Shows
 
-WhoDisGit is a client-side web application built with React, TypeScript, and Tailwind CSS. It communicates directly with the GitHub REST API v3 to analyze follower networks, calculate reciprocity, and aggregate repository statistics.
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="./assets/network-light.webp" />
+    <img src="./assets/network-dark.webp" alt="Network view of the fictional demo profile: groups of accounts with their counts on the left, the searchable list on the right" width="100%" />
+  </picture>
+</div>
 
-The application computes three distinct relationship subsets:
-- **Unfollowers**: Accounts followed by the target user that do not follow back.
-- **Fans**: Accounts following the target user that the user does not follow back.
-- **Mutuals**: Accounts where both users follow each other.
+| View | Content |
+| :--- | :--- |
+| **Network** | Accounts only you follow, accounts that only follow you, both ways, all followers, and everyone you follow |
+| **Changes** | New followers, and accounts that no longer follow you, since the baseline saved in your browser |
+| **Repositories** | Stars, forks, languages and dates in a table with search, filters and four sort orders |
+| **Profile** | Profile details, public gists, main language, and an optional contribution chart |
 
-The application runs entirely within the client browser. No user data, credentials, or telemetry are transmitted to intermediate servers.
+Many tools call everyone who does not follow back an "unfollower". WhoDisGit does not, because such an account may never have followed you. Only the **Changes** view shows who stopped following, and it needs an earlier analysis to compare with.
+
+The screenshots show the fictional demo profile.
+
+---
+
+## Features
+
+- **Honest results**: Every list reports whether it is complete. What partial data cannot prove is shown as "Unknown", and lower bounds are marked with `≥`.
+- **Matched by GitHub ID**: Renamed accounts do not cause false results.
+- **Reliable API use**: Follows pagination links, respects rate limits, retries temporary failures, and can be cancelled.
+- **Long lists**: Only the rows near the screen are rendered. Tested with 10,000 accounts.
+- **Exports**: CSV, JSON, Markdown and NDJSON, protected against spreadsheet formula injection.
+- **Local data control**: Export, import or delete everything the app has stored.
+- **Accessible**: Keyboard operation, announced list sizes, and automated axe checks in every view. Tests with screen readers are [still open](docs/design/ACCESSIBILITY.md).
+- **Five languages and two themes**: Turkish, English, Spanish, German and French, in dark and light.
+- **Installable**: Web app manifest with icons for desktop and mobile.
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="./assets/repositories-light.webp" />
+    <img src="./assets/repositories-dark.webp" alt="Repositories view of the fictional demo profile: totals, filters, and a table with a bar for the stars of each repository" width="100%" />
+  </picture>
+</div>
+
+---
+
+## Privacy
+
+- There is no server and no telemetry. The browser talks to GitHub directly.
+- A token is optional and needs no scopes. It stays in memory and is never saved or put in a link.
+- The contribution chart comes from a third party and loads only after you agree.
+- The demo sends no requests to GitHub and stores nothing about the demo profile.
 
 ---
 
@@ -66,22 +113,6 @@ flowchart TD
     App --> Export["CSV, JSON, Markdown, NDJSON"]
     App <-->|"Preferences and snapshots, never tokens"| Storage[("localStorage")]
 ```
-
----
-
-## Features
-
-- **Relationship analysis**: Shows who does not follow back, fans, and mutual follows, matched by GitHub ID so that renames cause no false results.
-- **Honest results**: Every list reports whether it is complete. Results that cannot be proven from partial data are withheld, not guessed.
-- **Follower changes**: Compares each analysis with a snapshot stored in your browser.
-- **Reliable API use**: Follows pagination links, respects rate limits, retries temporary failures, and can be cancelled.
-- **Optional token**: Works anonymously (60 requests per hour) or with a personal access token (5,000 per hour). The token needs no scopes and stays in memory.
-- **No telemetry**: Only GitHub is contacted. The optional contribution chart comes from a third party and loads only after you agree.
-- **Repository explorer**: Search, minimum stars, creation year, and sorting.
-- **Exports**: CSV, JSON, Markdown and NDJSON, protected against spreadsheet formula injection.
-- **Local data control**: Export, import or delete everything the app has stored.
-- **Five languages and two themes**: English, Turkish, Spanish, German and French, in dark and light.
-- **Installable**: Web app manifest with icons for desktop and mobile.
 
 ---
 
@@ -151,20 +182,22 @@ make deploy      # Build and deploy to GitHub Pages
 
 ---
 
-## URL Query Parameters and Deep Linking
+## Links to a Result
 
-Links can open an analysis directly. Tokens are not accepted in links, because web servers and browser history record addresses.
+Every view has its own address. The part after `#` stays in the browser and is not sent to the web server.
 
-| Parameter | Type | Default | Description |
-| :--- | :--- | :---: | :--- |
-| `username` | String | None | GitHub login handle to query automatically upon mounting. |
-| `raw` | Integer (`0` or `1`) | `0` | Setting to `1` shows the result as JSON with a copy button. |
-
-### Example
+| Address | Opens |
+| :--- | :--- |
+| `#/octocat/network` | Analysis of `octocat`. Other views: `changes`, `repositories`, `profile`. |
+| `#demo/network` | The demo profile, in any of the same views |
+| `?username=octocat` | Analysis of `octocat`. Works as before, but the server sees the username. |
+| `?username=octocat&raw=1` | The result as JSON with a copy button |
 
 ```text
-https://atacanymc.github.io/WhoDisGit/?username=torvalds&raw=0
+https://atacanymc.com.tr/WhoDisGit/#/octocat/repositories
 ```
+
+Tokens are not accepted in links, because web servers and browser history record addresses.
 
 ---
 
@@ -192,7 +225,7 @@ npm run deploy
 ## Frequently Asked Questions
 
 #### Is a GitHub Personal Access Token (PAT) required?
-No. Any public GitHub profile can be searched without authentication. Unauthenticated requests are subject to the GitHub IP rate limit of 60 requests per hour. Supplying a PAT with public read permissions increases this quota to 5,000 requests per hour.
+No. Any public GitHub profile can be searched without authentication. Unauthenticated requests are subject to the GitHub IP rate limit of 60 requests per hour. A token without any scopes raises this limit to 5,000 requests per hour.
 
 #### How are credentials stored and handled?
 Your token is kept in memory until you close or reload the page, and it is sent only to `https://api.github.com`. It is never saved. Releases up to 1.1 could save it in the browser, and the current version deletes any saved token at startup.
@@ -201,7 +234,7 @@ Your token is kept in memory until you close or reload the page, and it is sent 
 No. WhoDisGit is strictly read-only. Modifying follow relationships requires the `user:follow` write scope. To minimize security exposure, WhoDisGit does not request write scopes. Links are provided to open user profiles directly on GitHub.
 
 #### What happens when rate limits are exceeded?
-The app shows when the limit resets and lets you continue with a token. Lists that your remaining quota cannot complete are skipped and marked as incomplete.
+The app shows when the limit resets and lets you continue with a token. If some requests are left, but not enough for every list, the app says so, skips the lists it cannot finish, and marks them as incomplete.
 
 #### Can WhoDisGit watch my account while it is closed?
 No. It is a static page without a server, so it sees changes only when you run an analysis.
@@ -229,6 +262,7 @@ Detailed subsystem documentation is maintained in the [`docs/`](docs/README.md) 
 - [Security Policy](SECURITY.md): Supported versions matrix, data boundaries, and private vulnerability disclosure workflow.
 - [Changelog](CHANGELOG.md): Historical record of versions, features, and fixes formatted per Keep a Changelog.
 - [Roadmap](ROADMAP.md): Current milestone status and planned upcoming releases.
+- [Design Roadmap](DESIGN_ROADMAP.md): Milestones, decisions and evidence of the Spectral Atlas redesign.
 - [Code of Conduct](CODE_OF_CONDUCT.md): Community participation and enforcement standards.
 
 ---
