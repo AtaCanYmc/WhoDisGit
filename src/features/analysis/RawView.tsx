@@ -3,6 +3,7 @@ import { computeRepoMetrics } from '../../domain/analytics';
 import type { Dataset } from '../../domain/dataset';
 import { computeRelationships } from '../../domain/relationships';
 import type { TranslationSchema } from '../../i18n/translations';
+import { Button } from '../../shared/components/Button';
 import { useCopy } from '../../shared/hooks/useCopy';
 import { errorText } from './errorText';
 import type { AnalysisState } from './useAnalysis';
@@ -60,27 +61,15 @@ export const RawView: React.FC<{ state: AnalysisState; onExit: () => void; t: Tr
   const [copied, copy] = useCopy();
   const json = JSON.stringify(buildRawData(state, t), null, 2);
   return (
-    <main className="min-h-screen bg-[#0d1117] text-[#c9d1d9] p-4 font-mono text-xs selection:bg-cyan-900 selection:text-white">
-      <div className="max-w-5xl mx-auto mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <h1 className="font-semibold text-slate-200">WhoDisGit Raw JSON</h1>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => copy(json, 'raw')}
-            className="px-2.5 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer"
-          >
-            {copied === 'raw' ? 'Copied JSON!' : 'Copy JSON'}
-          </button>
-          <button
-            type="button"
-            onClick={onExit}
-            className="px-2.5 py-1 text-xs rounded bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-800 transition-colors cursor-pointer"
-          >
-            Switch to Dashboard UI
-          </button>
+    <main className="mx-auto min-h-screen max-w-6xl space-y-4 p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="type-wide text-heading font-semibold">WhoDisGit Raw JSON</h1>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button onClick={() => copy(json, 'raw')}>{copied === 'raw' ? 'Copied JSON!' : 'Copy JSON'}</Button>
+          <Button onClick={onExit}>Switch to Dashboard UI</Button>
         </div>
       </div>
-      <pre className="p-4 bg-[#161b22] border border-slate-800 rounded-lg overflow-x-auto whitespace-pre-wrap leading-relaxed shadow-inner">{json}</pre>
+      <pre className="rounded-xs border border-line bg-surface p-4 font-mono text-note wrap-anywhere whitespace-pre-wrap">{json}</pre>
     </main>
   );
 };

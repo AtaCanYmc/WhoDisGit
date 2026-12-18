@@ -1,61 +1,111 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Settings } from 'lucide-react';
-import { computeRelationships } from '../domain/relationships';
-import { AnalysisForm } from '../features/analysis/AnalysisForm';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnalysisProgressPanel } from '../features/analysis/AnalysisProgressPanel';
 import { CompletenessNotice } from '../features/analysis/CompletenessNotice';
 import { errorText } from '../features/analysis/errorText';
+import { savedQuota } from '../features/analysis/quota';
 import { RateLimitBanner } from '../features/analysis/RateLimitBanner';
 import { RawView } from '../features/analysis/RawView';
 import { useAnalysis } from '../features/analysis/useAnalysis';
-import { SnapshotDiffBanner } from '../features/history/SnapshotDiffBanner';
-import { NetworkSection } from '../features/network/NetworkSection';
-import { ProfileSection } from '../features/profile/ProfileSection';
-import { RepositorySection } from '../features/repositories/RepositorySection';
+import { demoAnalysis, demoDiff } from '../features/demo/demoProfile';
+import { Landing } from '../features/landing/Landing';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import { usePreferences } from '../features/settings/usePreferences';
 import { translations } from '../i18n/translations';
-import { GithubIcon } from '../shared/components/GithubIcon';
+import { Button } from '../shared/components/Button';
 import { Notice } from '../shared/components/Notice';
 import { addRecentSearch, loadRecentSearches, loadUsername, removeRecentSearch, saveUsername } from '../storage/preferences';
-import type { ActiveTab } from '../types/github';
 import { APP_VERSION } from '../version';
+import { LoadErrorBoundary } from './LoadErrorBoundary';
+import { ProfileHeading, viewLabels } from './ProfileHeading';
+import { parseRoute, pushRoute, type Route } from './route';
 import { readUrlState, removeRawParam } from './urlState';
+import { edgeClass, WorkspaceHeader } from './WorkspaceHeader';
+
+const importResultView = () => import('./ResultView');
+const ResultView = lazy(() => importResultView().then((module) => ({ default: module.ResultView })));
 
 export type StartupNotice = 'credential_link' | 'legacy_token';
 
-const scrollTo = (id: string): void => document.getElementById(id)?.scrollIntoView({ block: 'start' });
+const SOURCE_URL = 'https://github.com/AtaCanYmc/WhoDisGit';
+
+const isSameLogin = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ startupNotices = [] }) => {
-  const { theme, setTheme, lang, setLang } = usePreferences();
+  const { theme, themeChoice, setThemeChoice, lang, setLang } = usePreferences();
   const t = translations[lang];
 
-  const [initialUrl] = useState(() => readUrlState(window.location.search));
-  const [isRaw, setIsRaw] = useState(initialUrl.raw);
-  const [username, setUsername] = useState(() => initialUrl.username || (loadUsername() ?? ''));
-  const [remember, setRemember] = useState(() => !initialUrl.username && loadUsername() !== null);
+  const [initialRoute] = useState(() => parseRoute(window.location));
+  const initialLogin = initialRoute.kind === 'profile' ? initialRoute.login : '';
+  const [route, setRoute] = useState<Route>(initialRoute);
+  const [isRaw, setIsRaw] = useState(() => readUrlState(window.location.search).raw);
+  const [username, setUsername] = useState(() => initialLogin || (loadUsername() ?? ''));
+  const [remember, setRemember] = useState(() => !initialLogin && loadUsername() !== null);
   // Lives in memory only. Never write it to storage, the URL or an export.
   const [token, setToken] = useState('');
   const [recentSearches, setRecentSearches] = useState(loadRecentSearches);
   const [notices, setNotices] = useState(startupNotices);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('unfollowers');
-  const [isNetworkOpen, setIsNetworkOpen] = useState(true);
-  const [isReposOpen, setIsReposOpen] = useState(true);
 
-  const { state, run, cancel, saveBaseline } = useAnalysis();
+  const { state, run, cancel, showDemo, saveBaseline } = useAnalysis();
+  const analysis = state.status === 'success' ? state.analysis : null;
+  const isHome = route.kind === 'home';
+  const mainRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  const load = useCallback(
+    (login: string, withToken: string, shouldRemember = false): void => {
+      // Requested together with the data, so the two do not wait for each other. A failure shows up when it is rendered.
+      importResultView().catch(() => undefined);
+      void run(login, withToken, ({ profile }) => {
+        setRecentSearches(addRecentSearch(profile.login));
+        if (shouldRemember) saveUsername(profile.login);
+      });
+    },
+    [run],
+  );
 
   useEffect(() => {
-    if (initialUrl.username) {
-      void run(initialUrl.username, '', ({ profile }) => setRecentSearches(addRecentSearch(profile.login)));
-    }
-  }, [initialUrl, run]);
+    if (initialRoute.kind === 'profile') load(initialRoute.login, '');
+    if (initialRoute.kind === 'demo') showDemo(demoAnalysis, demoDiff);
+  }, [initialRoute, load, showDemo]);
+
+  // Back, forward and links between views. No dependency list: the handler needs the current state.
+  useEffect(() => {
+    const follow = (): void => {
+      const next = parseRoute(window.location);
+      setRoute(next);
+      if (next.kind === 'home') cancel();
+      if (next.kind === 'demo' && route.kind !== 'demo') showDemo(demoAnalysis, demoDiff);
+      if (next.kind === 'profile' && !(route.kind === 'profile' && isSameLogin(next.login, route.login))) {
+        setUsername(next.login);
+        load(next.login, token);
+      }
+    };
+    window.addEventListener('popstate', follow);
+    return () => window.removeEventListener('popstate', follow);
+  });
+
+  const go = (next: Route): void => {
+    pushRoute(next);
+    setRoute(next);
+  };
 
   const analyze = (nextToken = token): void => {
-    void run(username, nextToken, ({ profile }) => {
-      setRecentSearches(addRecentSearch(profile.login));
-      saveUsername(remember ? profile.login : null);
-    });
+    const login = username.trim().replace(/^@/, '');
+    const isRepeat = route.kind === 'profile' && isSameLogin(route.login, login);
+    if (login) go({ kind: 'profile', login, view: isRepeat ? route.view : 'network' });
+    if (!remember) saveUsername(null);
+    mainRef.current?.focus({ preventScroll: true });
+    load(login, nextToken, remember);
+  };
+
+  const openDemo = (): void => {
+    showDemo(demoAnalysis, demoDiff);
+    go({ kind: 'demo', view: 'network' });
+  };
+  const goHome = (): void => {
+    cancel();
+    go({ kind: 'home' });
   };
 
   const applyToken = (nextToken: string): void => {
@@ -63,18 +113,34 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
     analyze(nextToken);
   };
 
-  const analysis = state.status === 'success' ? state.analysis : null;
-  const relationships = useMemo(() => analysis && computeRelationships(analysis.followers, analysis.following), [analysis]);
+  // The pressed button is gone after a switch between start page and workspace, so focus starts over.
+  const previousHome = useRef(isHome);
+  useEffect(() => {
+    if (previousHome.current === isHome) return;
+    previousHome.current = isHome;
+    if (isHome) document.getElementById('github-username')?.focus({ preventScroll: true });
+    else mainRef.current?.focus({ preventScroll: true });
+  }, [isHome]);
 
-  const openNetwork = (tab: ActiveTab): void => {
-    setActiveTab(tab);
-    setIsNetworkOpen(true);
-    scrollTo('network-section');
-  };
-  const openRepositories = (): void => {
-    setIsReposOpen(true);
-    scrollTo('repositories-section');
-  };
+  const view = isHome ? 'home' : route.view;
+  const previousView = useRef(view);
+  useEffect(() => {
+    if (previousView.current !== view) document.documentElement.scrollTop = 0;
+    previousView.current = view;
+  }, [view]);
+
+  // Moves to the result, but never away from a field someone is using.
+  useEffect(() => {
+    if (analysis && [null, document.body, mainRef.current].includes(document.activeElement as HTMLElement | null)) {
+      headingRef.current?.focus({ preventScroll: true });
+    }
+  }, [analysis]);
+
+  const title = analysis && !isHome ? `${analysis.profile.login}: ${viewLabels(t)[route.view]} | WhoDisGit` : t.pageTitle;
+  useEffect(() => {
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t.pageDescription);
+  }, [title, t]);
 
   if (isRaw) {
     return (
@@ -92,143 +158,100 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
   const error = state.status === 'error' ? state.error : null;
   const resetAt = error ? error.resetAt : (analysis?.rateLimitResetAt ?? null);
 
+  const fields = {
+    username,
+    onUsernameChange: setUsername,
+    token,
+    onTokenChange: setToken,
+    remember,
+    onRememberChange: (next: boolean) => {
+      setRemember(next);
+      if (!next) saveUsername(null);
+    },
+    recentSearches,
+    onRemoveRecent: (login: string) => setRecentSearches(removeRecentSearch(login)),
+    onSubmit: () => analyze(),
+    t,
+  };
+  const isDemo = state.status === 'success' && state.isDemo;
+  const noticeList = notices.map((notice) => (
+    <Notice key={notice} dismissLabel={t.closeBtn} onDismiss={() => setNotices(notices.filter((entry) => entry !== notice))}>
+      <p>{notice === 'credential_link' ? t.credentialLinkIgnored : t.legacyTokenRemoved}</p>
+    </Notice>
+  ));
+
+  const rateLimitBanner = resetAt !== null && (
+    <RateLimitBanner key={resetAt} resetTimestamp={resetAt} saved={analysis && savedQuota(analysis)} onRetry={() => analyze()} onApplyPat={applyToken} lang={lang} t={t} />
+  );
+
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <header className="border-b border-slate-200 dark:border-slate-800/80 pb-6 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950">
-            <GithubIcon className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                WhoDis<span className="text-cyan-700 dark:text-cyan-400">{t.heroTitleSuffix}</span>
-              </h1>
-              <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
-                v{APP_VERSION}
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 hidden sm:block mt-0.5">{t.heroSubtitle}</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIsSettingsOpen(true)}
-          className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-100"
-        >
-          <Settings className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
-          <span>{t.settingsTitle}</span>
-        </button>
-      </header>
+    <>
+      {isHome ? (
+        <Landing {...fields} lang={lang} onOpenDemo={openDemo} onOpenSettings={() => setIsSettingsOpen(true)}>
+          {notices.length > 0 && noticeList}
+        </Landing>
+      ) : (
+        <>
+          <WorkspaceHeader {...fields} loading={state.status === 'loading'} onGoHome={goHome} onOpenSettings={() => setIsSettingsOpen(true)} />
+          <main ref={mainRef} tabIndex={-1} className={`${edgeClass} min-h-[70svh] space-y-8 py-8 outline-none`}>
+            {noticeList}
 
-      <main className="space-y-6">
-        {notices.map((notice) => (
-          <Notice key={notice} dismissLabel={t.closeBtn} onDismiss={() => setNotices(notices.filter((entry) => entry !== notice))}>
-            <p>{notice === 'credential_link' ? t.credentialLinkIgnored : t.legacyTokenRemoved}</p>
-          </Notice>
-        ))}
-
-        <AnalysisForm
-          username={username}
-          onUsernameChange={setUsername}
-          token={token}
-          onTokenChange={setToken}
-          remember={remember}
-          onRememberChange={(next) => {
-            setRemember(next);
-            if (!next) saveUsername(null);
-          }}
-          recentSearches={recentSearches}
-          onRemoveRecent={(login) => setRecentSearches(removeRecentSearch(login))}
-          loading={state.status === 'loading'}
-          onSubmit={() => analyze()}
-          t={t}
-        >
-          {state.status === 'loading' && <AnalysisProgressPanel progress={state.progress} onCancel={cancel} t={t} />}
-        </AnalysisForm>
-
-        {resetAt !== null && <RateLimitBanner key={resetAt} resetTimestamp={resetAt} onRetry={() => analyze()} onApplyPat={applyToken} t={t} />}
-
-        {state.status === 'error' && resetAt === null && (
-          <section
-            role="alert"
-            className="bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-xl p-4 flex items-start gap-3.5 text-rose-800 dark:text-rose-300"
-          >
-            <div className="p-1.5 bg-rose-100 dark:bg-rose-900/40 rounded-md text-rose-600 dark:text-rose-400 shrink-0">
-              <AlertTriangle className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <div className="space-y-0.5">
-              <h2 className="font-semibold text-sm text-rose-900 dark:text-rose-200">{errorText(state.error, state.username, t).title}</h2>
-              <p className="text-xs leading-relaxed">{errorText(state.error, state.username, t).message}</p>
-            </div>
-          </section>
-        )}
-
-        {state.status === 'success' && analysis && relationships && (
-          <>
-            <CompletenessNotice analysis={analysis} t={t} />
-            {state.history.baseline === 'skipped_partial' && (
-              <Notice>
-                <p>{t.snapshotSkippedPartial}</p>
+            {isDemo && (
+              <Notice tone="info">
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                  <p>{t.demoNotice}</p>
+                  <Button onClick={goHome}>{t.demoExit}</Button>
+                </div>
               </Notice>
             )}
-            {state.history.baseline === 'storage_failed' && (
-              <Notice>
-                <p>{t.storageFailed}</p>
+
+            {state.status === 'loading' && <AnalysisProgressPanel username={state.username} progress={state.progress} onCancel={goHome} t={t} />}
+
+            {state.status === 'error' && <h1 className="type-headline text-title wrap-anywhere">{state.username || 'WhoDisGit'}</h1>}
+            {state.status === 'error' && rateLimitBanner}
+
+            {state.status === 'error' && resetAt === null && (
+              <Notice tone="bad" role="alert" title={errorText(state.error, state.username, t).title}>
+                <p>{errorText(state.error, state.username, t).message}</p>
               </Notice>
             )}
-            <ProfileSection
-              analysis={analysis}
-              relationships={relationships}
-              theme={theme}
-              lang={lang}
-              t={t}
-              onOpenNetwork={openNetwork}
-              onOpenRepositories={openRepositories}
-            />
-            {state.history.diff && (
-              <SnapshotDiffBanner
-                diff={state.history.diff}
-                activeTab={activeTab}
-                onSelectTab={openNetwork}
-                onSaveBaseline={saveBaseline}
-                isBaselineSaved={state.history.baseline === 'saved'}
-                t={t}
-              />
-            )}
-            <NetworkSection
-              analysis={analysis}
-              relationships={relationships}
-              diff={state.history.diff}
-              activeTab={activeTab}
-              onTabChange={setActiveTab}
-              isOpen={isNetworkOpen}
-              onToggle={() => setIsNetworkOpen((open) => !open)}
-              t={t}
-            />
-            <RepositorySection
-              repos={analysis.repos.items}
-              username={analysis.profile.login}
-              isOpen={isReposOpen}
-              onToggle={() => setIsReposOpen((open) => !open)}
-              t={t}
-            />
-          </>
-        )}
-      </main>
 
-      <footer className="text-center py-6 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+            {state.status === 'success' && (
+              <>
+                <ProfileHeading analysis={state.analysis} route={route} headingRef={headingRef} lang={lang} t={t} />
+                {rateLimitBanner}
+                <CompletenessNotice analysis={state.analysis} lang={lang} t={t} />
+                <LoadErrorBoundary t={t}>
+                  {/* Keeps the footer out of the first screen, so that nothing visible jumps. */}
+                  <Suspense fallback={<div className="min-h-svh" />}>
+                    <ResultView view={route.view} result={state} onSaveBaseline={saveBaseline} theme={theme} lang={lang} t={t} />
+                  </Suspense>
+                </LoadErrorBoundary>
+              </>
+            )}
+          </main>
+        </>
+      )}
+
+      <footer className="border-t border-line text-note text-muted">
+        <div className={`space-y-1 py-6 ${isHome ? 'px-[clamp(1rem,4vw,4rem)]' : edgeClass}`}>
         <p>
-          WhoDisGit <span className="font-mono font-semibold">v{APP_VERSION}</span> &copy; {new Date().getFullYear()} · {t.footerRights}
+          WhoDisGit v{APP_VERSION} &copy; {new Date().getFullYear()}. {t.footerRights}
         </p>
-        <p className="text-[11px]">{t.footerPrivacy}</p>
+        <p>{t.footerPrivacy}</p>
+        <p>
+          <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center underline underline-offset-4 hover:no-underline">
+            {t.sourceCode}
+          </a>
+        </p>
+        </div>
       </footer>
 
       {isSettingsOpen && (
         <SettingsModal
           onClose={() => setIsSettingsOpen(false)}
-          theme={theme}
-          onThemeChange={setTheme}
+          themeChoice={themeChoice}
+          onThemeChange={setThemeChoice}
           lang={lang}
           onLanguageChange={setLang}
           onLocalDataDeleted={() => {
@@ -237,6 +260,6 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
           }}
         />
       )}
-    </div>
+    </>
   );
 };

@@ -11,10 +11,10 @@ This document details the theme management architecture, CSS custom variants, ze
 ## Table of Contents
 
 - [Theme Architecture](#theme-architecture)
-  - [Tailwind CSS v4 Custom Variant](#tailwind-css-v4-custom-variant)
+  - [Color Roles](#color-roles)
   - [Zero-FOUC Bootstrap Sequence](#zero-fouc-bootstrap-sequence)
   - [Native Color-Scheme Synchronization](#native-color-scheme-synchronization)
-  - [Scrollbar Standardization](#scrollbar-standardization)
+  - [Scrollbars](#scrollbars)
 - [Internationalization (i18n)](#internationalization-i18n)
   - [Supported Locales](#supported-locales)
   - [Type-Safe Translation Schema](#type-safe-translation-schema)
@@ -24,48 +24,23 @@ This document details the theme management architecture, CSS custom variants, ze
 
 ## Theme Architecture
 
-### Tailwind CSS v4 Custom Variant
+### Color Roles
 
-WhoDisGit uses Tailwind CSS v4. Rather than relying on legacy configuration files, the dark theme variant is registered directly in `src/index.css`:
+`src/index.css` defines each color twice: under `:root` for light and under `:root.dark` for dark. `@theme inline` turns them into classes such as `bg-surface`, `text-muted` and `border-line`. One class therefore works in both themes, and `dark:` is needed only for rare exceptions.
 
-```css
-@import "tailwindcss";
-
-@custom-variant dark (&:where(.dark, .dark *));
-```
-
-This ensures utility classes like `dark:bg-slate-900` or `dark:text-slate-100` activate whenever the `.dark` class is attached to the document root (`document.documentElement`).
+Tailwind's own palette is removed. `src/theme.test.ts` fails on raw palette classes and on color pairs below WCAG 2.2 AA. See the [Design system](design/DESIGN_SYSTEM.md).
 
 ### Zero-FOUC Bootstrap Sequence
 
-`index.html` loads `public/theme-init.js` in the document head. It applies the saved theme, or the system preference, before the first paint. It is a separate file because the Content Security Policy forbids inline scripts. Its storage key and fallback must match `loadTheme()` in `src/storage/preferences.ts`.
+`index.html` loads `public/theme-init.js` in the document head. It applies the saved theme, or the system preference, before the first paint. It is a separate file because the Content Security Policy forbids inline scripts. Its storage key and fallback must match `loadThemeChoice()` in `src/storage/preferences.ts`.
 
 ### Native Color-Scheme Synchronization
 
-`usePreferences` toggles the `.dark` class on the root element and updates `<meta name="color-scheme">`, so that native controls and scrollbars match. The theme is saved only when the user chooses one.
+`usePreferences` toggles the `.dark` class on the root element and updates `<meta name="color-scheme">` and `<meta name="theme-color">`, so that native controls, scrollbars and the browser bar match. Dark or light is saved only when the user chooses it. The system option removes the saved choice, and the page then follows the system, also while it is open.
 
-### Scrollbar Standardization
+### Scrollbars
 
-Scrollbars follow W3C CSS specifications rather than vendor-only pseudo-elements:
-
-```css
-:root {
-  color-scheme: light dark;
-  --scrollbar-thumb: #cbd5e1;
-  --scrollbar-track: #f8fafc;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-  scrollbar-width: thin;
-}
-
-:root.dark {
-  color-scheme: dark;
-  --scrollbar-thumb: #1e293b;
-  --scrollbar-track: #020617;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-}
-```
-
-Legacy `::-webkit-scrollbar` pseudo-elements are retained inside `@supports not (scrollbar-color: auto)` fallback blocks for older WebKit browsers.
+`scrollbar-color` uses the `--line-strong` and `--canvas` roles. Browsers without this property show their own scrollbars.
 
 ---
 
@@ -91,13 +66,13 @@ Dictionaries are defined in `src/i18n/translations.ts`. TypeScript validates all
 export type Language = 'tr' | 'en' | 'es' | 'de' | 'fr';
 
 export interface TranslationSchema {
-  heroTitleSuffix: string;
   heroSubtitle: string;
   settingsTitle: string;
   settingsDesc: string;
   themeSection: string;
   themeDark: string;
   themeLight: string;
+  themeSystem: string;
   languageSection: string;
   closeBtn: string;
   // ... comprehensive string keys

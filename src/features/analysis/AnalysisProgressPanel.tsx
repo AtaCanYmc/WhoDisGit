@@ -1,15 +1,17 @@
 import type React from 'react';
-import { RefreshCw } from 'lucide-react';
 import type { TranslationSchema } from '../../i18n/translations';
 import type { AnalysisProgress } from '../../services/github/analyzeProfile';
+import { Button } from '../../shared/components/Button';
+import { ProgressBar } from '../../shared/components/ProgressBar';
 
 interface Props {
+  username: string;
   progress: AnalysisProgress;
   onCancel: () => void;
   t: TranslationSchema;
 }
 
-export const AnalysisProgressPanel: React.FC<Props> = ({ progress, onCancel, t }) => {
+export const AnalysisProgressPanel: React.FC<Props> = ({ username, progress, onCancel, t }) => {
   let lines = [t.fetchingProfile];
   let percent = 0;
   if (progress.stage === 'lists') {
@@ -26,34 +28,19 @@ export const AnalysisProgressPanel: React.FC<Props> = ({ progress, onCancel, t }
         ];
   }
   return (
-    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-      <div className="flex items-start justify-between gap-3 mb-2">
-        <div className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400 font-mono" role="status">
-          <RefreshCw className="w-3.5 h-3.5 mt-0.5 animate-spin motion-reduce:animate-none text-slate-500" aria-hidden="true" />
-          <div>
+    <div className="space-y-5">
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0 space-y-1">
+          <h1 className="type-headline text-title wrap-anywhere">{username}</h1>
+          <div role="status" className="text-small tabular-nums">
             {lines.map((line) => (
               <p key={line}>{line}</p>
             ))}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="px-3 py-1 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-        >
-          {t.cancelBtn}
-        </button>
+        <Button onClick={onCancel}>{t.cancelBtn}</Button>
       </div>
-      <div
-        role="progressbar"
-        aria-label={t.analyzingBtn}
-        aria-valuenow={percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden"
-      >
-        <div className="bg-slate-900 dark:bg-slate-100 h-full transition-[width] motion-reduce:transition-none" style={{ width: `${percent}%` }} />
-      </div>
+      <ProgressBar percent={percent} label={t.analyzingBtn} />
     </div>
   );
 };

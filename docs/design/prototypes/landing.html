@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Recommended landing page</title>
+<link rel="stylesheet" href="tokens.css">
+<script src="data.js"></script><script src="conjunction.js"></script><script src="shared.js"></script>
+<style>
+:root { --edge: clamp(20px, 4vw, 64px); }
+body { overflow-x: clip; }
+section, footer { padding-inline: var(--edge); }
+.hero { position: relative; min-height: min(100svh, 1080px); display: grid; grid-template-rows: auto 1fr; padding-block: var(--s5) var(--s7); overflow: clip; }
+#sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bar { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+.bar .button { background: var(--canvas); }
+.lead { position: relative; align-self: end; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--s7); align-items: end; pointer-events: none; }
+.lead > * { pointer-events: auto; }
+.hero h1 { font-size: clamp(3.25rem, 1rem + 9.4vw, 11rem); line-height: .86; letter-spacing: -.045em; }
+[lang="de"] .hero h1 { hyphens: auto; font-size: clamp(2.5rem, .4rem + 8.6vw, 9.5rem); }
+.ask { display: grid; gap: var(--s3); background: var(--canvas); padding: var(--s5) 0 0 var(--s5); }
+.ask .row { display: flex; gap: var(--s2); }
+.ask .field { flex: 1; min-width: 0; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line-strong); padding: 6px 10px; white-space: nowrap; transform: translate(14px, -50%); }
+.tip[hidden] { display: none; }
+
+.relations { background: var(--surface); padding-block: var(--s9); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s8); align-items: center; }
+#plate { width: 100%; aspect-ratio: 1.22; display: block; }
+.relations h2 { margin-bottom: var(--s6); }
+.pick { display: grid; border-top: 1px solid var(--line-strong); }
+.pick button { display: grid; grid-template-columns: 28px 1fr auto; gap: 2px var(--s3); align-items: center; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: var(--s4) 0; cursor: pointer; }
+.pick .glyph { width: 22px; height: 22px; }
+.pick strong { font-size: var(--heading); font-weight: 600; font-stretch: 108%; }
+.pick b { font-size: var(--title); font-weight: 500; line-height: 1; }
+.pick span { grid-column: 2 / -1; color: var(--muted); }
+.pick button[aria-pressed="true"] { border-bottom-color: var(--text); box-shadow: 0 1px 0 var(--text); }
+
+.repos { padding-block: var(--s9) var(--s8); }
+.repos .top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s8); align-items: end; margin-bottom: var(--s7); }
+.bars li { display: grid; grid-template-columns: minmax(96px, 1.4fr) 8fr 64px; gap: var(--s4); align-items: center; min-height: 44px; border-top: 1px solid var(--line); }
+.bars i { height: 14px; background: var(--measure); min-width: 2px; }
+.bars span:last-child { text-align: right; }
+
+.time { padding-block: var(--s8) var(--s9); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s8); }
+.time h2 { margin-bottom: var(--s4); }
+.log { border-left: 1px solid var(--line-strong); }
+.log li { position: relative; padding: 0 0 var(--s6) var(--s6); }
+.log li::before { content: ""; position: absolute; left: -6px; top: 8px; width: 11px; height: 11px; border-radius: 50%; background: var(--canvas); border: 2px solid var(--text); }
+.log li:last-child { padding-bottom: 0; }
+.log li:last-child::before { background: var(--text); }
+.log p + p { margin-top: var(--s2); }
+
+.proof { background: var(--surface); padding-block: var(--s9); }
+.proof dl { margin-top: var(--s7); display: grid; }
+.proof dl div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s2) var(--s8); border-top: 1px solid var(--line); padding: var(--s5) 0; }
+.proof dt { font-size: var(--heading); font-weight: 600; font-stretch: 108%; }
+.proof dd { max-width: 62ch; }
+
+.begin { padding-block: var(--s9) var(--s7); display: grid; gap: var(--s7); }
+.begin form { display: flex; gap: var(--s2); max-width: 560px; }
+footer { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); justify-content: space-between; padding-block: var(--s5); border-top: 1px solid var(--line); }
+footer a { display: inline-block; padding: 4px 0; }
+@media (max-width: 1100px) {
+  .hero { min-height: 0; padding-bottom: var(--s6); }
+  #sky { position: relative; height: auto; aspect-ratio: 1.02; width: calc(100% + 2 * var(--edge)); margin: var(--s4) calc(-1 * var(--edge)) var(--s4); grid-row: 2; }
+  .hero { grid-template-rows: auto auto auto; }
+  .hero h1 { font-size: clamp(2.75rem, 1rem + 8vw, 6.5rem); }
+  .lead, .relations, .repos .top, .time, .proof dl div { grid-template-columns: minmax(0, 1fr); }
+  .lead { gap: var(--s5); }
+  .ask { padding: 0; }
+  .relations, .repos, .proof, .begin { padding-block: var(--s8); }
+  .relations, .time, .repos .top { gap: var(--s6); }
+  #plate { aspect-ratio: 1; }
+}
+@media (min-width: 700px) and (max-width: 1100px) { #sky { aspect-ratio: 1.45; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="bar"><a class="brand" href="landing.html">WhoDisGit</a><button class="button quiet" data-toggle-theme type="button"></button></div>
+    <svg id="sky" role="img" aria-label="Demo figure. 248 followers and 186 followed accounts overlap in 112 mutual follows."></svg>
+    <div class="lead">
+      <h1 class="display halo" data-t="title">Beyond the username.</h1>
+      <form class="ask" action="dashboard.html">
+        <p data-t="lead">See who follows you back, who does not, and what your repositories add up to.</p>
+        <label class="small" for="user" data-t="label">GitHub username</label>
+        <div class="row"><input class="field" id="user" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="button" data-t="go">Analyze</button></div>
+        <p class="note muted" data-t="demo">The figure shows a fictional profile. Each mark is one account.</p>
+      </form>
+    </div>
+    <div class="tip note num" id="tip" hidden></div>
+  </section>
+
+  <section class="relations">
+    <svg id="plate" role="img" aria-label="Map of the demo profile with a reference grid"></svg>
+    <div><h2 class="title">A follow has a direction.</h2><div class="pick num" id="pick"></div></div>
+  </section>
+
+  <section class="repos">
+    <div class="top"><h2 class="title">Every star, counted from the repositories themselves.</h2><p class="muted">Search, filter by year or stars, and export what you see. Totals from an incomplete list say “at least”.</p></div>
+    <ul class="bars num" id="bars"></ul>
+  </section>
+
+  <section class="time">
+    <div><h2 class="title">Know what changed, and since when.</h2><p class="muted">GitHub does not record who stopped following you. WhoDisGit can only tell you by comparing two dates, so it keeps the first complete analysis as a baseline in this browser.</p></div>
+    <ol class="log">
+      <li><h3 class="heading">2 November 2026</h3><p>Baseline saved with 247 followers.</p></li>
+      <li><h3 class="heading">19 December 2026</h3><p>248 followers. 3 new, 2 no longer following.</p><p class="muted small">Both lists were complete, so the comparison is valid. Example data.</p></li>
+    </ol>
+  </section>
+
+  <section class="proof">
+    <h2 class="title">Built so you can check it.</h2>
+    <dl>
+      <div><dt>Where data goes</dt><dd>Your browser talks to api.github.com. There is no WhoDisGit server. The contribution chart comes from a third party and loads only if you agree.</dd></div>
+      <div><dt>Your token</dt><dd>Optional, and it needs no permissions. It stays in memory until you close the page and never reaches a link, a file or storage.</dd></div>
+      <div><dt>Missing data</dt><dd>Lists that could not be read completely are marked as incomplete. What cannot be proven is not shown as zero.</dd></div>
+      <div><dt>Your copy</dt><dd>Export any list as CSV, JSON, Markdown or NDJSON. The source code is open under the MIT license.</dd></div>
+    </dl>
+  </section>
+
+  <section class="begin">
+    <h2 class="display">Whose sky is it?</h2>
+    <form action="dashboard.html"><input class="field" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off"><button class="button">Analyze</button></form>
+  </section>
+</main>
+<footer class="small muted"><span>WhoDisGit</span><span><a href="https://github.com/AtaCanYmc/WhoDisGit">Source on GitHub</a></span></footer>
+<script>
+const COPY = {
+  tr: { title: 'Kullanıcı adının ötesinde.', lead: 'Kimin seni geri takip ettiğini, kimin etmediğini ve depolarının toplamını gör.', label: 'GitHub kullanıcı adı', go: 'Analiz et', demo: 'Şekil kurgusal bir profili gösterir. Her işaret bir hesaptır.' },
+  de: { title: 'Mehr als ein Benutzername.', lead: 'Sieh, wer dir zurückfolgt, wer nicht, und was deine Repositories zusammen ergeben.', label: 'GitHub-Benutzername', go: 'Analysieren', demo: 'Die Abbildung zeigt ein erfundenes Profil. Jede Markierung ist ein Konto.' },
+};
+const copy = COPY[query.get('lang')];
+if (copy) { document.documentElement.lang = query.get('lang'); for (const node of document.querySelectorAll('[data-t]')) node.textContent = copy[node.dataset.t]; }
+
+const sky = document.getElementById('sky'), tip = document.getElementById('tip');
+let skyPlan;
+onSize(sky, (w, h) => {
+  const narrow = innerWidth <= 1100;
+  skyPlan = Conjunction.layout(DATA, narrow ? { x: w * .07, y: h * .03, w: w * 1.08, h: h * .94 } : { x: w * .36, y: -h * .26, w: w * .68, h: h * .98 }, narrow ? -32 : -14);
+  Conjunction.draw(sky, skyPlan, { bands: false, axis: false });
+});
+sky.addEventListener('pointermove', (event) => {
+  const box = sky.getBoundingClientRect(), mark = Conjunction.nearest(skyPlan, event.clientX - box.left, event.clientY - box.top, 20);
+  tip.hidden = !mark;
+  if (!mark) return;
+  tip.innerHTML = `<span class="mono">${mark.account.login}</span> ${RELATIONS[mark.region].label.toLowerCase()}`;
+  tip.style.left = `${mark.x + sky.offsetLeft}px`; tip.style.top = `${mark.y + sky.offsetTop}px`;
+});
+sky.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+const plate = document.getElementById('plate'), pick = document.getElementById('pick');
+onSize(plate, (w, h) => {
+  plate.replaceChildren();
+  const { m } = drawFrame(plate, w, h, w < 520 ? 5 : 8, w < 520 ? 5 : 6), pad = Math.max(34, w * .06);
+  Conjunction.draw(plate, Conjunction.layout(DATA, { x: m + pad, y: m + pad, w: w - 2 * (m + pad), h: h - 2 * (m + pad) }));
+});
+pick.innerHTML = Object.entries(RELATIONS).map(([region, { label, text }]) => `<button type="button" aria-pressed="false" data-region="${region}">${glyph(region)}<strong>${label}</strong><b>${DATA[region].length}</b><span class="small">${text}</span></button>`).join('');
+pick.addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const on = button.getAttribute('aria-pressed') !== 'true';
+  for (const other of pick.children) other.setAttribute('aria-pressed', String(on && other === button));
+  if (on) plate.dataset.show = button.dataset.region; else delete plate.dataset.show;
+});
+const ranked = [...DEMO.repos].sort((a, b) => b[2] - a[2]).slice(0, 7);
+document.getElementById('bars').innerHTML = ranked.map(([name, , stars]) => `<li><span>${name}</span><i style="width:${(stars / ranked[0][2]) * 100}%"></i><span>${number(stars)}</span></li>`).join('');
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { analyzeProfile, type Analysis, type AnalysisProgress } from '../../services/github/analyzeProfile';
 import { createGithubClient, type GithubClient } from '../../services/github/client';
 import { GithubApiError } from '../../services/github/errors';
+import type { SnapshotDiff } from '../../domain/snapshots';
 import { compareWithBaseline, storeAsBaseline, type HistoryState } from '../history/compareWithBaseline';
 
 export type AnalysisError = { kind: GithubApiError['kind'] | 'missing_username' | 'unexpected'; status: number | null; resetAt: number | null };
@@ -10,12 +11,14 @@ export type AnalysisState =
   | { status: 'idle' }
   | { status: 'loading'; username: string; progress: AnalysisProgress }
   | { status: 'error'; username: string; error: AnalysisError }
-  | { status: 'success'; username: string; analysis: Analysis; history: HistoryState };
+  | { status: 'success'; username: string; analysis: Analysis; history: HistoryState; isDemo: boolean };
 
 export interface AnalysisController {
   state: AnalysisState;
   run: (username: string, token: string, onSuccess?: (analysis: Analysis) => void) => Promise<void>;
   cancel: () => void;
+  /** Shows prepared data. Sends no request and stores nothing. */
+  showDemo: (analysis: Analysis, diff: SnapshotDiff) => void;
   saveBaseline: () => void;
 }
 
@@ -51,7 +54,7 @@ export function useAnalysis(): AnalysisController {
         },
       });
       if (signal.aborted) return;
-      setState({ status: 'success', username, analysis, history: compareWithBaseline(analysis) });
+      setState({ status: 'success', username, analysis, history: compareWithBaseline(analysis), isDemo: false });
       onSuccess?.(analysis);
     } catch (reason) {
       if (signal.aborted) return;
@@ -68,10 +71,15 @@ export function useAnalysis(): AnalysisController {
     setState({ status: 'idle' });
   }, []);
 
+  const showDemo = useCallback<AnalysisController['showDemo']>((analysis, diff) => {
+    current.current?.abort();
+    setState({ status: 'success', username: analysis.profile.login, analysis, history: { diff, baseline: 'compared' }, isDemo: true });
+  }, []);
+
   const saveBaseline = useCallback(() => {
-    if (state.status !== 'success') return;
+    if (state.status !== 'success' || state.isDemo) return;
     setState({ ...state, history: { ...state.history, baseline: storeAsBaseline(state.analysis) } });
   }, [state]);
 
-  return { state, run, cancel, saveBaseline };
+  return { state, run, cancel, showDemo, saveBaseline };
 }

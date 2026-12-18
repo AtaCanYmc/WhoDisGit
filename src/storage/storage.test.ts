@@ -3,28 +3,24 @@ import { describe, expect, it, vi } from 'vitest';
 import type { NetworkSnapshot } from '../domain/snapshots';
 import { makeUser } from '../test/fakeGithub';
 import {
-  addRecentSearch, deleteAllLocalData, loadLanguage, loadRecentSearches, loadTheme, loadUsername, purgeLegacyToken, removeRecentSearch, saveLanguage, saveTheme, saveUsername,
+  addRecentSearch, deleteAllLocalData, loadLanguage, loadRecentSearches, loadThemeChoice, loadUsername, purgeLegacyToken, removeRecentSearch, saveLanguage, saveThemeChoice, saveUsername,
 } from './preferences';
 import { listBaselines, loadBaseline, saveBaseline } from './snapshotStore';
 
 const now = '2026-01-01T00:00:00.000Z';
 const snapshot: NetworkSnapshot = { version: 2, userId: 9, login: 'Octo', capturedAt: now, completeness: 'complete', followers: [{ id: 1, login: 'a' }], following: [] };
-const prefersDark = (matches: boolean): void => {
-  window.matchMedia = vi.fn().mockReturnValue({ matches });
-};
 
 describe('preferences', () => {
   it('validates stored values', () => {
-    prefersDark(true);
     localStorage.setItem('whodisgit_theme', 'purple');
     localStorage.setItem('whodisgit_lang', 'xx');
-    expect(loadTheme()).toBe('dark');
-    prefersDark(false);
-    expect(loadTheme()).toBe('light');
+    expect(loadThemeChoice()).toBe('system');
     expect(loadLanguage()).toBe('tr');
-    saveTheme('dark');
+    saveThemeChoice('dark');
     saveLanguage('de');
-    expect([loadTheme(), loadLanguage()]).toEqual(['dark', 'de']);
+    expect([loadThemeChoice(), loadLanguage()]).toEqual(['dark', 'de']);
+    saveThemeChoice('system');
+    expect(localStorage.getItem('whodisgit_theme')).toBeNull();
   });
   it('keeps five recent searches, newest first, without case duplicates', () => {
     ['a', 'b', 'c', 'd', 'e', 'f', 'D'].forEach(addRecentSearch);
@@ -49,7 +45,7 @@ describe('preferences', () => {
   });
   it('deletes only its own data', () => {
     localStorage.setItem('other_app', '1');
-    saveTheme('dark');
+    saveThemeChoice('dark');
     saveBaseline(snapshot);
     deleteAllLocalData();
     expect(Object.keys(localStorage)).toEqual(['other_app']);
