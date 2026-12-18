@@ -32,8 +32,8 @@ describe.each([':root', ':root.dark'])('colors of %s meet WCAG 2.2 AA', (selecto
   it.each(TEXT_PAIRS)('%s on %s as text', (text, ground) => {
     expect(contrast(colors[text], colors[ground])).toBeGreaterThanOrEqual(4.5);
   });
-  it.each(GROUNDS)('control borders on %s', (ground) => {
-    expect(contrast(colors['line-strong'], colors[ground])).toBeGreaterThanOrEqual(3);
+  it.each(['line-strong', 'rel-in', 'rel-out', 'measure'].flatMap((mark) => GROUNDS.map((ground) => [mark, ground])))('%s on %s as border or mark', (mark, ground) => {
+    expect(contrast(colors[mark], colors[ground])).toBeGreaterThanOrEqual(3);
   });
 });
 

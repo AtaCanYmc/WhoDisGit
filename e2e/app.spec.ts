@@ -143,3 +143,92 @@ test('does not scroll sideways', async ({ page }) => {
   await analyze(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+test('opens the demo without a request and stores nothing about it', async ({ page, requests }) => {
+  await open(page);
+  await expect(page.getByRole('heading', { level: 1, name: t.landingTitle })).toBeVisible();
+  await page.getByRole('button', { name: t.openDemo }).first().click();
+  await expect(page.getByText(t.demoNotice)).toBeVisible();
+  await expect(page.getByRole('button', { name: `${t.tabUnfollowers} 74`, exact: true })).toBeVisible();
+  await expect(page.locator('main')).toBeFocused();
+  expect(requests).toEqual([]);
+  expect(await page.evaluate(() => Object.keys(localStorage).sort())).toEqual(['whodisgit_lang', 'whodisgit_theme']);
+
+  await page.getByRole('button', { name: t.demoExit }).click();
+  await expect(page.getByLabel(/GitHub Username/)).toBeFocused();
+});
+
+test('a deep link skips the landing page', async ({ page }) => {
+  await open(page, '/?username=octo');
+  await expect(page.getByRole('heading', { name: /Octo Cat/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: t.landingTitle })).toHaveCount(0);
+});
+
+test('sends a token entered on the landing page only to GitHub', async ({ page, requests }) => {
+  await open(page);
+  await page.getByText(t.landingOptions).click();
+  await page.getByLabel(/Personal Access Token/).fill('ghp_entered');
+  const request = page.waitForRequest((candidate) => isApiRequest(candidate.url()));
+  await analyze(page);
+  expect((await request).headers().authorization).toContain('ghp_entered');
+  expect(requests.join() + page.url() + (await page.evaluate(() => JSON.stringify(localStorage)))).not.toContain('ghp_entered');
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`landing page has no detectable accessibility violations (${theme})`, async ({ page }) => {
+    await open(page, '/', theme);
+    expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([]);
+  });
+}
+
+for (const [lang, copy] of Object.entries(translations)) {
+  test(`landing page fits 320 px (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.addInitScript((value) => localStorage.setItem('whodisgit_lang', value), lang);
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.landingTitle);
+    await expect(page).toHaveTitle(copy.pageTitle);
+    // Compares text boxes too, because clipped or overlapping text does not make the page scroll.
+    const tooWide = await page.evaluate(() =>
+      [...document.querySelectorAll('h1,h2,h3,p,button,label,dt,dd,li')]
+        .filter((element) => element.scrollWidth > element.clientWidth + 1 && getComputedStyle(element).display !== 'inline')
+        .map((element) => element.textContent),
+    );
+    expect(tooWide).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+}
+
+test('publishes metadata, and a social image', async ({ page, request }) => {
+  await open(page);
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(image).toBe('https://atacanymc.com.tr/WhoDisGit/social.png');
+  expect((await request.get('/social.png')).headers()['content-type']).toBe('image/png');
+});
+
+test('keeps the figure and headline legible in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await open(page, '/', 'dark');
+  const colors = await page.evaluate(() => {
+    const solidMarks = document.querySelector('svg[role="img"] path.stroke-ink')!;
+    const title = getComputedStyle(document.querySelector('h1')!);
+    return { mark: getComputedStyle(solidMarks).stroke, text: title.color, outline: title.webkitTextStrokeColor, page: getComputedStyle(document.body).backgroundColor };
+  });
+  expect(colors.mark).toBe(colors.text);
+  expect(colors.outline).not.toBe(colors.text);
+});
+
+test('names the account under the pointer', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Touch screens have no hover.');
+  await open(page);
+  const point = await page.locator('svg[role="img"]').first().evaluate((svg) => {
+    const mark = /M([\d.]+) ([\d.]+)/g;
+    const matrix = (svg as SVGSVGElement).getScreenCTM()!;
+    return [...svg.querySelector('path.stroke-ink')!.getAttribute('d')!.matchAll(mark)]
+      .map(([, x, y]) => new DOMPoint(Number(x), Number(y)).matrixTransform(matrix))
+      .map(({ x, y }) => ({ x, y }))
+      .find(({ y }) => y > 100)!;
+  });
+  await page.mouse.move(point.x, point.y);
+  await expect(page.getByText(new RegExp(`: ${t.tabMutuals}$`))).toBeVisible();
+});

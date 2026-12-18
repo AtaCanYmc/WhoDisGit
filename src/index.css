@@ -43,6 +43,10 @@
   --good: #3B6631;
   --warn: #7A5600;
   --bad: #A32A2A;
+  --rel-in: #2E606A;
+  --rel-out: #BD4C32;
+  --measure: #7C715B;
+  --hero: clamp(3.25rem, 1rem + 9.4vw, 11rem);
 }
 
 :root.dark {
@@ -60,6 +64,33 @@
   --good: #8FBF7F;
   --warn: #E3B65B;
   --bad: #F0877A;
+  --rel-in: #79B8AD;
+  --rel-out: #E89B73;
+  --measure: #B3A18E;
+}
+
+/* Longer headlines need smaller letters. German and French have words of 13 letters. */
+:root:lang(tr),
+:root:lang(es) {
+  --hero: clamp(3rem, 1rem + 7.4vw, 9rem);
+}
+
+:root:lang(de),
+:root:lang(fr) {
+  --hero: clamp(3rem, 0.5rem + 6.2vw, 8rem);
+}
+
+@media (width < 1100px) {
+  :root,
+  :root:lang(tr),
+  :root:lang(es) {
+    --hero: clamp(2.75rem, 1rem + 8vw, 6.5rem);
+  }
+
+  :root:lang(de),
+  :root:lang(fr) {
+    --hero: clamp(1.875rem, 0.25rem + 8.6vw, 5.5rem);
+  }
 }
 
 @media (prefers-contrast: more) {
@@ -86,6 +117,9 @@
   --color-good: var(--good);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
+  --color-rel-in: var(--rel-in);
+  --color-rel-out: var(--rel-out);
+  --color-measure: var(--measure);
 
   --font-sans: Archivo, "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -101,6 +135,14 @@
   --text-heading--line-height: 1.2;
   --text-figure: 2rem;
   --text-figure--line-height: 1.1;
+  --text-title: clamp(1.75rem, 1.3rem + 1.9vw, 3.25rem);
+  --text-title--line-height: 1.04;
+  --text-display: clamp(2.5rem, 1.2rem + 5.6vw, 7rem);
+  --text-display--line-height: 0.94;
+  --text-hero: var(--hero);
+  --text-hero--line-height: 0.88;
+
+  --breakpoint-wide: 1100px;
 
   --radius-*: initial;
   --radius-xs: 2px;
@@ -111,6 +153,19 @@
 @utility type-wide {
   font-stretch: 118%;
   letter-spacing: -0.02em;
+}
+
+@utility type-headline {
+  font-stretch: 118%;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+/* A map label: the outline in the page color keeps type readable where it crosses the figure. */
+@utility type-halo {
+  -webkit-text-stroke: 0.16em var(--canvas);
+  paint-order: stroke fill;
 }
 
 @utility type-data {
@@ -163,6 +218,17 @@
 
 /* Forced colors drop backgrounds, so states that rely on a fill need system colors. */
 @media (forced-colors: active) {
+  /* Browsers replace text colors but not SVG strokes or the outline of letters. Shape still tells relations apart. */
+  :root,
+  :root.dark {
+    --canvas: Canvas;
+    --ink: CanvasText;
+    --rel-in: CanvasText;
+    --rel-out: CanvasText;
+    --measure: CanvasText;
+    --line-strong: CanvasText;
+  }
+
   [aria-pressed="true"],
   [data-fill] {
     forced-color-adjust: none;

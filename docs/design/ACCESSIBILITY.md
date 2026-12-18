@@ -4,6 +4,19 @@
 
 Target: WCAG 2.2 AA. Automated results find only part of all problems and do not prove conformance.
 
+## App after U2
+
+| Check | Result |
+| :--- | :--- |
+| Axe, same rules, 53 captured states | No issues |
+| Lighthouse accessibility, landing page | 100 |
+| Sideways scrolling, 320 to 2560 px | None |
+| Text wider than its box at 320 px, five languages | None, tested in `e2e/app.spec.ts` |
+| Focus after opening or leaving the demo | Moves to the content, or to the username field |
+| Forced colors | The figure and headline use system colors, tested in Chromium emulation |
+
+The figures have a text description with the three counts. The label under the pointer is extra: the workspace lists hold the same information. On phones the figure comes before the headline in the reading order.
+
 ## App after U1
 
 | Check | Result |

@@ -43,11 +43,22 @@ Both scripts use fictional data from `prototypes/data.js`, contact no network, a
 | The delete button was not red | Own button variant |
 | Double line at the end of lists | One line |
 
+## Critique log for U2
+
+| Seen in the render | Change |
+| :--- | :--- |
+| Stars as filled discs were heavy and said nothing new | One dot per star, so the area follows from the count |
+| The form cut a corner off the figure from 1440 px | The figure ends above the form |
+| Forced colors: the headline outline turned black and solid marks disappeared | System colors for the figure and the outline |
+| Social image: pieces of marks between the letters | Figure moved up |
+| Hero content was outside the landmarks (axe `region`) | Header and main content separated |
+
+With the token options open, or with recent searches, the form is taller and covers part of the figure on wide screens. This is accepted.
+
 ## Open points
 
 - At 1920 px, body text and bar labels look small next to the headline.
-- Landing sections 3 to 5 are clear but less distinctive than the first two.
-- On phones the field comes after the figure. At 390 by 844 px it is still in the first screen. Smaller phones need a check.
+- On phones the field comes after the figure. At 390 by 844 px it is still in the first screen. At 320 by 720 px the analyze button is too.
 - The selected label can cover the curved "following" label.
 - C, "Living Cartography", keeps its crowded labels, because it is a rejected layout.
 

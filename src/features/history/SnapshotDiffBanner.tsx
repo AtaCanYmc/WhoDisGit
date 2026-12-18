@@ -9,7 +9,8 @@ import type { ActiveTab } from '../../types/github';
 interface SnapshotDiffBannerProps {
   diff: SnapshotDiff;
   onSelectTab: (tab: ActiveTab) => void;
-  onSaveBaseline: () => void;
+  /** Null for the demo, which is never stored. */
+  onSaveBaseline: (() => void) | null;
   isBaselineSaved: boolean;
   lang: Language;
   t: TranslationSchema;
@@ -29,14 +30,16 @@ export const SnapshotDiffBanner: React.FC<SnapshotDiffBannerProps> = ({ diff, on
           <p className="text-small text-muted">{hasChanges ? t.snapshotComparedWith(previousDate) : `${t.snapshotUnchanged} (${previousDate})`}</p>
           {!diff.baselineVerified && <p className="max-w-prose text-small text-warn">{t.snapshotUnverified}</p>}
         </div>
-        <Button onClick={onSaveBaseline} className="shrink-0">
-          {isBaselineSaved ? (
-            <Check className="size-4 text-good" strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <History className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          )}
-          {isBaselineSaved ? t.snapshotBaselineSaved : t.snapshotSaveBaseline}
-        </Button>
+        {onSaveBaseline && (
+          <Button onClick={onSaveBaseline} className="shrink-0">
+            {isBaselineSaved ? (
+              <Check className="size-4 text-good" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <History className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            )}
+            {isBaselineSaved ? t.snapshotBaselineSaved : t.snapshotSaveBaseline}
+          </Button>
+        )}
       </div>
 
       {hasChanges && (

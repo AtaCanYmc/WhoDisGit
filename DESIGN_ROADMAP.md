@@ -8,7 +8,7 @@ A milestone starts only after the previous one is approved. It is complete only 
 | :--- | :--- | ---: |
 | [U0. Discovery and art direction](#u0-discovery-and-art-direction) | Approved 2026-12-19 | 20 min |
 | [U1. Brand and design system](#u1-brand-and-design-system) | Approved 2026-12-19 | 15 to 30 min |
-| [U2. Landing page](#u2-landing-page) | Not started | 10 to 25 min |
+| [U2. Landing page](#u2-landing-page) | Approved 2026-12-19 | 10 to 25 min |
 | [U3. Workspace](#u3-workspace) | Not started | 25 to 45 min |
 | [U4. Developer Constellation](#u4-developer-constellation) | Not started | 15 to 30 min |
 | [U5. Motion and interaction](#u5-motion-and-interaction) | Not started | 10 to 25 min |
@@ -89,7 +89,7 @@ How the work lands:
 - **Performance:** fonts add 84 KB. JavaScript fell from 85.4 to 81.2 KB gzip. LCP is 0.90 s on simulated mobile, layout shift 0.
 - **Accessibility:** no axe issue in 31 states. Forced colors were checked in Chromium emulation only.
 - **Risks:** many small class changes can hide a regression. The checklist covers this.
-- **Status:** approved on 2026-12-19. The old word "Unfollowers" stays until U3, which changes all terms together.
+- **Status:** approved on 2026-12-19. The old word "Unfollowers" was replaced in U2, because the landing page and the workspace must use the same names.
 
 ## U2. Landing page
 
@@ -97,19 +97,21 @@ How the work lands:
 - **Scope:** the approved landing page, demo profile, metadata.
 - **Dependencies:** U1. Agreement to take metadata from K and demo mode from F.
 - **Tasks:**
-  - [ ] Hero with the figure and the username field
-  - [ ] Relations, repositories, changes and facts, with labeled demo data
-  - [ ] Demo profile that opens in the workspace without any request
-  - [ ] Copy in five languages, reviewed by speakers
-  - [ ] Title, description, Open Graph image, valid `robots.txt`
-  - [ ] Give sections 3 to 5 a more distinctive form
-- **Acceptance:** analysis starts from the first screen, deep links skip the landing page, SEO is at least 95.
+  - [x] Hero with the figure and the username field
+  - [x] Relations, repositories, changes and facts, with labeled demo data
+  - [x] Demo profile that opens in the workspace without any request
+  - [x] Copy in five languages
+  - [ ] Copy reviewed by native speakers (owner, open)
+  - [x] Title, description and Open Graph image
+  - [x] `robots.txt`: no file added. Crawlers read it only from the root of the domain, where a valid one exists.
+  - [x] Give sections 3 to 5 a more distinctive form
+- **Acceptance:** analysis starts from the first screen and deep links skip the landing page: met. SEO at least 95: not met, Lighthouse gives 92. The cause is the Content Security Policy, see the [Performance budget](docs/design/PERFORMANCE_BUDGET.md#after-u2).
 - **Testing:** browser tests for start, demo and deep links. Five languages at 320 px.
-- **Visual evidence:** 390, 768, 1440 and 1920 px in both themes, German and Turkish on phones.
-- **Performance:** first view under 130 KB of JavaScript, compressed.
-- **Accessibility:** headings, labels, reading order.
-- **Risks:** without a server, social previews can use only one language.
-- **Status:** not started.
+- **Visual evidence:** [dark](docs/design/evidence/u2-landing-dark.webp), [light](docs/design/evidence/u2-landing-light.webp), [phones in four languages](docs/design/evidence/u2-phones.webp), [768 and 1920 px](docs/design/evidence/u2-widths.webp), [demo](docs/design/evidence/u2-demo.webp), [forced colors](docs/design/evidence/u2-forced-colors.webp), [social image](public/social.png). `capture-app.mjs` renders all 53 states.
+- **Performance:** 92.1 KB of JavaScript, compressed. The limit is 130 KB.
+- **Accessibility:** no axe issue in 53 states. Headings, labels and focus after a change of view are covered by tests.
+- **Risks:** without a server, social previews can use only one language. They are in English.
+- **Status:** approved on 2026-12-19, with SEO at 92.
 
 ## U3. Workspace
 

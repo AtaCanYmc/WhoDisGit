@@ -415,6 +415,27 @@ describe('local data', () => {
   });
 });
 
+it('never offers to store the demo, and returns to a clean start page', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(screen.getAllByRole('button', { name: t.openDemo })[0]);
+  expect(screen.getByText(t.demoNotice)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: t.snapshotSaveBaseline })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: t.snapshotBaselineSaved })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /WhoDisGit/ }));
+  expect(screen.getByRole('heading', { level: 1, name: t.landingTitle })).toBeInTheDocument();
+});
+
+it('highlights one relation at a time on the start page', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  const relation = screen.getByRole('button', { name: new RegExp(t.relationFansText) });
+  await user.click(relation);
+  expect(relation).toHaveAttribute('aria-pressed', 'true');
+  await user.click(relation);
+  expect(relation).toHaveAttribute('aria-pressed', 'false');
+});
+
 it('rate limit fixture resets in the future', () => {
   expect(RESET_AT * 1000).toBeGreaterThan(Date.now());
 });

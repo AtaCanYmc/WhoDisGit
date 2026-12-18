@@ -16,7 +16,7 @@ Commit `28d45ea`, production build served by `vite preview`. Lighthouse 13.9.0, 
 | Total Blocking Time | 0 ms | 0 ms |
 | Cumulative Layout Shift | 0 | 0 |
 
-The runs differed by about 1 ms. SEO loses points for an invalid `robots.txt`. Only the start screen was measured.
+The runs differed by about 1 ms. SEO loses points for `robots.txt`, see [After U2](#after-u2). Only the start screen was measured.
 
 | Asset | Raw | Gzip |
 | :--- | ---: | ---: |
@@ -36,6 +36,21 @@ Same method and computer, start screen only.
 | Cumulative Layout Shift | 0 | 0 |
 
 JavaScript is 249.8 KB (81.2 KB gzip), CSS 22.2 KB (5.4 KB gzip), and fonts 84 KB.
+
+## After U2
+
+Same method and computer, landing page.
+
+| | Mobile | Desktop |
+| :--- | ---: | ---: |
+| Performance, Accessibility, Best practices, SEO | 100, 100, 100, 92 | 100, 100, 100, 92 |
+| Largest Contentful Paint | 0.90 s | 0.24 s |
+| Total Blocking Time | 0 to 14 ms | 0 ms |
+| Cumulative Layout Shift | 0 | 0 |
+
+JavaScript is 281.9 KB (92.1 KB gzip), CSS 30.3 KB (7.0 KB gzip). One desktop run had an LCP of 0.37 s.
+
+SEO misses its limit of 95 because of one audit, `robots-txt`. Lighthouse loads that file under the rules of the page, and `connect-src https://api.github.com` blocks it. The same build without the policy scored 100. Search engines are not affected: they request the file themselves, and `https://atacanymc.com.tr/robots.txt` is valid. Adding `'self'` to `connect-src` should fix the score but would loosen the rule that the app talks only to the GitHub API.
 
 ## Landing prototype
 
@@ -61,7 +76,7 @@ Best practices was 96 because the file server has no favicon. The desktop layout
 | JavaScript for the first view | 130 KB gzip (brief: 180 KB) |
 | Fonts for the first view | 95 KB |
 
-The stricter JavaScript limit is realistic: today's bundle is 85 KB and the figure adds about 4 KB. The workspace should load separately.
+The whole app, landing page included, stays below the JavaScript limit. Loading the workspace separately is an option for U3 if it grows.
 
 ## Dependencies
 

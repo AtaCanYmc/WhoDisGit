@@ -47,7 +47,7 @@ Start screen, loading, result, incomplete data, rate limit, unknown user, empty 
 | D15, fixed in U1 | Low | At 320 px in German, the product name breaks into three lines. | 320 px capture |
 | D16 | Low | Page title and description are Turkish only. Known, see the [Engineering audit](../ENGINEERING_AUDIT.md). | `index.html` |
 
-D1, D8 and D16 belong to U2 and U3. D3 to D6 and D10 belong to U3.
+D1 is fixed in U2, and so is D16 except for social previews, which stay in English. The relation names of D3 changed in U2 as well. D8 belongs to U3. D3 to D6 and D10 belong to U3.
 
 ## Functions that must not regress
 

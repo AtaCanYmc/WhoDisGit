@@ -91,35 +91,40 @@ export const NetworkSection: React.FC<NetworkSectionProps> = ({ analysis, relati
         />
       ) : (
         <ul tabIndex={0} aria-label={selected.label} className="grid max-h-[600px] grid-cols-1 gap-x-8 overflow-y-auto border-t border-line pr-2 focus-visible:-outline-offset-2 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((user) => (
-            <li
-              key={user.id || user.login}
-              className="flex items-center justify-between gap-3 border-b border-line py-2 [contain-intrinsic-size:auto_57px] [content-visibility:auto]"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <img src={user.avatar_url} alt="" className="size-9 shrink-0 rounded-full bg-raised object-cover" loading="lazy" />
-                <p className="truncate font-mono text-small" title={user.login}>{user.login}</p>
-              </div>
-              <div className="flex shrink-0 items-center pr-1">
-                <IconButton onClick={() => copy(user.login)} aria-label={`${t.copyUsername}: ${user.login}`}>
-                  {copied === user.login ? (
-                    <Check className="size-4 text-good" strokeWidth={1.75} aria-hidden="true" />
-                  ) : (
-                    <Copy className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          {visible.map((user) => {
+            const profileUrl = toSafeExternalUrl(user.html_url);
+            return (
+              <li
+                key={user.id || user.login}
+                className="flex items-center justify-between gap-3 border-b border-line py-2 [contain-intrinsic-size:auto_57px] [content-visibility:auto]"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <img src={user.avatar_url} alt="" className="size-9 shrink-0 rounded-full bg-raised object-cover" loading="lazy" />
+                  <p className="truncate font-mono text-small" title={user.login}>{user.login}</p>
+                </div>
+                <div className="flex shrink-0 items-center pr-1">
+                  <IconButton onClick={() => copy(user.login)} aria-label={`${t.copyUsername}: ${user.login}`}>
+                    {copied === user.login ? (
+                      <Check className="size-4 text-good" strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      <Copy className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    )}
+                  </IconButton>
+                  {profileUrl && (
+                    <a
+                      href={profileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${t.profileBtn}: ${user.login}`}
+                      className={iconButtonClass}
+                    >
+                      <ExternalLink className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                    </a>
                   )}
-                </IconButton>
-                <a
-                  href={toSafeExternalUrl(user.html_url) ?? undefined}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${t.profileBtn}: ${user.login}`}
-                  className={iconButtonClass}
-                >
-                  <ExternalLink className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                </a>
-              </div>
-            </li>
-          ))}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </Section>

@@ -39,6 +39,8 @@ Nothing is smaller than 13 px except grid letters on the map (11 px), which repe
 
 ## Color
 
+In the app, the relation roles are `rel-in`, `rel-out` and `ink`, and `measure` is for repository numbers. They are for marks, not text.
+
 Layers: theme values, then roles such as `--text` or `--rel-in`, then component rules. Components use roles only.
 
 Values changed from the brief, and why:

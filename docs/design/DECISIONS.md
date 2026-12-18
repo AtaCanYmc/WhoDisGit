@@ -20,5 +20,8 @@ Proposed and approved by the owner on 2026-12-19.
 | 12 | Timeline with more than two points waits for milestone E | The app stores one baseline per user | A chart with invented points |
 | 13 | Colored dots for programming languages are gone | The name is next to them, and GitHub's colors clash with the palette and fail contrast on one theme or the other | Keeping 19 fixed colors |
 | 14 | Profile links in the account list show only an icon, with a spoken label | The wide button cut off most usernames | Four narrow columns with truncated names |
+| 15 | The token and the remembered name are behind "Token and options" on the landing page, not in the settings | One place before and after an analysis, next to the field they belong to | Moving them into the settings dialog, as decision 11 planned |
+| 16 | Demo accounts have no links and drawn avatars | A made-up name could belong to a real account, and the demo must not send a request | Links to GitHub that lead nowhere or to strangers |
+| 17 | Social previews are in English | Networks read one static page, and English reaches the most people | Turkish, the default language of the app |
 
 The trademark search for the symbol is still open and needed before launch.

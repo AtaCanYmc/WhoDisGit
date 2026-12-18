@@ -1,8 +1,9 @@
 import type React from 'react';
-import { AlertTriangle, CircleCheck, OctagonAlert, X } from 'lucide-react';
+import { AlertTriangle, CircleCheck, Info, OctagonAlert, X } from 'lucide-react';
 import { IconButton } from './Button';
 
 const TONES = {
+  info: { icon: Info, border: 'border-line-strong', text: 'text-muted' },
   warn: { icon: AlertTriangle, border: 'border-warn', text: 'text-warn' },
   bad: { icon: OctagonAlert, border: 'border-bad', text: 'text-bad' },
   good: { icon: CircleCheck, border: 'border-good', text: 'text-good' },

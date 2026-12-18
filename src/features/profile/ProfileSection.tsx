@@ -51,6 +51,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ analysis, relati
   const { profile, repos } = analysis;
   const metrics = useMemo(() => computeRepoMetrics(repos.items), [repos]);
   const joined = memberSince(profile.created_at, lang);
+  const profileUrl = toSafeExternalUrl(profile.html_url);
   const blogUrl = toSafeExternalUrl(profile.blog);
   // Totals over a partial repository list are lower bounds and say so.
   const repoTotal = (value: number): string => formatCount(value, lang, isComplete(repos));
@@ -77,11 +78,13 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ analysis, relati
       onToggle={() => setIsOpen((open) => !open)}
       t={t}
       action={
-        <a href={toSafeExternalUrl(profile.html_url) ?? undefined} target="_blank" rel="noopener noreferrer" className={`${buttonClass()} max-sm:hidden`}>
-          <GithubIcon />
-          {t.openGithubProfile}
-          <ExternalLink className="size-4" strokeWidth={1.75} aria-hidden="true" />
-        </a>
+        profileUrl && (
+          <a href={profileUrl} target="_blank" rel="noopener noreferrer" className={`${buttonClass()} max-sm:hidden`}>
+            <GithubIcon />
+            {t.openGithubProfile}
+            <ExternalLink className="size-4" strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        )
       }
     >
       {profile.bio && <p className="max-w-prose">{profile.bio}</p>}
@@ -122,7 +125,8 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({ analysis, relati
         ))}
       </dl>
 
-      <ContributionChart key={profile.login} login={profile.login} theme={theme} t={t} />
+      {/* The chart service looks the name up on GitHub, so a profile without a GitHub page has no chart. */}
+      {profileUrl && <ContributionChart key={profile.login} login={profile.login} theme={theme} t={t} />}
     </Section>
   );
 };

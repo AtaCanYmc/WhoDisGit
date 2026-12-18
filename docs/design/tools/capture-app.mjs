@@ -1,6 +1,6 @@
 // Screenshots and checks of the current app. Build first, then:
 //   npx vite preview --port 4180 --strictPort
-//   node docs/design/tools/capture-app.mjs <output folder>
+//   node docs/design/tools/capture-app.mjs <output folder> [part of a name]
 import { mkdir, writeFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
@@ -11,8 +11,12 @@ const out = process.argv[2] ?? 'design-captures';
 await mkdir(out, { recursive: true });
 
 const SHOTS = [
-  ...[1440, 768, 390].flatMap((width) => ['dark', 'light'].map((theme) => ({ name: `landing-${width}-${theme}`, width, theme }))),
+  ...[1920, 1440, 768, 390].flatMap((width) => ['dark', 'light'].map((theme) => ({ name: `landing-${width}-${theme}`, width, theme }))),
   ...[1440, 768, 390].flatMap((width) => ['dark', 'light'].map((theme) => ({ name: `result-${width}-${theme}`, width, theme, user: OWNER }))),
+  ...['tr', 'es', 'de', 'fr'].flatMap((lang) => [320, 390, 1100, 1440].map((width) => ({ name: `landing-${width}-dark-${lang}`, width, theme: 'dark', lang }))),
+  { name: 'landing-320-dark-en', width: 320, theme: 'dark' },
+  { name: 'landing-2560-dark', width: 2560, theme: 'dark' },
+  ...[1440, 390].map((width) => ({ name: `demo-${width}`, width, theme: 'dark', demo: true })),
   ...[320, 375, 430, 1024, 1280, 1920, 2560].map((width) => ({ name: `result-${width}-light-de`, width, theme: 'light', lang: 'de', user: OWNER })),
   ...['tr', 'es', 'fr'].map((lang) => ({ name: `result-390-dark-${lang}`, width: 390, theme: 'dark', lang, user: OWNER })),
   { name: 'loading', width: 1440, theme: 'dark', user: OWNER, mode: 'loading' },
@@ -31,6 +35,7 @@ const report = [];
 
 async function capture(shot) {
   const { name, width, theme, lang = 'en', mode } = shot;
+  if (process.argv[3] && !name.includes(process.argv[3])) return;
   const context = await browser.newContext({ viewport: { width, height: width < 700 ? 844 : 900 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   await serveFakeGithub(page, mode);
@@ -51,7 +56,8 @@ async function capture(shot) {
   }
   await page.goto(`${BASE}${shot.user ? `?username=${shot.user}${shot.query ?? ''}` : ''}`);
   if (shot.user && !mode && shot.user === OWNER && !shot.query) await page.locator('#network-section').waitFor();
-  if (shot.settings) await page.locator('header button').click();
+  if (shot.settings) await page.locator('header > button').click();
+  if (shot.demo) await page.getByRole('button', { name: 'Open the demo profile' }).first().click();
   if (shot.search) await page.locator('#network-section input[type=search]').fill(shot.search);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: !shot.settings });

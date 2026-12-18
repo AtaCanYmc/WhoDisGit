@@ -178,6 +178,47 @@ export interface TranslationSchema {
   hireable: string;
   repoStars: (count: string) => string;
   repoForks: (count: string) => string;
+
+  // Landing page and demo
+  pageTitle: string;
+  pageDescription: string;
+  landingTitle: string;
+  landingLead: string;
+  landingOptions: string;
+  figureNote: string;
+  figureAlt: (followers: string, following: string, mutual: string) => string;
+  openDemo: string;
+  demoNotice: string;
+  demoExit: string;
+  home: string;
+  relationsTitle: string;
+  relationMutualText: string;
+  relationFansText: string;
+  relationFollowingText: string;
+  followersCount: (count: string) => string;
+  followingCount: (count: string) => string;
+  starsTitle: string;
+  starsText: string;
+  starsTotal: (stars: string, repos: string) => string;
+  changesTitle: string;
+  changesText: string;
+  changesBetween: (days: string) => string;
+  changesBetweenText: string;
+  changesNew: (count: string) => string;
+  changesLost: (count: string) => string;
+  factsTitle: string;
+  factDataTitle: string;
+  factDataText: string;
+  factTokenTitle: string;
+  factTokenText: string;
+  factMissingTitle: string;
+  factMissingText: string;
+  factCopyTitle: string;
+  factCopyText: string;
+  exampleData: string;
+  closingTitle: string;
+  closingAction: string;
+  sourceCode: string;
 }
 
 export const translations: Record<Language, TranslationSchema> = {
@@ -223,7 +264,7 @@ export const translations: Record<Language, TranslationSchema> = {
     errGenericMsg: (status) => `GitHub API yanıt vermedi${status ? ` (HTTP ${status})` : ''}.`,
 
     openGithubProfile: 'GitHub Profilini Aç',
-    metricUnfollowers: 'Unfollowers',
+    metricUnfollowers: 'Yalnızca sizin takip ettikleriniz',
     metricUnfollowersDesc: 'Sizi takip etmeyenler',
     metricTotalStars: 'Toplam Yıldız',
     metricTotalStarsDesc: 'Kamusal repolardaki',
@@ -236,9 +277,9 @@ export const translations: Record<Language, TranslationSchema> = {
     metricRepos: 'Repolar',
     metricReposDesc: 'Kamusal depolar',
 
-    tabUnfollowers: 'Geri Takip Etmeyenler',
-    tabFans: 'Sizin Takip Etmedikleriniz',
-    tabMutuals: 'Karşılıklı Takip',
+    tabUnfollowers: 'Yalnızca sizin takip ettikleriniz',
+    tabFans: 'Yalnızca sizi takip edenler',
+    tabMutuals: 'Karşılıklı takip',
     tabFollowing: 'Tüm Takip Edilenler',
 
     searchPlaceholder: 'Kullanıcı adı ara...',
@@ -259,7 +300,7 @@ export const translations: Record<Language, TranslationSchema> = {
     profileSectionTitle: 'Profil & İstatistikler',
     profileSectionSubtitle: 'Kullanıcı künyesi ve temel hesap metrikleri',
     networkSectionTitle: 'Bağlantı & Takipçi Analizi',
-    networkSectionSubtitle: 'Karşılıksız takipleri, hayranları ve ortak bağlantıları filtreleyin',
+    networkSectionSubtitle: 'Kimin kimi takip ettiğini görün, arayın, sıralayın ve dışa aktarın',
     expandSection: 'Bölümü Genişlet',
     collapseSection: 'Bölümü Daralt',
 
@@ -343,6 +384,46 @@ export const translations: Record<Language, TranslationSchema> = {
     hireable: 'İşe açık',
     repoStars: (count) => `${count} yıldız`,
     repoForks: (count) => `${count} fork`,
+
+    pageTitle: 'WhoDisGit: GitHub\'da sizi kim geri takip ediyor?',
+    pageDescription: 'GitHub\'da sizi kimin geri takip ettiğini, kimin etmediğini, son ziyaretinizden beri neyin değiştiğini ve depolarınızın toplamını görün. Tarayıcınızda çalışır, hesap gerekmez.',
+    landingTitle: 'Kullanıcı adının ötesinde.',
+    landingLead: 'Sizi kimin geri takip ettiğini, kimin etmediğini ve depolarınızın toplamını görün.',
+    landingOptions: 'Token ve seçenekler',
+    figureNote: 'Şekil kurgusal bir profili gösterir. Her işaret bir hesaptır.',
+    figureAlt: (followers, following, mutual) => `Kurgusal bir profilin kesişen iki diski: ${followers} takipçi, ${following} takip edilen hesap, ${mutual} karşılıklı takip.`,
+    openDemo: 'Örnek profili aç',
+    demoNotice: 'Bu profil ve içindeki tüm hesaplar kurgusaldır. GitHub\'a istek gönderilmedi.',
+    demoExit: 'Gerçek bir profili analiz et',
+    home: 'WhoDisGit başlangıç sayfası',
+    relationsTitle: 'Takibin bir yönü vardır.',
+    relationMutualText: 'Birbirinizi takip ediyorsunuz.',
+    relationFansText: 'Onlar sizi takip ediyor, siz onları etmiyorsunuz.',
+    relationFollowingText: 'Siz onları takip ediyorsunuz, onlar sizi etmiyor. Bu, bir zamanlar ettikleri anlamına gelmez.',
+    followersCount: (count) => `${count} takipçi`,
+    followingCount: (count) => `${count} takip edilen`,
+    starsTitle: 'Her yıldız depolardan sayılır.',
+    starsText: 'Bir nokta bir yıldızdır. Çalışma alanında arama yapabilir, yıla veya yıldıza göre süzebilir ve gördüğünüz listeyi dışa aktarabilirsiniz.',
+    starsTotal: (stars, repos) => `${repos} kurgusal depoda ${stars} yıldız. En büyük yedisi gösteriliyor.`,
+    changesTitle: 'Neyin, ne zamandan beri değiştiğini bilin.',
+    changesText: 'GitHub, sizi takip etmeyi kimin bıraktığını kaydetmez. WhoDisGit ilk eksiksiz analizinizi bu tarayıcıda saklar ve sonrakileri onunla karşılaştırır.',
+    changesBetween: (days) => `${days} gün`,
+    changesBetweenText: 'Bu günlerden birinde oldu. Hangisi olduğunu kimse söyleyemez.',
+    changesNew: (count) => `${count} yeni`,
+    changesLost: (count) => `${count} kişi artık sizi takip etmiyor`,
+    factsTitle: 'Kontrol edebilmeniz için yapıldı.',
+    factDataTitle: 'Veriler nereye gider',
+    factDataText: 'Tarayıcınız api.github.com ile konuşur. WhoDisGit\'in sunucusu yoktur. Katkı grafiği üçüncü taraftan gelir ve yalnızca onay verirseniz yüklenir.',
+    factTokenTitle: 'Token\'ınız',
+    factTokenText: 'İsteğe bağlıdır ve izin gerektirmez. Sayfayı kapatana kadar bellekte kalır; bağlantılara, dosyalara veya depolamaya yazılmaz.',
+    factMissingTitle: 'Eksik veri',
+    factMissingText: 'Tam okunamayan listeler eksik olarak işaretlenir. Kanıtlanamayan bir değer asla sıfır olarak gösterilmez.',
+    factCopyTitle: 'Kendi kopyanız',
+    factCopyText: 'Her listeyi CSV, JSON, Markdown veya NDJSON olarak dışa aktarın. Kaynak kodu MIT lisansıyla açıktır.',
+    exampleData: 'Kurgusal profilden örnek veri.',
+    closingTitle: 'Bu kimin gökyüzü?',
+    closingAction: 'Kullanıcı adı girin',
+    sourceCode: 'GitHub\'da kaynak kodu',
   },
   en: {
     heroBadge: 'GitHub Unfollowers & Profile Analytics',
@@ -386,7 +467,7 @@ export const translations: Record<Language, TranslationSchema> = {
     errGenericMsg: (status) => `GitHub API failed to respond${status ? ` (HTTP ${status})` : ''}.`,
 
     openGithubProfile: 'Open GitHub Profile',
-    metricUnfollowers: 'Unfollowers',
+    metricUnfollowers: 'You follow only',
     metricUnfollowersDesc: 'Users not following back',
     metricTotalStars: 'Total Stars',
     metricTotalStarsDesc: 'In public repositories',
@@ -399,9 +480,9 @@ export const translations: Record<Language, TranslationSchema> = {
     metricRepos: 'Repos',
     metricReposDesc: 'Public repositories',
 
-    tabUnfollowers: 'Unfollowers',
-    tabFans: 'Fans (Not Followed Back)',
-    tabMutuals: 'Mutual Followers',
+    tabUnfollowers: 'You follow only',
+    tabFans: 'Follow you only',
+    tabMutuals: 'Both ways',
     tabFollowing: 'All Following',
 
     searchPlaceholder: 'Search username...',
@@ -422,7 +503,7 @@ export const translations: Record<Language, TranslationSchema> = {
     profileSectionTitle: 'Profile & Metrics',
     profileSectionSubtitle: 'Account overview and core profile metrics',
     networkSectionTitle: 'Network & Follower Analytics',
-    networkSectionSubtitle: 'Inspect non-reciprocal follows, fans, and mutual connections',
+    networkSectionSubtitle: 'See who follows whom, search, sort and export',
     expandSection: 'Expand section',
     collapseSection: 'Collapse section',
 
@@ -506,6 +587,46 @@ export const translations: Record<Language, TranslationSchema> = {
     hireable: 'Available for hire',
     repoStars: (count) => `${count} stars`,
     repoForks: (count) => `${count} forks`,
+
+    pageTitle: 'WhoDisGit: who follows you back on GitHub',
+    pageDescription: 'See who follows you back on GitHub, who does not, what changed since your last visit, and what your repositories add up to. Runs in your browser, without an account.',
+    landingTitle: 'Beyond the username.',
+    landingLead: 'See who follows you back, who does not, and what your repositories add up to.',
+    landingOptions: 'Token and options',
+    figureNote: 'The figure shows a fictional profile. Each mark is one account.',
+    figureAlt: (followers, following, mutual) => `Two overlapping discs of a fictional profile: ${followers} followers, ${following} accounts followed, ${mutual} of them mutual.`,
+    openDemo: 'Open the demo profile',
+    demoNotice: 'This profile and all its accounts are fictional. No request was sent to GitHub.',
+    demoExit: 'Analyze a real profile',
+    home: 'WhoDisGit start page',
+    relationsTitle: 'A follow has a direction.',
+    relationMutualText: 'You follow each other.',
+    relationFansText: 'They follow you. You do not follow them.',
+    relationFollowingText: 'You follow them and they do not follow you. This does not mean that they ever did.',
+    followersCount: (count) => `${count} followers`,
+    followingCount: (count) => `${count} followed`,
+    starsTitle: 'Every star, counted from the repositories.',
+    starsText: 'One dot is one star. In the workspace you can search, filter by year or stars, and export what you see.',
+    starsTotal: (stars, repos) => `${stars} stars in ${repos} fictional repositories. The seven largest are shown.`,
+    changesTitle: 'Know what changed, and since when.',
+    changesText: 'GitHub does not record who stopped following you. WhoDisGit keeps your first complete analysis in this browser and compares later ones with it.',
+    changesBetween: (days) => `${days} days`,
+    changesBetweenText: 'It happened on one of these days. Nobody can tell you which.',
+    changesNew: (count) => `${count} new`,
+    changesLost: (count) => `${count} no longer follow you`,
+    factsTitle: 'Built so you can check it.',
+    factDataTitle: 'Where data goes',
+    factDataText: 'Your browser talks to api.github.com. There is no WhoDisGit server. The contribution chart comes from a third party and loads only if you agree.',
+    factTokenTitle: 'Your token',
+    factTokenText: 'It is optional and needs no permissions. It stays in memory until you close the page and never reaches a link, a file or storage.',
+    factMissingTitle: 'Missing data',
+    factMissingText: 'Lists that could not be read completely are marked as incomplete. What cannot be proven is never shown as zero.',
+    factCopyTitle: 'Your copy',
+    factCopyText: 'Export any list as CSV, JSON, Markdown or NDJSON. The source code is open under the MIT license.',
+    exampleData: 'Example data from the fictional profile.',
+    closingTitle: 'Whose sky is it?',
+    closingAction: 'Enter a username',
+    sourceCode: 'Source code on GitHub',
   },
   es: {
     heroBadge: 'No Seguidores y Analizador de Perfil de GitHub',
@@ -549,7 +670,7 @@ export const translations: Record<Language, TranslationSchema> = {
     errGenericMsg: (status) => `La API de GitHub no respondió${status ? ` (HTTP ${status})` : ''}.`,
 
     openGithubProfile: 'Abrir perfil de GitHub',
-    metricUnfollowers: 'No te siguen',
+    metricUnfollowers: 'Solo tú sigues',
     metricUnfollowersDesc: 'Usuarios que no te siguen',
     metricTotalStars: 'Estrellas',
     metricTotalStarsDesc: 'En repositorios públicos',
@@ -562,9 +683,9 @@ export const translations: Record<Language, TranslationSchema> = {
     metricRepos: 'Repos',
     metricReposDesc: 'Repositorios públicos',
 
-    tabUnfollowers: 'No te siguen',
-    tabFans: 'Fans (No sigues)',
-    tabMutuals: 'Seguidores mutuos',
+    tabUnfollowers: 'Solo tú sigues',
+    tabFans: 'Solo te siguen',
+    tabMutuals: 'Seguimiento mutuo',
     tabFollowing: 'Todos los seguidos',
 
     searchPlaceholder: 'Buscar usuario...',
@@ -585,7 +706,7 @@ export const translations: Record<Language, TranslationSchema> = {
     profileSectionTitle: 'Perfil y Métricas',
     profileSectionSubtitle: 'Resumen de la cuenta y métricas clave',
     networkSectionTitle: 'Análisis de Red y Seguidores',
-    networkSectionSubtitle: 'Inspecciona no seguidores, fans y conexiones mutuas',
+    networkSectionSubtitle: 'Mira quién sigue a quién, busca, ordena y exporta',
     expandSection: 'Expandir sección',
     collapseSection: 'Contraer sección',
 
@@ -669,6 +790,46 @@ export const translations: Record<Language, TranslationSchema> = {
     hireable: 'Disponible para trabajar',
     repoStars: (count) => `${count} estrellas`,
     repoForks: (count) => `${count} forks`,
+
+    pageTitle: 'WhoDisGit: quién te sigue de vuelta en GitHub',
+    pageDescription: 'Descubre quién te sigue de vuelta en GitHub, quién no, qué cambió desde tu última visita y cuánto suman tus repositorios. Funciona en tu navegador, sin cuenta.',
+    landingTitle: 'Más allá del nombre de usuario.',
+    landingLead: 'Descubre quién te sigue de vuelta, quién no y cuánto suman tus repositorios.',
+    landingOptions: 'Token y opciones',
+    figureNote: 'La figura muestra un perfil ficticio. Cada marca es una cuenta.',
+    figureAlt: (followers, following, mutual) => `Dos discos superpuestos de un perfil ficticio: ${followers} seguidores, ${following} cuentas seguidas, ${mutual} de ellas mutuas.`,
+    openDemo: 'Abrir el perfil de ejemplo',
+    demoNotice: 'Este perfil y todas sus cuentas son ficticios. No se envió ninguna petición a GitHub.',
+    demoExit: 'Analizar un perfil real',
+    home: 'Página de inicio de WhoDisGit',
+    relationsTitle: 'Seguir tiene una dirección.',
+    relationMutualText: 'Os seguís mutuamente.',
+    relationFansText: 'Te siguen y tú no los sigues.',
+    relationFollowingText: 'Los sigues y no te siguen. Eso no significa que alguna vez lo hicieran.',
+    followersCount: (count) => `${count} seguidores`,
+    followingCount: (count) => `${count} seguidos`,
+    starsTitle: 'Cada estrella, contada desde los repositorios.',
+    starsText: 'Un punto es una estrella. En el espacio de trabajo puedes buscar, filtrar por año o estrellas y exportar lo que ves.',
+    starsTotal: (stars, repos) => `${stars} estrellas en ${repos} repositorios ficticios. Se muestran los siete mayores.`,
+    changesTitle: 'Qué cambió y desde cuándo.',
+    changesText: 'GitHub no registra quién dejó de seguirte. WhoDisGit guarda tu primer análisis completo en este navegador y compara con él los siguientes.',
+    changesBetween: (days) => `${days} días`,
+    changesBetweenText: 'Ocurrió uno de estos días. Nadie puede decirte cuál.',
+    changesNew: (count) => `${count} nuevos`,
+    changesLost: (count) => `${count} ya no te siguen`,
+    factsTitle: 'Hecho para que puedas comprobarlo.',
+    factDataTitle: 'Adónde van los datos',
+    factDataText: 'Tu navegador habla con api.github.com. WhoDisGit no tiene servidor. El gráfico de contribuciones viene de un tercero y solo se carga si lo aceptas.',
+    factTokenTitle: 'Tu token',
+    factTokenText: 'Es opcional y no necesita permisos. Permanece en memoria hasta que cierras la página y nunca llega a un enlace, un archivo o el almacenamiento.',
+    factMissingTitle: 'Datos que faltan',
+    factMissingText: 'Las listas que no se pudieron leer por completo se marcan como incompletas. Lo que no se puede demostrar nunca aparece como cero.',
+    factCopyTitle: 'Tu copia',
+    factCopyText: 'Exporta cualquier lista como CSV, JSON, Markdown o NDJSON. El código fuente es abierto, con licencia MIT.',
+    exampleData: 'Datos de ejemplo del perfil ficticio.',
+    closingTitle: '¿De quién es este cielo?',
+    closingAction: 'Escribir un usuario',
+    sourceCode: 'Código fuente en GitHub',
   },
   de: {
     heroBadge: 'GitHub Entfolger & Profil-Analytics',
@@ -712,7 +873,7 @@ export const translations: Record<Language, TranslationSchema> = {
     errGenericMsg: (status) => `GitHub-API hat nicht geantwortet${status ? ` (HTTP ${status})` : ''}.`,
 
     openGithubProfile: 'GitHub-Profil öffnen',
-    metricUnfollowers: 'Entfolger',
+    metricUnfollowers: 'Nur du folgst',
     metricUnfollowersDesc: 'Folgen dir nicht zurück',
     metricTotalStars: 'Gesamtsterne',
     metricTotalStarsDesc: 'In öffentlichen Repositories',
@@ -725,9 +886,9 @@ export const translations: Record<Language, TranslationSchema> = {
     metricRepos: 'Repos',
     metricReposDesc: 'Öffentliche Repositories',
 
-    tabUnfollowers: 'Folgen nicht zurück',
-    tabFans: 'Fans (Nicht zurückgefolgt)',
-    tabMutuals: 'Gegenseitige Follower',
+    tabUnfollowers: 'Nur du folgst',
+    tabFans: 'Nur sie folgen',
+    tabMutuals: 'Gegenseitig',
     tabFollowing: 'Alle Gefolgten',
 
     searchPlaceholder: 'Benutzername suchen...',
@@ -748,7 +909,7 @@ export const translations: Record<Language, TranslationSchema> = {
     profileSectionTitle: 'Profil & Metriken',
     profileSectionSubtitle: 'Kontoübersicht und Profilmetriken',
     networkSectionTitle: 'Netzwerk- & Follower-Analyse',
-    networkSectionSubtitle: 'Nicht-Follower, Fans und gegenseitige Kontakte prüfen',
+    networkSectionSubtitle: 'Sieh, wer wem folgt, suche, sortiere und exportiere',
     expandSection: 'Bereich erweitern',
     collapseSection: 'Bereich einklappen',
 
@@ -832,6 +993,46 @@ export const translations: Record<Language, TranslationSchema> = {
     hireable: 'Offen für Jobangebote',
     repoStars: (count) => `${count} Sterne`,
     repoForks: (count) => `${count} Forks`,
+
+    pageTitle: 'WhoDisGit: Wer folgt dir auf GitHub zurück?',
+    pageDescription: 'Sieh, wer dir auf GitHub zurückfolgt, wer nicht, was sich seit deinem letzten Besuch geändert hat und was deine Repositories zusammen ergeben. Läuft im Browser, ohne Konto.',
+    landingTitle: 'Mehr als ein Benutzername.',
+    landingLead: 'Sieh, wer dir zurückfolgt, wer nicht, und was deine Repositories zusammen ergeben.',
+    landingOptions: 'Token und Optionen',
+    figureNote: 'Die Abbildung zeigt ein erfundenes Profil. Jede Markierung ist ein Konto.',
+    figureAlt: (followers, following, mutual) => `Zwei überlappende Scheiben eines erfundenen Profils: ${followers} Follower, ${following} gefolgte Konten, davon ${mutual} gegenseitig.`,
+    openDemo: 'Beispielprofil öffnen',
+    demoNotice: 'Dieses Profil und alle seine Konten sind erfunden. Es wurde keine Anfrage an GitHub gesendet.',
+    demoExit: 'Echtes Profil analysieren',
+    home: 'WhoDisGit-Startseite',
+    relationsTitle: 'Folgen hat eine Richtung.',
+    relationMutualText: 'Ihr folgt einander.',
+    relationFansText: 'Sie folgen dir. Du folgst ihnen nicht.',
+    relationFollowingText: 'Du folgst ihnen, sie folgen dir nicht. Das heißt nicht, dass sie es je getan haben.',
+    followersCount: (count) => `${count} Follower`,
+    followingCount: (count) => `${count} gefolgt`,
+    starsTitle: 'Jeder Stern, aus den Repositories gezählt.',
+    starsText: 'Ein Punkt ist ein Stern. Im Arbeitsbereich kannst du suchen, nach Jahr oder Sternen filtern und exportieren, was du siehst.',
+    starsTotal: (stars, repos) => `${stars} Sterne in ${repos} erfundenen Repositories. Gezeigt werden die sieben größten.`,
+    changesTitle: 'Was sich geändert hat, und seit wann.',
+    changesText: 'GitHub hält nicht fest, wer dir nicht mehr folgt. WhoDisGit speichert deine erste vollständige Analyse in diesem Browser und vergleicht spätere damit.',
+    changesBetween: (days) => `${days} Tage`,
+    changesBetweenText: 'An einem dieser Tage ist es passiert. An welchem, kann dir niemand sagen.',
+    changesNew: (count) => `${count} neu`,
+    changesLost: (count) => `${count} folgen dir nicht mehr`,
+    factsTitle: 'Gebaut, damit du es prüfen kannst.',
+    factDataTitle: 'Wohin Daten gehen',
+    factDataText: 'Dein Browser spricht mit api.github.com. Einen WhoDisGit-Server gibt es nicht. Das Beitragsdiagramm kommt von einem Drittanbieter und lädt nur, wenn du zustimmst.',
+    factTokenTitle: 'Dein Token',
+    factTokenText: 'Es ist optional und braucht keine Berechtigungen. Es bleibt im Arbeitsspeicher, bis du die Seite schließt, und gelangt nie in einen Link, eine Datei oder den Browserspeicher.',
+    factMissingTitle: 'Fehlende Daten',
+    factMissingText: 'Listen, die nicht vollständig gelesen werden konnten, sind als unvollständig markiert. Was sich nicht belegen lässt, erscheint nie als Null.',
+    factCopyTitle: 'Deine Kopie',
+    factCopyText: 'Exportiere jede Liste als CSV, JSON, Markdown oder NDJSON. Der Quellcode ist offen und steht unter der MIT-Lizenz.',
+    exampleData: 'Beispieldaten aus dem erfundenen Profil.',
+    closingTitle: 'Wessen Himmel ist das?',
+    closingAction: 'Benutzernamen eingeben',
+    sourceCode: 'Quellcode auf GitHub',
   },
   fr: {
     heroBadge: 'Désabonnements & Analyse de Profil GitHub',
@@ -875,7 +1076,7 @@ export const translations: Record<Language, TranslationSchema> = {
     errGenericMsg: (status) => `L'API GitHub n'a pas répondu${status ? ` (HTTP ${status})` : ''}.`,
 
     openGithubProfile: 'Ouvrir le profil GitHub',
-    metricUnfollowers: 'Désabonnements',
+    metricUnfollowers: 'Suivis sans retour',
     metricUnfollowersDesc: 'Ne vous suivent pas en retour',
     metricTotalStars: 'Total Étoiles',
     metricTotalStarsDesc: 'Sur les dépôts publics',
@@ -888,9 +1089,9 @@ export const translations: Record<Language, TranslationSchema> = {
     metricRepos: 'Dépôts',
     metricReposDesc: 'Dépôts publics',
 
-    tabUnfollowers: 'Ne suivent pas',
-    tabFans: 'Fans (Non suivis)',
-    tabMutuals: 'Abonnés mutuels',
+    tabUnfollowers: 'Suivis sans retour',
+    tabFans: 'Abonnés non suivis',
+    tabMutuals: 'Abonnements réciproques',
     tabFollowing: 'Tous les abonnements',
 
     searchPlaceholder: 'Rechercher un utilisateur...',
@@ -911,7 +1112,7 @@ export const translations: Record<Language, TranslationSchema> = {
     profileSectionTitle: 'Profil & Métriques',
     profileSectionSubtitle: 'Aperçu du compte et métriques principales',
     networkSectionTitle: 'Analyse du Réseau & Abonnés',
-    networkSectionSubtitle: 'Analysez les désabonnements, fans et abonnements mutuels',
+    networkSectionSubtitle: 'Voyez qui suit qui, cherchez, triez et exportez',
     expandSection: 'Développer la section',
     collapseSection: 'Réduire la section',
 
@@ -995,5 +1196,45 @@ export const translations: Record<Language, TranslationSchema> = {
     hireable: 'Disponible pour un emploi',
     repoStars: (count) => `${count} étoiles`,
     repoForks: (count) => `${count} forks`,
+
+    pageTitle: 'WhoDisGit : qui vous suit en retour sur GitHub',
+    pageDescription: 'Découvrez qui vous suit en retour sur GitHub, qui ne le fait pas, ce qui a changé depuis votre dernière visite et le total de vos dépôts. Fonctionne dans votre navigateur, sans compte.',
+    landingTitle: 'Au-delà du nom d’utilisateur.',
+    landingLead: 'Découvrez qui vous suit en retour, qui ne le fait pas, et le total de vos dépôts.',
+    landingOptions: 'Jeton et options',
+    figureNote: 'La figure montre un profil fictif. Chaque marque est un compte.',
+    figureAlt: (followers, following, mutual) => `Deux disques superposés d’un profil fictif : ${followers} abonnés, ${following} comptes suivis, dont ${mutual} réciproques.`,
+    openDemo: 'Ouvrir le profil d’exemple',
+    demoNotice: 'Ce profil et tous ses comptes sont fictifs. Aucune requête n’a été envoyée à GitHub.',
+    demoExit: 'Analyser un vrai profil',
+    home: 'Page d’accueil de WhoDisGit',
+    relationsTitle: 'Un abonnement a un sens.',
+    relationMutualText: 'Vous vous suivez mutuellement.',
+    relationFansText: 'Ces comptes vous suivent, vous ne les suivez pas.',
+    relationFollowingText: 'Vous suivez ces comptes, ils ne vous suivent pas. Cela ne signifie pas qu’ils l’aient déjà fait.',
+    followersCount: (count) => `${count} abonnés`,
+    followingCount: (count) => `${count} suivis`,
+    starsTitle: 'Chaque étoile, comptée depuis les dépôts.',
+    starsText: 'Un point est une étoile. Dans l’espace de travail, vous pouvez chercher, filtrer par année ou par étoiles et exporter ce que vous voyez.',
+    starsTotal: (stars, repos) => `${stars} étoiles dans ${repos} dépôts fictifs. Les sept plus grands sont affichés.`,
+    changesTitle: 'Ce qui a changé, et depuis quand.',
+    changesText: 'GitHub n’enregistre pas qui a cessé de vous suivre. WhoDisGit garde votre première analyse complète dans ce navigateur et y compare les suivantes.',
+    changesBetween: (days) => `${days} jours`,
+    changesBetweenText: 'C’est arrivé l’un de ces jours. Personne ne peut dire lequel.',
+    changesNew: (count) => `${count} nouveaux`,
+    changesLost: (count) => `${count} ne vous suivent plus`,
+    factsTitle: 'Conçu pour que vous puissiez vérifier.',
+    factDataTitle: 'Où vont les données',
+    factDataText: 'Votre navigateur parle à api.github.com. WhoDisGit n’a pas de serveur. Le graphique de contributions vient d’un tiers et ne se charge que si vous l’acceptez.',
+    factTokenTitle: 'Votre jeton',
+    factTokenText: 'Il est facultatif et ne demande aucune permission. Il reste en mémoire jusqu’à la fermeture de la page et n’atteint jamais un lien, un fichier ou le stockage.',
+    factMissingTitle: 'Données manquantes',
+    factMissingText: 'Les listes qui n’ont pas pu être lues en entier sont signalées comme incomplètes. Ce qui ne peut être prouvé n’apparaît jamais comme zéro.',
+    factCopyTitle: 'Votre copie',
+    factCopyText: 'Exportez chaque liste en CSV, JSON, Markdown ou NDJSON. Le code source est ouvert, sous licence MIT.',
+    exampleData: 'Données d’exemple du profil fictif.',
+    closingTitle: 'À qui est ce ciel ?',
+    closingAction: 'Saisir un nom d’utilisateur',
+    sourceCode: 'Code source sur GitHub',
   }
 };

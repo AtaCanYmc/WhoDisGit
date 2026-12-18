@@ -8,7 +8,7 @@ WhoDisGit is a static React application. It has no backend: the browser calls `h
 
 ```mermaid
 flowchart TD
-    app["app: shell, URL state"] --> features["features: analysis, profile, network, repositories, history, settings"]
+    app["app: shell, URL state"] --> features["features: landing, demo, analysis, profile, network, repositories, history, settings"]
     features --> services["services/github: API engine"]
     features --> storage["storage: localStorage access"]
     features --> shared["shared: components, hooks, security, export"]
