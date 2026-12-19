@@ -252,6 +252,11 @@ Detailed subsystem documentation is maintained in the [`docs/`](docs/README.md) 
 
 ## Governance and Policies
 
+- [Repository Audit](docs/REPOSITORY_AUDIT.md): Dated review of repository settings, community files, automation and public metadata.
+- [Repository Governance](docs/REPOSITORY_GOVERNANCE.md): Ownership, decision rights, review rules and community governance.
+- [Repository Maintenance](docs/REPOSITORY_MAINTENANCE.md): Recurring maintenance schedule and runbooks.
+- [Release Guidelines](docs/RELEASE_GUIDELINES.md): Release Please workflow, release checklist and rollback steps.
+- [Launch Strategy](docs/LAUNCH_STRATEGY.md): Organic growth plan, readiness gates and channel guidance.
 - [Contributing Guide](CONTRIBUTING.md): Branching model, Conventional Commits specification, and PR submission checklist.
 - [Security Policy](SECURITY.md): Supported versions matrix, data boundaries, and private vulnerability disclosure workflow.
 - [Changelog](CHANGELOG.md): Historical record of versions, features, and fixes formatted per Keep a Changelog.
