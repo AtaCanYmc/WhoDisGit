@@ -4,6 +4,8 @@
 
 All files show fictional data and the real interface. They show release 1.4.0 and were made on 2026-12-19. After a later release, make them again.
 
+The final polish after 1.4.0 changes these files, so renew them once it is released: `network-dark.webp`, `demo.mp4` from 0:11, and the network images of the README and the wiki. They show a chosen account, whose name and crosshairs are drawn differently now. The other images show screens below 1,920 px without open options and stay correct.
+
 To make them again, after `npm run build`:
 
 ```bash

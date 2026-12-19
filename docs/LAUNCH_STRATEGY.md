@@ -49,6 +49,16 @@ Do not start broad promotion until each gate is resolved or explicitly accepted 
 | Repository controls | Actions are SHA-pinned and the Node 22, 24 and 26 CI matrix plus `Browser Tests` passed on `main` at `c0b7caa`. `RELEASE_PLEASE_TOKEN` is configured, and the release pull request for `1.4.0` ran the full CI; the main ruleset is active with a legacy bypass and one-approval rule. | Replace the ruleset after approval, and decide on the optional Actions SHA-pinning setting. |
 | Launch assets | README and wiki screenshots use the fictional demo profile. Images with alternative texts, a recording and award entry drafts are in [Launch Media](launch/MEDIA.md) and show `1.4.0`. Copy for single channels is not prepared. | Write the copy for the chosen channel. Confirm the credits. |
 
+### Public beta
+
+Proposed scope, for the owner to accept. A beta is an invitation to test, not an announcement.
+
+- **Included:** analysis of public profiles, the four views, exports, one earlier analysis to compare with, demo, five languages, two themes.
+- **Not included:** identity card, history with more than two points, comparison of two profiles.
+- **Say openly:** not tested with a screen reader or on real phones, translations not reviewed by native speakers, 60 requests per hour without a token. The full list is in [Known Limitations](wiki/Known-Limitations.md).
+- **Before inviting people:** the [checklist for devices and screen readers](design/ACCESSIBILITY.md#checklist-for-the-owner), tasks 1 to 4 of the [usability test](design/IDENTITY_CARD.md#usability-test), and renewed [images](launch/MEDIA.md).
+- **Feedback:** GitHub issues and discussions. No telemetry.
+
 ### Guardrails
 
 - Do not purchase stars, followers, reviews, award placements or engagement.
@@ -197,26 +207,9 @@ Do not ask for upvotes in exchange for anything, coordinate voting groups, use a
 
 ## 9. Shareable Spectral Identity Cards
 
-This is a proposed feature, not shipped behavior. Build it only if it gives users a useful artifact and meets privacy and completeness rules.
+This is a proposed feature, not shipped behavior. Compositions, privacy rules, plan, acceptance criteria and a usability test are in [Identity card](design/IDENTITY_CARD.md).
 
-Recommended model:
-
-- Generate cards locally in the browser from the demo profile or a user's own analysis.
-- Include the conjunction figure, theme variant, selected public metrics, completeness state and generation date.
-- Show `Unknown` or `Partial` honestly. Never show zero for an incomplete list.
-- Offer download as a static image and copyable text. Do not upload card data to a server, add tracking pixels or require an account.
-- Exclude tokens, local snapshot identifiers, private notes and unsigned-in profile data.
-- Prefer self-profile cards or demo cards. Do not expose another person's follower data without consent.
-- Keep the visual identity consistent: Archivo, Geist Mono, Observatory and Atlas themes, conjunction marks and plain language.
-- Do not create automatic posting, referral links, "share to unlock" mechanics, follower-count competitions or status pressure.
-
-Acceptance criteria before release:
-
-- Works with incomplete and large datasets.
-- Accurate alt text and an accessible download flow.
-- No network request is required to generate or download a card.
-- Clear labeling that the card was generated from local data.
-- No seeded cards or fake testimonials presented as community activity.
+For the launch: use cards of the demo profile only, or of people who agreed. No automatic posting, referral links, "share to unlock" or follower competitions. Do not show cards of made-up people as community activity.
 
 ## 10. GitHub README widgets
 

@@ -15,6 +15,8 @@ A milestone starts only after the previous one is approved. It is complete only 
 | [U6. Mobile and browsers](#u6-mobile-and-browsers) | Approved 2026-12-19, device checks open | 15 to 30 min |
 | [U7. Production hardening](#u7-production-hardening) | Approved 2026-12-19, screen reader open | 10 to 25 min |
 | [U8. Launch preparation](#u8-launch-preparation) | Approved 2026-12-19, not published | 10 to 25 min |
+| [Final polish](#final-polish) | In review | 25 min |
+| [U9. Spectral Identity Card](#u9-spectral-identity-card) | Proposed, not started | 20 to 40 min |
 
 Work time means Claude Code working without interruption, estimated from U0. It is a rough guess. Reviews, tests on real devices and screen-reader tests by people come on top.
 
@@ -31,6 +33,7 @@ Work time means Claude Code working without interruption, estimated from U0. It 
 | [Accessibility](docs/design/ACCESSIBILITY.md) | Results and gaps |
 | [Performance budget](docs/design/PERFORMANCE_BUDGET.md) | Measurements, limits, dependencies |
 | [Visual QA](docs/design/VISUAL_QA.md) | Capture method and critique log |
+| [Identity card](docs/design/IDENTITY_CARD.md) | Proposal for U9: compositions, export, plan, criteria |
 | [Decisions](docs/design/DECISIONS.md) | Choices and open questions |
 
 The prototypes of U0 were removed in U7, because the app replaced them. They remain in the Git history, for example in commit `36c7c26`, and as images in `docs/design/evidence/`.
@@ -230,3 +233,25 @@ How the work lands:
 - **Accessibility:** alternative texts and captions.
 - **Risks:** an award cannot be planned. Entry fees and submissions need separate approval.
 - **Status:** approved on 2026-12-19. The material shows release 1.4.0. Nothing was published or submitted.
+
+## Final polish
+
+- **Objective:** close the visual points that U0 to U8 left open.
+- **Tasks:**
+  - [x] Account names keep clear of the disc labels
+  - [x] Both outlines are visible when both lists are the same
+  - [x] Larger text from 1,920 px
+  - [x] Start page with open options and recent searches
+  - [x] Long names in the recent searches
+  - [x] Browser tests that depended on the speed of the computer
+  - [ ] Checks on real devices and with a screen reader, by the owner: [checklist](docs/design/ACCESSIBILITY.md#checklist-for-the-owner)
+- **Visual evidence:** [before and after](docs/design/evidence/final-polish.webp), [critique log](docs/design/VISUAL_QA.md#critique-log-for-the-final-polish).
+- **Status:** in review.
+
+## U9. Spectral Identity Card
+
+- **Objective:** an image of a profile that people want to share, and that is true.
+- **Dependencies:** final polish, and the owner's choice of a composition.
+- **Scope, plan, criteria and usability test:** [Identity card](docs/design/IDENTITY_CARD.md).
+- **Risks:** fonts and file saving in Safari on a real iPhone. Cards of other people's profiles.
+- **Status:** proposed. Not started.

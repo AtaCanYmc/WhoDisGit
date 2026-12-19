@@ -120,14 +120,23 @@ With the token options open, or with recent searches, the form is taller and cov
 | Moving the border of the list shifted phones by 1 px (found by the new comparison) | Corrected |
 | With text at 200%, the start page squeezed the form into a narrow column and put the logo on the figure | The wide layout depends on the text size |
 
+## Critique log for the final polish
+
+[Before and after](evidence/final-polish.webp).
+
+| Seen | Change |
+| :--- | :--- |
+| The name of a chosen account covered a disc label | The name takes the first free place beside its mark. Crosshairs lie under the labels. Tested for every mark of the demo. |
+| Same accounts in both lists: one outline hid the other | Both colors take turns on the shared outline. The areas do not change. |
+| At 1,920 px, text looked small next to the headline | Text grows by 12.5% from 1,920 px and by 25% from 2,560 px. The headline keeps its size. |
+| Open options and recent searches covered the figure | The figure becomes smaller and moves beside the form |
+| A name of 39 letters broke into two lines in the recent searches | One line, shortened. The tooltip and the spoken name are complete. |
+| Figure labels ignored the text size of the browser | They follow it |
+
 ## Open points
 
-- The name of a selected account can cover part of a disc label.
-- With the same accounts in both lists, one outline hides the other. Both labels remain.
-
-- At 1920 px, body text and bar labels look small next to the headline.
 - On phones the field comes after the figure. At 390 by 844 px it is still in the first screen. At 320 by 720 px the analyze button is too.
-- The selected label can cover the curved "following" label.
+- With open options at 1,280 by 720 px, the form is taller than the screen, so the page scrolls.
 
 ## Not verified
 
