@@ -6,7 +6,7 @@ Security updates are applied only to the latest release line. The table below co
 
 | Version | Supported | Notes |
 | :--- | :---: | :--- |
-| 1.3.0 | Yes | Active release branch | <!-- x-release-please-version -->
+| 1.4.0 | Yes | Active release branch | <!-- x-release-please-version -->
 | < 1.0 | No | Deprecated |
 
 ---
