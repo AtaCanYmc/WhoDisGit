@@ -105,8 +105,9 @@ Audit evidence: `src/domain/dataset.ts`, `src/services/github/schema.ts`, `src/d
 - [x] [Language loading](https://github.com/AtaCanYmc/WhoDisGit/pull/83), before PR10 — only the active language is loaded, which makes room for the texts of P1.
 - [x] [P1 PR10](https://github.com/AtaCanYmc/WhoDisGit/pull/84) — follower and following changes between saved observations, with a timeline and unknown instead of zero for unverified lists.
 - [x] [P1 PR11](https://github.com/AtaCanYmc/WhoDisGit/pull/85) — net star and fork changes per repository between observations, and repositories that are new, renamed or no longer listed.
+- [x] [P1 PR12](https://github.com/AtaCanYmc/WhoDisGit/pull/86) — comparison of any two observations, and growth by day, week and month with visible gaps.
 
-All P0 implementation tasks are complete on the review branch rebased onto 1.5.0. PR05 manual verification remains open. P1 has started: PR09 closed milestone M1, and PR10 and PR11 are the first parts of M2. Choosing any two dates and growth follow in PR12. The linked P0 PRs are stacked drafts; review in order and retarget downstream work to main as its prerequisites merge.
+All P0 implementation tasks are complete on the review branch rebased onto 1.5.0. PR05 manual verification remains open. P1 has started: PR09 closed milestone M1, and PR10 to PR12 close M2. PR13 (M3) follows after M2 has been reviewed. The linked P0 PRs are stacked drafts; review in order and retarget downstream work to main as its prerequisites merge.
 
 ## Prioritized milestones
 

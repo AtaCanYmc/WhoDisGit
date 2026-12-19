@@ -46,10 +46,18 @@ Every deletion asks first and cannot be undone. Export the history in Settings t
 
 With two or more observations, the view shows who was added and removed between them: new followers, accounts that no longer follow you, newly followed and no longer followed accounts.
 
-- The first entry covers the time from the baseline to the newest observation, or the whole period without a baseline. The others go from one observation to the next.
+- The first entry covers the time from the baseline to the newest observation, or the whole period without a baseline. The others go from one observation to the next. You can also choose any two observations.
 - **Repository changes** lists net star and fork changes, and repositories that are new, renamed or no longer listed. A repository that is no longer listed may have been deleted, transferred or made private. The star total of an entry counts only repositories in both observations.
 - Each entry shows both dates and the time between them. The exact day of a change is not known, and a change that was undone in between is not visible.
 - **Unknown** means that a list was incomplete or unverified in one of the two observations.
+
+### Growth
+
+With two or more observations, **Growth** shows followers, followed accounts, repositories, stars or forks by day, week or month, as a chart and as a table with the same numbers.
+
+- Each period uses its last observation. Periods and dates are in UTC, and weeks start on Monday.
+- Changes are shown only between periods that follow each other. Periods without data are named, break the line and are never estimated.
+- There is no percentage when the earlier count was zero.
 
 ## Legacy snapshots from release 1.1
 
