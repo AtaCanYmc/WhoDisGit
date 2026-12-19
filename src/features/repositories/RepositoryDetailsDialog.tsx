@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import { GithubApiError } from '../../services/github/errors';
 import type { LoadRepositoryDetails, RepositoryDetails } from '../../services/github/repositoryDetails';
 import { Button } from '../../shared/components/Button';
@@ -16,7 +16,7 @@ export function RepositoryDetailsDialog({ repository, loadDetails, onClose, lang
   loadDetails: LoadRepositoryDetails;
   onClose: () => void;
   lang: Language;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }) {
   const [state, setState] = useState<DetailState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { MAX_HISTORY_PER_SUBJECT, newestFirst, olderThanNewest, type HistoryDataset, type HistoryObservation } from '../../domain/history';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import type { Analysis } from '../../services/github/analyzeProfile';
 import { Button } from '../../shared/components/Button';
 import { Select } from '../../shared/components/Field';
@@ -12,7 +12,7 @@ import { DeleteObservationsDialog } from './DeleteObservationsDialog';
 import { GrowthSection } from './GrowthSection';
 import { HistoryChanges } from './HistoryChanges';
 
-type Message = { tone: 'good' | 'bad'; text: (t: TranslationSchema) => string };
+type Message = { tone: 'good' | 'bad'; text: (t: WorkspaceTexts) => string };
 interface Deletion {
   subject: string;
   observations: HistoryObservation[];
@@ -23,7 +23,7 @@ const historyTools = () => import('../../storage/historyOperations');
 const isFull = (error: unknown): boolean => error instanceof DOMException && error.name === 'QuotaExceededError';
 
 /** Saves the current analysis as an observation, and manages the saved ones of this account. */
-export function ObservationHistory({ analysis, lang, t }: { analysis: Analysis; lang: Language; t: TranslationSchema }) {
+export function ObservationHistory({ analysis, lang, t }: { analysis: Analysis; lang: Language; t: WorkspaceTexts }) {
   const { id, login } = analysis.profile;
   const [history, setHistory] = useState<SubjectHistory | 'loading' | 'failed'>('loading');
   const [busy, setBusy] = useState<'saving' | 'changing' | null>(null);

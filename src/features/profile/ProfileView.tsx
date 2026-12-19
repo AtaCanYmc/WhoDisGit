@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { computeRepoMetrics } from '../../domain/analytics';
 import { isComplete } from '../../domain/dataset';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import type { Analysis } from '../../services/github/analyzeProfile';
 import { buttonClass } from '../../shared/components/Button';
 import { GithubIcon } from '../../shared/components/GithubIcon';
@@ -26,7 +26,7 @@ interface ProfileViewProps {
   links: ViewLinks;
   theme: ThemeMode;
   lang: Language;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({ analysis, isDemo, links, theme, lang, t }) => {

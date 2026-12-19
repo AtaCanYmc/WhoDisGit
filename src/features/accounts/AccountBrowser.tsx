@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowUpDown, Check, Copy, ExternalLink, LocateFixed } from 'lucide-react';
 import type { Region } from '../../domain/conjunction';
 import { filterAndSortUsers, type SortOrder } from '../../domain/relationships';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import { Button, IconButton, iconButtonClass } from '../../shared/components/Button';
 import { RelationGlyph } from '../../shared/components/ConjunctionFigure';
 import { EmptyState } from '../../shared/components/EmptyState';
@@ -43,7 +43,7 @@ interface AccountBrowserProps {
   /** Shown below the groups. */
   children?: React.ReactNode;
   lang: Language;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }
 
 /** Groups of accounts on one side, and the searchable list of the chosen group on the other. */
@@ -128,7 +128,7 @@ interface AccountProps {
   onCopy: () => void;
   onLocate?: (() => void) | null;
   isLocated: boolean;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }
 
 const Account: React.FC<AccountProps> = ({ user, isCopied, onCopy, onLocate, isLocated, t }) => {

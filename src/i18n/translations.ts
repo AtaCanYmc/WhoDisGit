@@ -2,6 +2,7 @@ import tr from './locales/tr';
 
 export type Language = 'tr' | 'en' | 'es' | 'de' | 'fr';
 
+/** Texts of the start page, the settings and everything around a result. */
 export interface TranslationSchema {
   usernameLabel: string;
   usernamePlaceholder: string;
@@ -17,7 +18,6 @@ export interface TranslationSchema {
   analysisStarted: (login: string) => string;
   analysisReady: (login: string) => string;
   fetchingProfile: string;
-  copiedUsername: (login: string) => string;
   localDataDeleted: string;
   fetchingFollowers: (page: number, total: number) => string;
   fetchingFollowing: (page: number, total: number) => string;
@@ -45,8 +45,6 @@ export interface TranslationSchema {
   errGenericMsg: (status?: number) => string;
 
   // Profile Card & Metrics
-  openGithubProfile: string;
-  metricTotalStars: string;
   metricFollowers: string;
   metricFollowing: string;
   metricRepos: string;
@@ -55,19 +53,10 @@ export interface TranslationSchema {
   tabUnfollowers: string;
   tabFans: string;
   tabMutuals: string;
-  tabFollowing: string;
 
   // Search & Filters
-  searchPlaceholder: string;
-  sortAsc: string;
-  sortDesc: string;
 
   // Card & Empty State
-  copyUsername: string;
-  profileBtn: string;
-  noUsersTitle: string;
-  noUsersMsgSearch: string;
-  noUsersMsgTab: string;
 
   // Footer
   footerRights: string;
@@ -76,31 +65,8 @@ export interface TranslationSchema {
   // Accordion Sections
 
   // Repositories Section
-  repoSearchPlaceholder: string;
-  repoDetails: string;
-  repoDetailsLoading: string;
-  repoDetailsUnavailable: string;
-  repoDetailsRetry: string;
-  repoDefaultBranch: string;
-  repoLastPush: string;
-  sortByStars: string;
-  sortByForks: string;
-  sortByUpdated: string;
-  sortByName: string;
-  noReposTitle: string;
-  noReposMsg: string;
-  forkBadge: string;
-  archivedBadge: string;
 
   // Extended Profile & Activity Metrics
-  commitActivityTitle: string;
-  commitActivitySubtitle: string;
-  viewOnGithub: string;
-  metricGists: string;
-  metricTotalForks: string;
-  metricPrimaryLang: string;
-  metricMemberSince: string;
-  metricSources: string;
 
   // Rate Limit Live Countdown Banner
   rateLimitCountdownTitle: string;
@@ -111,18 +77,10 @@ export interface TranslationSchema {
   rateLimitResetReady: string;
 
   // Snapshot Comparison
-  snapshotTabLost: string;
-  snapshotTabGained: string;
-  snapshotSaveBaseline: string;
-  snapshotBaselineSaved: string;
 
   // Additional Export Formats
 
   // Repository Filtering
-  minStarsFilterLabel: string;
-  createdAfterFilterLabel: string;
-  allStarsOption: string;
-  allDatesOption: string;
 
   // Analysis engine, data completeness and local data
   cancelBtn: string;
@@ -136,67 +94,20 @@ export interface TranslationSchema {
   partialBudget: string;
   partialFailed: string;
   countMismatch: string;
-  relationUnavailable: string;
   collectedAt: (date: string) => string;
   credentialLinkIgnored: string;
   legacyTokenRemoved: string;
   localDataTitle: string;
-  historyCaptureTitle: string;
-  historyCaptureDescription: string;
-  historySave: string;
-  historySaving: string;
-  historySaved: string;
   historyFull: string;
   historyExport: string;
   historyImport: string;
   historyDeleteFailed: string;
   historyConflict: string;
-  historyEmpty: string;
-  historyListTitle: string;
-  historyBaseline: string;
-  historyBaselineNote: string;
-  historyChangesTitle: string;
-  historyChangesExplain: string;
-  historySinceBaseline: string;
-  historyWholePeriod: string;
-  historyNewlyFollowed: string;
-  historyNoLongerFollowed: string;
-  historyChangesUnknown: string;
-  historyNeedsTwo: string;
-  historyShowAll: (count: string) => string;
-  historyRepoTitle: string;
-  historyRepoExplain: string;
-  historyRepoNew: string;
-  historyRepoGone: string;
-  historyRepoNone: string;
-  historyRepoMissing: string;
-  historyRepoRenamed: (name: string) => string;
-  historyCompare: string;
-  historyCompareFrom: string;
-  historyCompareTo: string;
-  overviewSince: (date: string) => string;
-  growthTitle: string;
-  growthExplain: string;
-  growthMetric: string;
-  growthPeriod: string;
-  growthDaily: string;
-  growthWeekly: string;
-  growthMonthly: string;
-  growthChange: string;
-  growthNone: string;
-  growthObserved: (date: string) => string;
-  growthGap: (duration: string) => string;
-  historyPin: string;
   historyDelete: string;
   historyDeleteTitle: string;
   historyDeletesBaseline: string;
-  historyKeepLabel: string;
-  historyKeepBtn: string;
-  historyDeleteAccount: string;
-  historyReadFailed: string;
   historyCopied: string;
   historyAccounts: string;
-  historyUsed: (count: number, max: number) => string;
   historyDeleteText: (count: number) => string;
   historyDeleted: (count: number) => string;
   historyCount: (count: number) => string;
@@ -209,17 +120,10 @@ export interface TranslationSchema {
   storageFailed: string;
   deleteLocalData: string;
   deleteLocalDataConfirm: string;
-  snapshotUnverified: string;
-  snapshotSkippedPartial: string;
-  chartLoad: string;
-  chartNotice: string;
   showToken: string;
   hideToken: string;
   removeRecent: (login: string) => string;
-  clearFilters: string;
   hireable: string;
-  repoStars: (count: string) => string;
-  repoForks: (count: string) => string;
 
   // Landing page and demo
   pageTitle: string;
@@ -269,31 +173,8 @@ export interface TranslationSchema {
   viewChanges: string;
   viewRepositories: string;
   viewProfile: string;
-  tabFollowers: string;
   unknown: string;
   stateComplete: string;
-  accountsShown: (shown: string, total: string) => string;
-  reposShown: (shown: string, total: string) => string;
-  noUsersIncomplete: string;
-  changesSince: (date: string) => string;
-  changesNone: (date: string) => string;
-  changesExplain: string;
-  baselineFirstTitle: string;
-  baselineFirstText: string;
-  baselineMissingTitle: string;
-  sortLabel: string;
-  columnName: string;
-  columnLanguage: string;
-  columnStars: string;
-  columnForks: string;
-  columnCreated: string;
-  columnUpdated: string;
-  showAllRepos: (count: string) => string;
-  noPublicRepos: string;
-  reposNotLoaded: string;
-  profileLocation: string;
-  profileCompany: string;
-  profileWebsite: string;
   quotaSavedTitle: string;
   quotaSavedText: (required: string, available: string) => string;
   loadFailedTitle: string;
@@ -301,14 +182,6 @@ export interface TranslationSchema {
   reload: string;
 
   // Constellation
-  discFollowers: (count: string) => string;
-  discFollowing: (count: string) => string;
-  networkFigureAlt: (followers: string, following: string, mutual: string) => string;
-  figureApartAlt: (followers: string, following: string) => string;
-  figureHint: string;
-  figureGroupedHint: (count: string) => string;
-  figureApartHint: string;
-  relationFollowingShort: string;
   cardOpen: string;
   cardTitle: string;
   cardLead: string;
@@ -341,11 +214,145 @@ export interface TranslationSchema {
   cardFollowersIncomplete: (loaded: string, total: string) => string;
   cardFollowingIncomplete: (loaded: string, total: string) => string;
   cardReposIncomplete: (loaded: string, total: string) => string;
+}
+
+/** Texts that appear only in a result. They load together with it. */
+export interface WorkspaceSchema {
+  copiedUsername: (login: string) => string;
+  openGithubProfile: string;
+  metricTotalStars: string;
+  tabFollowing: string;
+  searchPlaceholder: string;
+  sortAsc: string;
+  sortDesc: string;
+  copyUsername: string;
+  profileBtn: string;
+  noUsersTitle: string;
+  noUsersMsgSearch: string;
+  noUsersMsgTab: string;
+  repoSearchPlaceholder: string;
+  repoDetails: string;
+  repoDetailsLoading: string;
+  repoDetailsUnavailable: string;
+  repoDetailsRetry: string;
+  repoDefaultBranch: string;
+  repoLastPush: string;
+  sortByStars: string;
+  sortByForks: string;
+  sortByUpdated: string;
+  sortByName: string;
+  noReposTitle: string;
+  noReposMsg: string;
+  forkBadge: string;
+  archivedBadge: string;
+  commitActivityTitle: string;
+  commitActivitySubtitle: string;
+  viewOnGithub: string;
+  metricGists: string;
+  metricTotalForks: string;
+  metricPrimaryLang: string;
+  metricMemberSince: string;
+  metricSources: string;
+  snapshotTabLost: string;
+  snapshotTabGained: string;
+  snapshotSaveBaseline: string;
+  snapshotBaselineSaved: string;
+  minStarsFilterLabel: string;
+  createdAfterFilterLabel: string;
+  allStarsOption: string;
+  allDatesOption: string;
+  relationUnavailable: string;
+  historyCaptureTitle: string;
+  historyCaptureDescription: string;
+  historySave: string;
+  historySaving: string;
+  historySaved: string;
+  historyEmpty: string;
+  historyListTitle: string;
+  historyBaseline: string;
+  historyBaselineNote: string;
+  historyChangesTitle: string;
+  historyChangesExplain: string;
+  historySinceBaseline: string;
+  historyWholePeriod: string;
+  historyNewlyFollowed: string;
+  historyNoLongerFollowed: string;
+  historyChangesUnknown: string;
+  historyNeedsTwo: string;
+  historyShowAll: (count: string) => string;
+  historyRepoTitle: string;
+  historyRepoExplain: string;
+  historyRepoNew: string;
+  historyRepoGone: string;
+  historyRepoNone: string;
+  historyRepoMissing: string;
+  historyRepoRenamed: (name: string) => string;
+  historyCompare: string;
+  historyCompareFrom: string;
+  historyCompareTo: string;
+  overviewSince: (date: string) => string;
+  growthTitle: string;
+  growthExplain: string;
+  growthMetric: string;
+  growthPeriod: string;
+  growthDaily: string;
+  growthWeekly: string;
+  growthMonthly: string;
+  growthChange: string;
+  growthNone: string;
+  growthObserved: (date: string) => string;
+  growthGap: (duration: string) => string;
+  historyPin: string;
+  historyKeepLabel: string;
+  historyKeepBtn: string;
+  historyDeleteAccount: string;
+  historyReadFailed: string;
+  historyUsed: (count: number, max: number) => string;
+  snapshotUnverified: string;
+  snapshotSkippedPartial: string;
+  chartLoad: string;
+  chartNotice: string;
+  clearFilters: string;
+  repoStars: (count: string) => string;
+  repoForks: (count: string) => string;
+  tabFollowers: string;
+  accountsShown: (shown: string, total: string) => string;
+  reposShown: (shown: string, total: string) => string;
+  noUsersIncomplete: string;
+  changesSince: (date: string) => string;
+  changesNone: (date: string) => string;
+  changesExplain: string;
+  baselineFirstTitle: string;
+  baselineFirstText: string;
+  baselineMissingTitle: string;
+  sortLabel: string;
+  columnName: string;
+  columnLanguage: string;
+  columnStars: string;
+  columnForks: string;
+  columnCreated: string;
+  columnUpdated: string;
+  showAllRepos: (count: string) => string;
+  noPublicRepos: string;
+  reposNotLoaded: string;
+  profileLocation: string;
+  profileCompany: string;
+  profileWebsite: string;
+  discFollowers: (count: string) => string;
+  discFollowing: (count: string) => string;
+  networkFigureAlt: (followers: string, following: string, mutual: string) => string;
+  figureApartAlt: (followers: string, following: string) => string;
+  figureHint: string;
+  figureGroupedHint: (count: string) => string;
+  figureApartHint: string;
+  relationFollowingShort: string;
   showInFigure: string;
   zoomIn: string;
   zoomOut: string;
   zoomReset: string;
 }
+
+export type WorkspaceTexts = TranslationSchema & WorkspaceSchema;
 
 /** Turkish is the default, so it is part of the first file. It is also there when another language cannot be loaded. */
 export const DEFAULT_LANGUAGE = 'tr';
@@ -356,12 +363,32 @@ const LOADERS: Record<Exclude<Language, typeof DEFAULT_LANGUAGE>, () => Promise<
   de: () => import('./locales/de'),
   fr: () => import('./locales/fr'),
 };
+const WORKSPACE_LOADERS: Record<Language, () => Promise<{ default: WorkspaceSchema }>> = {
+  tr: () => import('./locales/workspace-tr'),
+  en: () => import('./locales/workspace-en'),
+  es: () => import('./locales/workspace-es'),
+  de: () => import('./locales/workspace-de'),
+  fr: () => import('./locales/workspace-fr'),
+};
 const loaded: Partial<Record<Language, TranslationSchema>> = { [DEFAULT_LANGUAGE]: tr };
+const loadedWorkspace: Partial<Record<Language, WorkspaceTexts>> = {};
+let isWorkspaceNeeded = false;
 
 /** Null until `loadTexts` has finished for this language. */
 export const loadedTexts = (language: Language): TranslationSchema | null => loaded[language] ?? null;
 
-export async function loadTexts(language: Language): Promise<TranslationSchema> {
-  if (language === DEFAULT_LANGUAGE) return tr;
-  return (loaded[language] ??= (await LOADERS[language]()).default);
+/** Null until `loadWorkspaceTexts` has finished for this language. */
+export const loadedWorkspaceTexts = (language: Language): WorkspaceTexts | null => loadedWorkspace[language] ?? null;
+
+const loadStartTexts = async (language: Language): Promise<TranslationSchema> =>
+  language === DEFAULT_LANGUAGE ? tr : (loaded[language] ??= (await LOADERS[language]()).default);
+
+export async function loadWorkspaceTexts(language: Language): Promise<WorkspaceTexts> {
+  isWorkspaceNeeded = true;
+  if (loadedWorkspace[language]) return loadedWorkspace[language];
+  const [start, workspace] = await Promise.all([loadStartTexts(language), WORKSPACE_LOADERS[language]()]);
+  return (loadedWorkspace[language] = { ...start, ...workspace.default });
 }
+
+/** Once a result was opened, a new language has the texts of results too, so that it never appears in two steps. */
+export const loadTexts = (language: Language): Promise<TranslationSchema> => (isWorkspaceNeeded ? loadWorkspaceTexts(language) : loadStartTexts(language));

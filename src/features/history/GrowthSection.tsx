@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { GROWTH_METRICS, GROWTH_PERIODS, growthSeries, type GrowthMetric, type GrowthPeriod, type GrowthPoint } from '../../domain/growth';
 import type { HistoryObservation } from '../../domain/history';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import { Select } from '../../shared/components/Field';
 import { formatChange, formatNumber } from '../../shared/format';
 import { GrowthChart } from './GrowthChart';
@@ -11,7 +11,7 @@ const headClass = 'border-b border-line-strong py-2 text-left font-medium text-m
 const cellClass = 'border-b border-line py-2.5 align-baseline not-last:pr-4';
 
 /** Counts by day, week or month. All dates are in UTC, as the periods are. */
-export function GrowthSection({ observations, lang, t }: { observations: readonly HistoryObservation[]; lang: Language; t: TranslationSchema }) {
+export function GrowthSection({ observations, lang, t }: { observations: readonly HistoryObservation[]; lang: Language; t: WorkspaceTexts }) {
   const [metric, setMetric] = useState<GrowthMetric>('followers');
   const [period, setPeriod] = useState<GrowthPeriod>('week');
   const series = useMemo(() => growthSeries(observations, metric, period), [observations, metric, period]);

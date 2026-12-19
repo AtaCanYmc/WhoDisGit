@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import type { TranslationSchema } from '../../i18n/translations';
+import type { WorkspaceTexts } from '../../i18n/translations';
 import { Button } from '../../shared/components/Button';
 import type { ThemeMode } from '../../types/github';
 
@@ -8,7 +8,7 @@ import type { ThemeMode } from '../../types/github';
 const CHART_COLOR: Record<ThemeMode, string> = { dark: 'B3A18E', light: '7C715B' };
 
 /** The image comes from a third party, so it loads only after the user agrees. Mount with key={login}. */
-export const ContributionChart: React.FC<{ login: string; theme: ThemeMode; t: TranslationSchema }> = ({ login, theme, t }) => {
+export const ContributionChart: React.FC<{ login: string; theme: ThemeMode; t: WorkspaceTexts }> = ({ login, theme, t }) => {
   const [accepted, setAccepted] = useState(false);
   return (
     <div className="space-y-4 border-t border-line pt-6">

@@ -3,7 +3,7 @@ import { Check, Copy, ExternalLink, Maximize, Minus, Plus, X } from 'lucide-reac
 import { layoutApart, layoutConjunction, nearestMark, REGIONS, type ApartPlan, type ConjunctionPlan, type Disc, type Mark, type Region } from '../../domain/conjunction';
 import { isComplete } from '../../domain/dataset';
 import type { Relationships } from '../../domain/relationships';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import type { Analysis } from '../../services/github/analyzeProfile';
 import { IconButton, iconButtonClass } from '../../shared/components/Button';
 import { ApartMarks, ConjunctionMarks, DiscLabel, RelationGlyph } from '../../shared/components/ConjunctionFigure';
@@ -103,7 +103,7 @@ interface NetworkFigureProps {
   selected: GithubSimpleUser | null;
   onSelect: (user: GithubSimpleUser | null, region: Region | null) => void;
   lang: Language;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }
 
 /** Whether marks stand for single accounts of known relation, so that one can be selected. */
@@ -290,9 +290,9 @@ const Pointer: React.FC<{ mark: Mark; text: string; unit: number; box: Box; labe
   );
 };
 
-const relationText = (region: Region | null, t: TranslationSchema): string | null => region && { fans: t.relationFansText, mutual: t.relationMutualText, following: t.relationFollowingShort }[region];
+const relationText = (region: Region | null, t: WorkspaceTexts): string | null => region && { fans: t.relationFansText, mutual: t.relationMutualText, following: t.relationFollowingShort }[region];
 
-const Preview: React.FC<{ user: GithubSimpleUser; region: Region | null; onClose: () => void; t: TranslationSchema }> = ({ user, region, onClose, t }) => {
+const Preview: React.FC<{ user: GithubSimpleUser; region: Region | null; onClose: () => void; t: WorkspaceTexts }> = ({ user, region, onClose, t }) => {
   const [copied, copy] = useCopy();
   const profileUrl = toSafeExternalUrl(user.html_url);
   const relation = relationText(region, t);
