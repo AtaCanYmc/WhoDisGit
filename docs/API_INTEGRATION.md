@@ -41,7 +41,7 @@ The first response's `Link` header gives the number of pages. The remaining page
 | Longest automatic wait for a secondary limit | 60 seconds |
 | Cached responses | 300, in memory only |
 
-**Budget.** Before loading lists, the client compares the required pages with `X-RateLimit-Remaining`. A follower or following list that cannot finish is skipped, because a partial one proves little and would use up the quota. Repositories may load partially.
+**Budget.** The session tracks core and search separately, reserves quota for each dispatched attempt (including retries), and does not increase an active window from out-of-order responses. Authenticated 304 responses release their reservation. Secondary-limit waits apply across session requests, and expired quota windows can be refreshed. Before loading lists, the client compares the required pages with `X-RateLimit-Remaining`. A follower or following list that cannot finish is skipped, because a partial one proves little and would use up the quota. Repositories may load partially.
 
 **ETags.** GitHub does not count a `304` response against the quota when the request is authenticated. Anonymous requests still count.
 
