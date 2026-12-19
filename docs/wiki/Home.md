@@ -4,9 +4,9 @@
 
 **See who follows you back on GitHub, who does not, and what your repositories add up to.** Everything runs in your browser. No account, no backend, no telemetry.
 
-| Live app | Interactive demo | Source | Releases |
-| :--- | :--- | :--- | :--- |
-| [atacanymc.com.tr/WhoDisGit](https://atacanymc.com.tr/WhoDisGit/) | [Open the demo profile](https://atacanymc.com.tr/WhoDisGit/#demo/network) | [AtaCanYmc/WhoDisGit](https://github.com/AtaCanYmc/WhoDisGit) | [whodisgit-v1.4.0](https://github.com/AtaCanYmc/WhoDisGit/releases/tag/whodisgit-v1.4.0) |
+| Live app | Interactive demo | Product video | Source | Releases |
+| :--- | :--- | :--- | :--- | :--- |
+| [atacanymc.com.tr/WhoDisGit](https://atacanymc.com.tr/WhoDisGit/) | [Open the demo profile](https://atacanymc.com.tr/WhoDisGit/#demo/network) | [Watch on YouTube](https://youtu.be/l21Cq_gH0Co) | [AtaCanYmc/WhoDisGit](https://github.com/AtaCanYmc/WhoDisGit) | [whodisgit-v1.4.0](https://github.com/AtaCanYmc/WhoDisGit/releases/tag/whodisgit-v1.4.0) |
 
 Current release: **1.4.0** (verified against commit `81dd32b` on 2026-12-19).
 

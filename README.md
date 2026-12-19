@@ -11,7 +11,7 @@
 
 **See who follows you back on GitHub, who does not, and what your repositories add up to.** It runs in your browser, needs no account and is read-only.
 
-[Open the app](https://atacanymc.com.tr/WhoDisGit/) · [Try the demo profile](https://atacanymc.com.tr/WhoDisGit/#demo/network)
+[Open the app](https://atacanymc.com.tr/WhoDisGit/) · [Try the demo profile](https://atacanymc.com.tr/WhoDisGit/#demo/network) · [Watch the product video](https://youtu.be/l21Cq_gH0Co)
 
 <div align="center">
   <a href="https://github.com/AtaCanYmc/WhoDisGit/releases"><img src="https://img.shields.io/static/v1?label=version&message=1.5.0&color=blue&style=flat" alt="Latest version" /></a> <!-- x-release-please-version -->
@@ -67,6 +67,12 @@
 Many tools call everyone who does not follow back an "unfollower". WhoDisGit does not, because such an account may never have followed you. Only the **Changes** view shows who stopped following, and it needs an earlier analysis to compare with.
 
 The screenshots show the fictional demo profile.
+
+### Product Video
+
+[![Watch the WhoDisGit product launch video on YouTube](./brag-output/brag.jpg)](https://youtu.be/l21Cq_gH0Co)
+
+Watch the 90-second product walkthrough on [YouTube](https://youtu.be/l21Cq_gH0Co), recorded from the browser interface using the fictional demo profile.
 
 ---
 

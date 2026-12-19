@@ -35,6 +35,16 @@ Desktop images are 1,600 by 1,200 px, phone images 780 by 1,688 px.
 | [phone-network-light](media/phone-network-light.webp) | Network view on a phone in the light theme | Screen of 390 by 844 px. |
 | [social.png](../../public/social.png) | WhoDisGit, Beyond the username, with a part of the figure | Preview for links, 1,200 by 630 px. |
 
+## Product launch video
+
+[Watch on YouTube](https://youtu.be/l21Cq_gH0Co): 90 seconds, 1,920 by 1,080 px, with English narration. Recorded from the deployed browser interface using the fictional demo profile.
+
+Local source files in `brag-output/`:
+
+- [brag.mp4](../../brag-output/brag.mp4) and [brag.jpg](../../brag-output/brag.jpg): 16:9 launch video and cover image.
+- [whodisgit-shorts.mp4](../../brag-output/whodisgit-shorts.mp4) and [whodisgit-shorts.jpg](../../brag-output/whodisgit-shorts.jpg): vertical cut and cover image.
+- [brag-plan.md](../../brag-output/brag-plan.md): storyboard and integrity notes.
+
 ## Recording
 
 [demo.mp4](media/demo.mp4): 28 seconds, 1,280 by 800 px, no sound. The ring that stands for the pointer was added for the recording. Nothing else was added, cut or sped up.

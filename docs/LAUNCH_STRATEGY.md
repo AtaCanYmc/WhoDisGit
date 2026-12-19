@@ -286,6 +286,7 @@ Canonical links:
 | :--- | :--- |
 | Live app | `https://atacanymc.com.tr/WhoDisGit/` |
 | Interactive demo | `https://atacanymc.com.tr/WhoDisGit/#demo/network` |
+| Product video | `https://youtu.be/l21Cq_gH0Co` |
 | Repository | `https://github.com/AtaCanYmc/WhoDisGit` |
 | Releases | `https://github.com/AtaCanYmc/WhoDisGit/releases` |
 | Discussions | `https://github.com/AtaCanYmc/WhoDisGit/discussions` |
