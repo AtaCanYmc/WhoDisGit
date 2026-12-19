@@ -155,6 +155,15 @@ export interface TranslationSchema {
   historyListTitle: string;
   historyBaseline: string;
   historyBaselineNote: string;
+  historyChangesTitle: string;
+  historyChangesExplain: string;
+  historySinceBaseline: string;
+  historyWholePeriod: string;
+  historyNewlyFollowed: string;
+  historyNoLongerFollowed: string;
+  historyChangesUnknown: string;
+  historyNeedsTwo: string;
+  historyShowAll: (count: string) => string;
   historyPin: string;
   historyDelete: string;
   historyDeleteTitle: string;

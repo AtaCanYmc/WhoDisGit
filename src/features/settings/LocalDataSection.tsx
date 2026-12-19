@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Download, Trash2, Upload } from 'lucide-react';
 import { MAX_HISTORY_BYTES, type HistoryObservation, type HistorySubject } from '../../domain/history';
 import { MAX_IMPORT_BYTES, parseSnapshotFile, serializeSnapshots } from '../../domain/snapshots';
@@ -134,9 +135,9 @@ export const LocalDataSection: React.FC<{ onHistoryChanged: () => void; onDelete
       show((text) => text.historyDeleteFailed);
     } finally {
       setBusy(false);
-      setDeleting(null);
-      // The pressed button is gone.
-      requestAnimationFrame(() => (accountsHeading.current ?? fileInput.current)?.focus());
+      // The pressed button is gone. Focus can only move after the dialog has closed.
+      flushSync(() => setDeleting(null));
+      (accountsHeading.current ?? fileInput.current)?.focus();
     }
   };
 

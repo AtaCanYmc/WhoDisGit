@@ -99,7 +99,7 @@ src/
 │   │   ├── quota.ts
 │   │   └── useAnalysis.ts
 │   ├── demo/demoProfile.ts
-│   ├── history/{ChangesView.tsx,ObservationHistory.tsx,DeleteObservationsDialog.tsx,compareWithBaseline.ts}
+│   ├── history/{ChangesView.tsx,ObservationHistory.tsx,HistoryChanges.tsx,DeleteObservationsDialog.tsx,compareWithBaseline.ts}
 │   ├── landing/{Landing.tsx,HeroFigure.tsx}
 │   ├── network/{NetworkView.tsx,NetworkFigure.tsx}
 │   ├── profile/{ProfileView.tsx,ContributionChart.tsx}
