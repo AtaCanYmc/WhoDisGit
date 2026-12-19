@@ -36,11 +36,19 @@ People are matched by numeric ID, falling back to login only when an ID is missi
 
 Below it, the view lists the saved observations of the account, newest first:
 
-- **Use as baseline** pins an observation. It will be the starting point for comparisons between dates. The changes at the top of the view still use the fixed baseline described above.
+- **Use as baseline** pins an observation. The comparison between observations starts there. The changes at the top of the view still use the fixed baseline described above.
 - **Delete** removes one observation. You can also keep only the newest 5, 10 or 20, or delete all of the account. The pinned observation stays when older ones are deleted.
 - Settings lists every account in the history and deletes it as a whole, even when the account no longer exists on GitHub.
 
 Every deletion asks first and cannot be undone. Export the history in Settings to keep a copy. Details: [Storage schema](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/STORAGE.md).
+
+### Changes between observations
+
+With two or more observations, the view shows who was added and removed between them: new followers, accounts that no longer follow you, newly followed and no longer followed accounts.
+
+- The first entry covers the time from the baseline to the newest observation, or the whole period without a baseline. The others go from one observation to the next.
+- Each entry shows both dates and the time between them. The exact day of a change is not known, and a change that was undone in between is not visible.
+- **Unknown** means that a list was incomplete or unverified in one of the two observations.
 
 ## Legacy snapshots from release 1.1
 

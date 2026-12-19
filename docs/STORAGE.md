@@ -70,8 +70,17 @@ History has a 25 MiB portable file cap, 30 observations per subject, and a 5,000
 
 The Changes view lists the observations of the open account, newest first, with their counts and coverage. A count from an unverified list is shown as a lower bound.
 
-- **Baseline:** any observation can be pinned. The pin is separate from the fixed v2 baseline, which the changes at the top of the view still use. Comparisons between dates (PR10) will start from the pin.
+- **Baseline:** any observation can be pinned. The pin is separate from the fixed v2 baseline, which the changes at the top of the view still use. Comparisons between observations start from the pin.
 - **Retention:** the user can keep the newest 5, 10 or 20 and delete the older ones. The pinned observation always stays. Nothing is deleted without a confirmation.
 - **Deletion:** by date or for the whole account. Settings lists every account in the history, so that accounts which no longer exist on GitHub can be deleted too. Deleting a pinned observation removes the pin and does not choose another one. Fixed v2 baselines are not affected.
 
 Each operation is one transaction. The list is read again afterwards, because another tab may have changed it. The lazy history module is subject to an independent 10 KB gzip bundle cap.
+
+### Changes between observations
+
+`domain/historyChanges.ts` derives the changes when they are shown. They are never stored.
+
+- **Intervals:** from the pinned observation to the newest one, or from the oldest one when nothing is pinned, and every step from one observation to the next.
+- **Both directions:** followers and followed accounts, added and removed, matched by numeric ID.
+- **Coverage:** a list is compared only when it is verified in both observations. Otherwise its changes are unknown and not zero. The other list can still be compared.
+- **Meaning:** a change happened at some time between the two observations. A change that was undone in between is not visible.
