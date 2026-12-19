@@ -93,7 +93,8 @@ Audit evidence: `src/domain/dataset.ts`, `src/services/github/schema.ts`, `src/d
 - [x] P0 PR02 — optional data and export accuracy (359 tests and CI passed).
 - [x] P0 PR03 — shared session quota and retry accounting.
 - [x] P0 PR04 — lazy repository details with shared quota and accessible cancellation.
-- [ ] P0 PR05–PR08 — normalization, quotas, lazy loading, accessibility review and local history foundation.
+- [ ] P0 PR05 — automated browser and visual checks passed; manual real-device, screen reader and identity card usability review remains open.
+- [ ] P0 PR06–PR08 — normalization, quotas, lazy loading, accessibility review and local history foundation.
 
 ## Prioritized milestones
 
