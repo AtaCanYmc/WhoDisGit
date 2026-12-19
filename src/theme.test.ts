@@ -43,3 +43,13 @@ it('uses color roles instead of raw palette classes or hex values', () => {
   const raw = /-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b|-(?:white|black)\b|-\[#/;
   expect(files.filter((file) => raw.test(readFileSync(`src/${file}`, 'utf8')))).toEqual([]);
 });
+
+it('takes durations from the motion tokens, which reduced motion sets to zero', () => {
+  const tokens = [...css.matchAll(/--(\w+): [1-9]\d*ms;/g)].map(([, name]) => name);
+  expect(tokens).toEqual(['feedback', 'standard', 'view', 'signature']);
+  const reduced = css.split('(prefers-reduced-motion: reduce)')[1].split('\n}')[0];
+  expect([...reduced.matchAll(/--(\w+): 0ms;/g)].map(([, name]) => name)).toEqual(tokens);
+  expect(css.match(/[1-9]\d*m?s\b/g)).toHaveLength(tokens.length);
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.tsx') && !file.includes('.test.'));
+  expect(files.filter((file) => /\b(?:duration|delay|animate)-/.test(readFileSync(`src/${file}`, 'utf8')))).toEqual([]);
+});

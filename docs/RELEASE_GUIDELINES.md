@@ -96,11 +96,11 @@ Run local verification when CI is missing or when the change affects runtime beh
 ```bash
 npm ci
 npm run ci
-npx playwright install chromium
+npx playwright install chromium webkit firefox
 npm run test:e2e
 ```
 
-`npm run ci` does not run Playwright, the documentation link check script or `npm audit`. CI runs those separately. See [Testing](TESTING.md) and [Deployment](DEPLOYMENT.md).
+`npm run ci` includes the size limits. It does not run Playwright, Lighthouse, the visual comparison, the documentation link check script or `npm audit`. CI runs those separately. See [Testing](TESTING.md) and [Deployment](DEPLOYMENT.md).
 
 Check that the release pull request and workflow state match the expected release:
 

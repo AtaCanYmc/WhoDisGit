@@ -10,7 +10,7 @@ This wiki page summarizes the license for orientation. Read the canonical `LICEN
 
 ## Third-party assets and dependencies
 
-WhoDisGit includes third-party open-source dependencies and fonts. Each retains its own license.
+WhoDisGit includes third-party open-source dependencies and fonts. Each retains its own license. The build ships their license texts as `licenses.txt`, linked in the footer of the app.
 
 ### Fonts
 

@@ -73,6 +73,36 @@ Scrolling a list of 10,000 accounts at 1440 px, time between frames in headless 
 
 At most 96 rows are in the document. These runs used embedded avatars. With a separate, simulated request for each avatar, the extreme flick dropped to 29 ms per frame, and 111 ms on the slowed CPU, while normal scrolling stayed at 60 frames per second. Real avatars from GitHub were not measured.
 
+## After U7
+
+`npm run check:size` and `npm run check:lighthouse` enforce the limits in CI. The size check is also part of `npm run ci` and so of every commit. One slow Lighthouse run is repeated twice, and the median counts.
+
+| Page | Performance | Accessibility | Best practices | SEO | Largest Contentful Paint |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Start page, mobile and desktop | 100 | 100 | 100 | 92 | 0.91 s, 0.24 s |
+| Demo, mobile and desktop | 100 | 100 | 100 | 92 | 0.90 s, 0.37 s |
+
+Gzipped sizes: first view 93.4 KB JavaScript, results 10.2 KB, CSS 8.5 KB, fonts 84.1 KB.
+
+## After U6
+
+Lighthouse for the landing page: 100, 100, 100 and 92, no layout shift, Largest Contentful Paint 0.92 s on mobile and at most 0.37 s on desktop, slowest of three runs each. JavaScript is 280.0 KB (93.4 KB gzip) for the first view and 29.3 KB (10.1 KB gzip) for the results. CSS is 37.3 KB (8.3 KB gzip).
+
+A real phone was not measured. This is still open from U4.
+
+## After U5
+
+Lighthouse for the landing page and the demo: 100, 100, 100 and 92, no layout shift, Largest Contentful Paint 0.90 s on mobile and at most 0.37 s on desktop, one run each. JavaScript is 279.3 KB (93.2 KB gzip) for the first view and 29.1 KB (10.0 KB gzip) for the results. CSS is 35.5 KB (8.0 KB gzip).
+
+No task above 50 ms occurred during motion. Time between frames at 390 by 844 px with 1,500 marks in headless Chromium, median, 95% and slowest:
+
+| Motion | Full CPU | Slowed 4 times | Slowed 6 times |
+| :--- | ---: | ---: | ---: |
+| Zoom in | 16.6, 17.7, 17.7 ms | 16.9, 18.8, 18.8 ms | 16.5, 18.6, 18.6 ms |
+| Workspace to start page | 16.6, 18.7, 20.1 ms | 16.6, 18.5, 51.5 ms | 16.7, 18.9, 67.1 ms |
+
+The slowest frame of the page change is the snapshot that the browser takes. Without the transition it was 18 ms and 23 ms on the slowed CPU.
+
 ## After U4
 
 Lighthouse is unchanged for the landing page and the demo: 100, 100, 100 and 92, no layout shift, Largest Contentful Paint 0.90 s on mobile and 0.24 s on desktop. JavaScript is 277.7 KB (92.6 KB gzip) for the first view and 27.9 KB (9.6 KB gzip) for the results. CSS is 35.3 KB (7.8 KB gzip).
@@ -105,14 +135,30 @@ Best practices was 96 because the file server has no favicon. The desktop layout
 
 | Metric | Limit |
 | :--- | ---: |
-| Performance, Accessibility, Best practices, SEO | 95, 98, 95, 95 |
+| Performance, Accessibility, Best practices, SEO | 95, 100, 95, 92 |
 | Largest Contentful Paint | 2.5 s |
 | Cumulative Layout Shift | 0.1 |
 | INP | 200 ms, field data needed |
-| JavaScript for the first view | 130 KB gzip (brief: 180 KB) |
+| JavaScript for the first view | 105 KB gzip (brief: 180 KB) |
+| JavaScript for the results | 15 KB gzip |
+| CSS | 12 KB gzip |
 | Fonts for the first view | 95 KB |
 
+The limit for SEO is 92 instead of 95, because the security policy blocks Lighthouse's own request for `robots.txt`. Search engines are not affected. U7 lowered the JavaScript limit from 130 KB, so that a heavy addition is noticed.
+
 The whole app stays below the JavaScript limit. The result views load separately since U3.
+
+## Dependency and license review
+
+Reviewed on 2026-12-19. `npm audit` finds no known vulnerabilities.
+
+| Shipped | License | Text shipped |
+| :--- | :--- | :--- |
+| react, react-dom, scheduler | MIT | Since U7 |
+| lucide-react | ISC, some icons MIT | Since U7 |
+| Archivo, Geist Mono | OFL 1.1 | Since U7, before only in the repository |
+
+The build writes `licenses.txt` from the packages that are really in the bundle, and fails if a package has no license text. The footer links to it. React 19, Vite 8 and `@vitejs/plugin-react` 6 are available. They are major updates and not part of this milestone.
 
 ## Dependencies
 
@@ -127,7 +173,7 @@ Sizes are bundled, minified and gzipped, without React.
 | Sigma.js 4.1, Graphology 0.26 | 113 KB | MIT | No. |
 | Three.js 0.187 | 130 KB | MIT | No. |
 
-The proposal needs no new runtime dependency. Review this if U5 shows a need for shared-element transitions that View Transitions cannot cover.
+The proposal needs no new runtime dependency. U5 confirmed this: View Transitions cover the page change.
 
 ## Repeat the measurement
 

@@ -9,6 +9,7 @@ import { IconButton, iconButtonClass } from '../../shared/components/Button';
 import { ApartMarks, ConjunctionMarks, DiscLabel, RelationGlyph } from '../../shared/components/ConjunctionFigure';
 import { formatNumber } from '../../shared/format';
 import { useCopy } from '../../shared/hooks/useCopy';
+import { prefersReducedMotion } from '../../shared/motion';
 import { toSafeExternalUrl } from '../../shared/security/urls';
 import type { GithubSimpleUser } from '../../types/github';
 
@@ -19,6 +20,8 @@ const ROOMY_GAP = 28;
 const REACH = 24;
 /** Movement that turns a press into a drag, in pixels. */
 const DRAG_START = 5;
+/** The same as --standard in index.css. */
+const GLIDE_MS = 220;
 
 type Size = { width: number; height: number };
 type View = { zoom: number; x: number; y: number };
@@ -37,6 +40,46 @@ function useSize(ref: React.RefObject<Element>): Size {
 }
 
 // The comparison is shown once for each analysis, not again after a visit to another view.
+interface Glide {
+  /** Null shows everything. */
+  view: View | null;
+  /** Moves there in small steps, so that the eye can follow. A new goal or a jump replaces the old one. */
+  glide: (from: View, to: View) => void;
+  jump: (to: View) => void;
+  /** Where the running movement ends. */
+  goal: React.RefObject<View | null>;
+}
+
+function useGlide(): Glide {
+  const [view, setView] = useState<View | null>(null);
+  const goal = useRef<View | null>(null);
+  const frame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  const jump = (to: View): void => {
+    cancelAnimationFrame(frame.current);
+    goal.current = null;
+    setView(to);
+  };
+  const glide = (from: View, to: View): void => {
+    if (prefersReducedMotion()) return jump(to);
+    cancelAnimationFrame(frame.current);
+    goal.current = to;
+    const start = performance.now();
+    const step = (now: number): void => {
+      const time = Math.min(1, Math.max(0, (now - start) / GLIDE_MS));
+      if (time === 1) return jump(to);
+      const part = 1 - (1 - time) ** 3;
+      const between = (a: number, b: number): number => a + (b - a) * part;
+      // Even steps of the visible width, so that every edge of the frame moves in a straight line.
+      setView({ zoom: 1 / between(1 / from.zoom, 1 / to.zoom), x: between(from.x, to.x), y: between(from.y, to.y) });
+      frame.current = requestAnimationFrame(step);
+    };
+    frame.current = requestAnimationFrame(step);
+  };
+  return { view, glide, jump, goal };
+}
+
 const compared = new WeakSet<Analysis>();
 
 const regionUsers = ({ fans, mutuals, notFollowingBack }: Relationships): Record<Region, GithubSimpleUser[]> => ({ fans: fans ?? [], mutual: mutuals, following: notFollowingBack ?? [] });
@@ -60,22 +103,25 @@ interface NetworkFigureProps {
 }
 
 /** Whether marks stand for single accounts of known relation, so that one can be selected. */
-const canSelectMarks = (plan: ConjunctionPlan | ApartPlan | null): plan is ConjunctionPlan => plan !== null && 'regions' in plan && plan.perMark === 1;
+const canSelectMarks = (plan: ConjunctionPlan | ApartPlan): plan is ConjunctionPlan => 'regions' in plan && plan.perMark === 1;
 
 /** Without both complete lists the overlap is unknown, and the discs stay apart. */
-function planNetwork({ followers, following }: Analysis, { fans, mutuals, mutualsComplete, notFollowingBack }: Relationships, tilt?: number): ConjunctionPlan | ApartPlan | null {
-  if (mutualsComplete) return layoutConjunction({ fans: fans?.length ?? 0, mutual: mutuals.length, following: notFollowingBack?.length ?? 0 }, tilt);
+function planNetwork({ followers, following }: Analysis, { fans, mutuals, mutualsComplete, notFollowingBack }: Relationships, tilt: number): ConjunctionPlan | ApartPlan {
   const size = (list: typeof followers): number => (isComplete(list) ? list.items.length : Math.max(list.expectedCount ?? 0, list.items.length));
-  return layoutApart({ followers: size(followers), following: size(following) });
+  const plan = mutualsComplete
+    ? layoutConjunction({ fans: fans?.length ?? 0, mutual: mutuals.length, following: notFollowingBack?.length ?? 0 }, tilt)
+    : layoutApart({ followers: size(followers), following: size(following) });
+  if (!plan) throw new Error('The figure needs at least one account.');
+  return plan;
 }
 
 export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relationships, highlight, selected, onSelect, lang, t }) => {
   const frameRef = useRef<HTMLDivElement>(null);
   const size = useSize(frameRef);
-  const [view, setView] = useState<View | null>(null);
+  const { view, glide, jump, goal } = useGlide();
   const [hovered, setHovered] = useState<{ region: Region; index: number; mark: Mark } | null>(null);
   const drag = useRef<{ x: number; y: number; view: View; hasMoved: boolean } | null>(null);
-  const [isComparing, setIsComparing] = useState(() => !compared.has(analysis) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [isComparing, setIsComparing] = useState(() => !compared.has(analysis) && !prefersReducedMotion());
   useEffect(() => {
     compared.add(analysis);
   }, [analysis]);
@@ -85,7 +131,6 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
   const plan = useMemo(() => planNetwork(analysis, relationships, tilt), [analysis, relationships, tilt]);
   const users = useMemo(() => regionUsers(relationships), [relationships]);
   const located = selected && canSelectMarks(plan) ? findMark(plan, users, selected) : null;
-  if (!plan) return null;
 
   const isSelectable = canSelectMarks(plan);
   const margin = size.width < 560 ? 34 : 48;
@@ -106,20 +151,35 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
   const unit = 1 / (scale * zoom);
   const box = { x: centerX - (size.width * unit) / 2, y: centerY - (size.height * unit) / 2, width: size.width * unit, height: size.height * unit };
 
+  const moveTo = (to: View): void => glide({ zoom, x: centerX, y: centerY }, clampView(to));
   const zoomBy = (factor: number): void => {
-    const target = located?.mark ?? { x: centerX, y: centerY };
+    // Quick presses add up, also while the figure is still moving.
+    const from = goal.current ?? { zoom, x: centerX, y: centerY };
+    const target = located?.mark ?? from;
     setHovered(null);
-    setView(clampView({ zoom: zoom * factor, x: target.x, y: target.y }));
+    moveTo({ zoom: from.zoom * factor, x: target.x, y: target.y });
   };
+
+  // An account chosen in the list can be outside of a zoomed figure.
+  const shown = useRef(selected);
+  useEffect(() => {
+    if (shown.current === selected) return;
+    shown.current = selected;
+    if (located && zoom > 1) moveTo({ zoom: goal.current?.zoom ?? zoom, x: located.mark.x, y: located.mark.y });
+  });
+
   const toFigure = (event: React.MouseEvent<SVGSVGElement>): { x: number; y: number } => {
     const frame = event.currentTarget.getBoundingClientRect();
     return { x: box.x + (event.clientX - frame.left) * unit, y: box.y + (event.clientY - frame.top) * unit };
   };
 
   const onPointerDown = (event: React.PointerEvent<SVGSVGElement>): void => {
-    if (zoom > 1) drag.current = { x: event.clientX, y: event.clientY, view: { zoom, x: centerX, y: centerY }, hasMoved: false };
+    if (!event.isPrimary) return; // A second finger must not move the view.
+    // Always reset: after a drag on a touch screen no click follows that would do it.
+    drag.current = zoom > 1 ? { x: event.clientX, y: event.clientY, view: { zoom, x: centerX, y: centerY }, hasMoved: false } : null;
   };
   const onPointerMove = (event: React.PointerEvent<SVGSVGElement>): void => {
+    if (!event.isPrimary) return;
     const start = drag.current;
     if (start && event.buttons > 0) {
       const dx = event.clientX - start.x;
@@ -128,7 +188,7 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
       if (!start.hasMoved) event.currentTarget.setPointerCapture(event.pointerId);
       start.hasMoved = true;
       setHovered(null);
-      setView(clampView({ zoom, x: start.view.x - dx * unit, y: start.view.y - dy * unit }));
+      jump(clampView({ zoom, x: start.view.x - dx * unit, y: start.view.y - dy * unit }));
     } else if (isSelectable && event.pointerType === 'mouse') {
       const point = toFigure(event);
       setHovered(nearestMark(plan, point.x, point.y, REACH * unit));
@@ -141,7 +201,7 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
     const point = toFigure(event);
     const hit = nearestMark(plan, point.x, point.y, REACH * unit);
     // Pressing also moves the view, so dragging is never the only way to get somewhere.
-    if (zoom > 1) setView(clampView({ zoom, x: hit?.mark.x ?? point.x, y: hit?.mark.y ?? point.y }));
+    if (zoom > 1) moveTo({ zoom: goal.current?.zoom ?? zoom, x: hit?.mark.x ?? point.x, y: hit?.mark.y ?? point.y });
     setHovered(null);
     onSelect(hit ? users[hit.region][hit.index] : null, hit?.region ?? null);
   };
@@ -151,10 +211,11 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
   const followerText = t.discFollowers(number(count(analysis.followers)));
   const followingText = t.discFollowing(number(count(analysis.following)));
   const isApart = 'marks' in plan;
+  const selectedRegion = REGIONS.find((region) => selected && users[region].includes(selected)) ?? null;
   const zoomButton = 'border border-line-strong bg-canvas disabled:opacity-50';
 
   return (
-    <div className="flex h-[min(31rem,86svh)] flex-col wide:h-[min(42rem,100svh)] wide:pb-4">
+    <div className="flex h-[min(31rem,86svh)] flex-col lying:flex-row lying:gap-6 wide:h-[min(42rem,100svh)] wide:pb-4">
       <div ref={frameRef} className="relative min-h-0 flex-1">
         <svg
           role="img"
@@ -185,17 +246,20 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
             <IconButton aria-label={t.zoomOut} onClick={() => zoomBy(0.5)} disabled={zoom <= 1} className={zoomButton}>
               <Minus className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </IconButton>
-            <IconButton aria-label={t.zoomReset} onClick={() => setView(null)} disabled={zoom <= 1} className={zoomButton}>
+            <IconButton aria-label={t.zoomReset} onClick={() => moveTo({ zoom: 1, x: 0, y: 0 })} disabled={zoom <= 1} className={zoomButton}>
               <Maximize className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </IconButton>
           </div>
         )}
       </div>
-      <div className="mt-3 flex min-h-20 items-center border-y border-line py-2 text-small">
+      <p role="status" className="sr-only">
+        {selected && [selected.login, relationText(selectedRegion, t)].filter(Boolean).join('. ')}
+      </p>
+      <div className="mt-3 flex min-h-20 items-center border-y border-line py-2 text-small lying:mt-0 lying:w-64 lying:shrink-0 lying:border-y-0">
         {selected ? (
-          <Preview user={selected} region={REGIONS.find((region) => users[region].includes(selected)) ?? null} onClose={() => onSelect(null, null)} t={t} />
+          <Preview user={selected} region={selectedRegion} onClose={() => onSelect(null, null)} t={t} />
         ) : (
-          <p className="max-w-prose text-muted">{isApart ? t.figureApartHint : plan.perMark > 1 ? t.figureGroupedHint(number(plan.perMark)) : t.figureHint}</p>
+          <p className="max-w-prose text-pretty text-muted">{isApart ? t.figureApartHint : plan.perMark > 1 ? t.figureGroupedHint(number(plan.perMark)) : t.figureHint}</p>
         )}
       </div>
     </div>
@@ -227,18 +291,23 @@ const Pointer: React.FC<{ mark: Mark; text: string; unit: number; box: { x: numb
   );
 };
 
+const relationText = (region: Region | null, t: TranslationSchema): string | null => region && { fans: t.relationFansText, mutual: t.relationMutualText, following: t.relationFollowingShort }[region];
+
 const Preview: React.FC<{ user: GithubSimpleUser; region: Region | null; onClose: () => void; t: TranslationSchema }> = ({ user, region, onClose, t }) => {
   const [copied, copy] = useCopy();
   const profileUrl = toSafeExternalUrl(user.html_url);
-  const relation = region && { fans: t.relationFansText, mutual: t.relationMutualText, following: t.relationFollowingShort }[region];
+  const relation = relationText(region, t);
   return (
-    <div className="flex w-full min-w-0 items-center gap-3">
+    <div className="flex w-full min-w-0 items-center gap-3 lying:flex-wrap">
       <img src={user.avatar_url} alt="" className="size-12 shrink-0 rounded-full bg-raised object-cover" />
-      <div role="status" className="min-w-0 flex-1">
-        <p className="truncate font-mono" title={user.login}>
+      <p role="status" className="sr-only">
+        {copied && t.copiedUsername(copied)}
+      </p>
+      <div className="min-w-0 flex-1 lying:basis-[calc(100%-4rem)]">
+        <p className="truncate font-mono lying:wrap-anywhere lying:whitespace-normal" title={user.login}>
           {user.login}
         </p>
-        {relation && (
+        {region && relation && (
           <p className="flex items-center gap-2 text-note text-muted">
             <RelationGlyph region={region} />
             {relation}

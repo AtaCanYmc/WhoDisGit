@@ -11,9 +11,12 @@ WhoDisGit uses Vitest for unit and integration tests and Playwright for browser 
 | `npx vitest run -t "rename"` | Tests whose name matches |
 | `npm run test:coverage` | Tests with v8 coverage thresholds |
 | `npm run test:e2e` | Playwright against a fresh production build |
+| `npm run test:visual` | Screenshots compared with `origin/main` or another version |
+| `npm run check:size` | Size limits of the build |
+| `npm run check:lighthouse` | Lighthouse limits of the build |
 | `npx playwright test -g "focus"` | Browser tests matching a name |
 
-Browser tests need Chromium installed once: `npx playwright install chromium`.
+Browser tests need three browsers installed once: `npx playwright install chromium webkit firefox`.
 
 ## Test layout
 
@@ -42,7 +45,7 @@ Examples of what unit tests cover:
 - `src/services/github/*.test.ts`: URL origin guard, headers, caching, in-flight dedupe, abort behavior, retries and backoff, error classification, pagination with Link headers, budget planning, schema parsing.
 - `src/storage/storage.test.ts`: preference validation, legacy token purge, snapshot keys, failed writes, delete all.
 - `src/shared/shared.test.ts`: URL safety, credential stripping, token redaction, CSV formula neutralization, Markdown escaping, all export formats.
-- `src/i18n/translations.test.ts`: nonempty strings, placeholder interpolation and distinct error titles across five locales.
+- `src/i18n/translations.test.ts`: nonempty strings, placeholder interpolation, distinct error titles, counts that read correctly for one, and localized reset times across five locales.
 - `src/theme.test.ts`: WCAG 2.2 AA color pairs and rejection of raw Tailwind palette classes or hex values in components.
 - `src/features/analysis/*.test.tsx`, `src/features/demo/demoProfile.test.ts`, `src/app/App.test.tsx`, `src/app/route.test.ts`: hook behavior, component states, demo isolation, routing.
 
@@ -51,7 +54,7 @@ Examples of what unit tests cover:
 Playwright config:
 
 - Port 4179, `webServer` runs `npm run build` then `npx vite preview --port 4179 --strictPort`, with `reuseExistingServer: false`.
-- Projects: desktop Chrome and Pixel 7 mobile emulation.
+- Projects: `desktop` (Chrome), `mobile` (Pixel 7 emulation), `safari` and `iphone` (WebKit, iPhone 15 emulation) and `firefox`. Run one with `--project=desktop`.
 - Fully parallel, 4 workers locally and 2 in CI, `forbidOnly` in CI, list reporter, trace retained on failure.
 - Tests run against production output so CSP, relative asset paths and lazy chunks are exercised.
 
@@ -68,6 +71,8 @@ Representative browser test scenarios from `e2e/app.spec.ts`:
 - No username leakage to the host for hash routes or legacy query links.
 - Reduced motion behavior, selection, cancel and repeated search.
 - Axe checks across views, themes and screen sizes.
+- Touch: selecting a mark with a tap, the first tap after a drag, a second finger, and field sizes that do not trigger the zoom of iPhones.
+- The start page on a phone on its side.
 
 ## CI gates
 
@@ -78,19 +83,19 @@ The `lint-and-build` job in `.github/workflows/ci.yml` runs on Node 24:
 3. `npm run lint`
 4. `npm run test:coverage`
 5. `npm run build`
-6. `npm audit --audit-level=high`
-7. Python script validating relative Markdown links across `*.md`
+6. `npm run check:size`
+7. `npm audit --audit-level=high`
+8. Python script validating relative Markdown links across `*.md`
 
-The separate `e2e` job installs Chromium and runs `npm run test:e2e`. Locally, `npm run ci` runs type-check, lint, coverage and build, and Husky runs it as a pre-commit hook.
+The separate `e2e` job runs Chromium, WebKit and Firefox in parallel, each with its own browser install. The `lighthouse` job checks the start page and the demo. On pull requests the `visual` job builds the target branch and the change on the same machine and compares 30 screenshots. It fails when the look changed, also when that was intended, and uploads the differences. Locally, `npm run ci` runs type-check, lint, coverage, build and the size limits, and Husky runs it as a pre-commit hook.
 
 ## Gaps and manual review
 
 Not covered by automated tests:
 
 - Real screen readers and people with disabilities.
-- Safari and Firefox engines.
+- Safari itself. Its engine WebKit is tested, and Safari was checked by hand in the iPhone simulator.
 - Real phones and performance on mid-range hardware.
-- Visual regression comparison; planned for design roadmap U7.
 - The contribution chart third-party content after consent.
 - GitHub API behavior under real production load; tests use MSW fakes.
 

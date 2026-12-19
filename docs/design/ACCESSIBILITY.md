@@ -4,6 +4,44 @@
 
 Target: WCAG 2.2 AA. Automated results find only part of all problems and do not prove conformance.
 
+## App after U7
+
+| Check | Result |
+| :--- | :--- |
+| Text at 200% (WCAG 1.4.4), 275 layouts from 640 px | No sideways scrolling, no cut-off text. Before, the start page broke on desktop, because the wide layout ignored the text size of the browser. |
+| Text spacing (WCAG 1.4.12), five languages, desktop and phone | No cut-off text |
+| Account list on desktop | Scrolls in its own area. Tab still walks through it, and the focused row stays visible, tested in three engines. |
+| Axe in every view and the settings, three engines | No issues, tested |
+| Lighthouse accessibility, start page and demo | 100. CI fails below 100. |
+| Screen reader and real phones | Not tested |
+
+## App after U6
+
+| Check | Result |
+| :--- | :--- |
+| Axe, same rules, 85 captured states | No issues |
+| Axe in every view and the settings | No issues in Chromium, WebKit and Firefox, tested |
+| Targets, 85 layouts per language in three engines | At least 24 px everywhere, and 40 px in lists and in the repository list on phones |
+| Orientation | The installed app may be turned (WCAG 1.3.4). Before, the manifest fixed it upright. |
+| Keyboard in WebKit | Long lists and dialogs work with Option and Tab, which Safari needs for buttons and links |
+| Safari, simulated iPhone 17 Pro | Start page and demo work by touch in both orientations. Focused fields do not zoom the page. |
+| Screen reader and real phones | Not tested |
+
+The filters of the repository view were 21 px high in Safari, because it ignores the height of native selects.
+
+## App after U5
+
+| Check | Result |
+| :--- | :--- |
+| Axe, same rules, 85 captured states | No issues |
+| Reduced motion | No transition, animation or page transition runs in a full pass through the app, tested |
+| Analysis | One status message at the start and one at the end, tested. Before, every loaded page was announced. |
+| Rate limit | Interrupts only when there is no result. The countdown is silent. |
+| Selected account, copied name, deleted data | Announced. The last two were silent before. |
+| Screen reader | Not tested with a real one |
+
+Status messages are now always in the document, because screen readers can miss one that appears together with its text.
+
 ## App after U4
 
 | Check | Result |
@@ -82,8 +120,8 @@ Axe does not judge text inside SVG. Curved labels were therefore set in the text
 
 - VoiceOver, NVDA, TalkBack or any other screen reader
 - Real phones
-- Safari and Firefox
-- Forced colors in a real Windows contrast theme, and 200% text zoom
+- Safari on a real device
+- Forced colors in a real Windows contrast theme
 - People with disabilities
 
 ## Requirements for later milestones

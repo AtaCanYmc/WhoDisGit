@@ -12,15 +12,15 @@ A milestone starts only after the previous one is approved. It is complete only 
 | U1. Brand and design system | Approved 2026-12-19 | Theme tokens, self-hosted fonts, symbol, icons, components, dark and light themes, system theme |
 | U2. Landing page | Approved 2026-12-19 | New start page, fictional demo profile, localized page metadata and English social image |
 | U3. Workspace | Approved 2026-12-19 | App shell, hash-addressable Network, Changes, Repositories and Profile views, account browser, settings dialog |
-| U4. Developer Constellation | Ready for review | Production conjunction figure with linked lists, selection, preview, zoom, pan and comparison sequence |
-| U5. Motion and interaction | Not started | Apply motion tokens, try View Transitions, review loading, error, empty and cancelled states, confirm or drop command palette |
-| U6. Mobile and browsers | Not started | WebKit and Firefox tests, phone layouts, touch selection, language checks, real devices, VoiceOver and TalkBack |
-| U7. Production hardening | Not started | Lighthouse and bundle limits in CI, visual comparison tests, screen-reader review, dependency and license review, prototype cleanup |
-| U8. Launch preparation | Not started | Final screenshots, social images, case study, recordings and drafts for award entries. No submission is planned or made |
+| U4. Developer Constellation | Approved 2026-12-19 | Production conjunction figure with linked lists, selection, preview, zoom, pan and comparison sequence |
+| U5. Motion and interaction | Approved 2026-12-19 | Motion tokens, page change with View Transitions, zoom movement, reviewed loading, error and cancelled states, no command palette |
+| U6. Mobile and browsers | Approved 2026-12-19, device checks open | WebKit and Firefox tests, phone and landscape layouts, touch selection, language checks. Real phones, VoiceOver and TalkBack are still open |
+| U7. Production hardening | Approved 2026-12-19, screen reader open | Lighthouse and bundle limits in CI, visual comparison, 200 percent text, shipped license texts, removed prototypes, account list with its own scroll area on desktop |
+| U8. Launch preparation | Ready for review, not published | Images, recording, case study, video plan and drafts for award entries in `docs/launch/`. Nothing was submitted |
 
 ## U4 open items
 
-U4 has one unchecked task: measure on a real mid-range phone and switch to canvas only if needed. Performance was measured with a slowed CPU in headless Chromium, which gave no reason for canvas, but a real phone was not measured. The performance goal in the roadmap is not confirmed on a real phone.
+U4 has one unchecked task, which moves to U6: measure on a real mid-range phone and switch to canvas only if needed. Performance was measured with a slowed CPU in headless Chromium, which gave no reason for canvas, but a real phone was not measured. The performance goal in the roadmap is not confirmed on a real phone.
 
 U4 also depends on the decision to take the graph view from engineering milestone J.
 
@@ -35,21 +35,17 @@ From the canonical roadmap and design documents:
 - Trademark search for the conjunction symbol before launch, owner action, still open.
 - Copy review by native speakers in five languages, owner action, still open.
 - Measurement on a real mid-range phone.
-- Screen reader, Safari, Firefox and real-device testing planned in U6 and U7.
+- Testing on real phones and with screen readers.
 - Forced colors tested in Chromium emulation only, not a real Windows contrast theme.
-- 200 percent text zoom and testing with people with disabilities are not done.
+- Testing with people with disabilities is not done.
 - The roadmap notes a rejected layout and open visual points in `docs/design/VISUAL_QA.md`, such as selected labels covering parts of disc labels.
 
 ## Where evidence lives
 
-- `docs/design/evidence/`: captures for baseline, U1 to U4, range tests, forced colors, comparison stills and recordings.
-- `docs/design/prototypes/`: isolated design prototypes and explorations. They are not part of the app build and are not shipped features.
-- `docs/design/tools/`: capture, contrast, font subsetting and social image scripts, plus the deterministic fixture used for screenshots.
+- `docs/design/evidence/`: captures for baseline, U1 to U7, range tests, forced colors, comparison stills and recordings.
+- The U0 prototypes were removed in U7 and remain in the Git history.
+- `docs/design/tools/`: capture, layout audit, font subsetting, social image and launch media scripts, plus the deterministic fixture used for screenshots.
 - Design documents: [Art direction](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/ART_DIRECTION.md), [Brand guidelines](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/BRAND_GUIDELINES.md), [Design system](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DESIGN_SYSTEM.md), [Motion spec](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/MOTION_SPEC.md), [Data visualization](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DATA_VISUALIZATION.md), [Accessibility](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/ACCESSIBILITY.md), [Performance budget](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/PERFORMANCE_BUDGET.md), [Visual QA](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/VISUAL_QA.md), [Decisions](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DECISIONS.md).
-
-## One known inconsistency
-
-`docs/design/ART_DIRECTION.md` still describes the direction as a proposal awaiting approval, while `DESIGN_ROADMAP.md` records U0 as approved on 2026-12-19 and the implementation is in the app. Treat the roadmap and shipped code as authoritative until that document is updated.
 
 ## Related pages
 

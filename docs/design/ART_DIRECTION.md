@@ -2,7 +2,7 @@
 
 # Art Direction: Spectral Atlas
 
-Status: proposal, awaiting approval. The prototypes are isolated files in `prototypes/` and are not part of the app.
+Status: approved on 2026-12-19 and in the app. The prototypes of U0 remain in the Git history.
 
 ## The idea
 

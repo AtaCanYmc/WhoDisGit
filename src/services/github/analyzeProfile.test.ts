@@ -139,6 +139,23 @@ describe('fetchAllPages', () => {
     get: async (url: string) => get(url),
     rateLimit: () => null,
   });
+  it.each([5000, 8])('reports progress that never goes back, and only for lists it requests (quota %i)', async (remaining) => {
+    server.use(...githubHandlers({ id: 1, login: 'big', followers: makeUsers(1, 650), following: makeUsers(5000, 320), repos: [], remaining }));
+    const shares: number[] = [];
+    let last: Extract<AnalysisProgress, { stage: 'lists' }> | null = null;
+    await analyzeProfile(createGithubClient({ token: '' }), 'big', {
+      onProgress: (progress) => {
+        if (progress.stage !== 'lists') return;
+        last = progress;
+        const all = Object.values(progress.pages);
+        shares.push(all.reduce((sum, page) => sum + page.done, 0) / all.reduce((sum, page) => sum + page.total, 0));
+      },
+    });
+    expect(shares).toEqual([...shares].sort((a, b) => a - b));
+    expect(shares.at(-1)).toBe(1);
+    expect(last).toMatchObject({ pages: { following: remaining === 8 ? { done: 0, total: 0 } : { done: 4, total: 4 } } });
+  });
+
   it('drops users repeated because the list shifted between pages', async () => {
     const result = await fetchAllPages(
       fake((url) =>

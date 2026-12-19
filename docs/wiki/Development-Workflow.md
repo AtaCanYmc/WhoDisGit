@@ -23,7 +23,7 @@ This page traces a change from branch to production and points to the commands a
 | Local edit | `npm run test:coverage` | 80 percent overall thresholds and 90 percent branch coverage in `src/domain` |
 | Local edit | `npm run build` | `tsc` and Vite production build with CSP injection |
 | Local gate and pre-commit | `npm run ci` | Type-check, lint, coverage tests and build |
-| Browser | `npm run test:e2e` | Playwright against fresh production preview on port 4179, desktop and mobile Chromium |
+| Browser | `npm run test:e2e` | Playwright against fresh production preview on port 4179, Chromium, WebKit and Firefox |
 | CI `lint-and-build` | `.github/workflows/ci.yml` | The steps above on Node 22, 24 and 26, plus `npm audit --audit-level=high` and the relative Markdown link check on Node 24 |
 | CI `e2e` | `.github/workflows/ci.yml` | Playwright with axe checks, CSP violation and unexpected host failures |
 | Deploy | `.github/workflows/deploy.yml` | Build and publish `dist/` to GitHub Pages |

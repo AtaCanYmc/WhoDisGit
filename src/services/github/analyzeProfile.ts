@@ -36,10 +36,12 @@ export async function analyzeProfile(
   const expected = { followers: profile.followers, following: profile.following, repos: profile.public_repos };
   const quota = client.rateLimit();
   const plan = planRequests(expected, quota?.remaining ?? null);
+  // Only pages that will be requested. A list without enough quota must not look as if it were loading.
+  const requested = (name: DatasetName, total = plan[name].requiredPages): number => Math.min(total, plan[name].allowedPages);
   const pages: Record<DatasetName, PageProgress> = {
-    followers: { done: 0, total: plan.followers.requiredPages },
-    following: { done: 0, total: plan.following.requiredPages },
-    repos: { done: 0, total: plan.repos.requiredPages },
+    followers: { done: 0, total: requested('followers') },
+    following: { done: 0, total: requested('following') },
+    repos: { done: 0, total: requested('repos') },
   };
   let rateLimitResetAt: number | null = null;
   const report = (waitingMs: number | null = null): void => onProgress?.({ stage: 'lists', pages: { ...pages }, expected, waitingMs });
@@ -59,7 +61,7 @@ export async function analyzeProfile(
         signal,
         onWait: report,
         onPage: (progress) => {
-          pages[name] = progress;
+          pages[name] = { done: progress.done, total: requested(name, progress.total) };
           report();
         },
       });

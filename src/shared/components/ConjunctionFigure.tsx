@@ -58,7 +58,7 @@ export const ConjunctionMarks = memo(function ConjunctionMarks({ plan, highlight
   const { regions, followers, following, width, height } = plan;
   const paths = useMemo(() => ({ fans: markPath('fans', regions.fans), mutual: markPath('mutual', regions.mutual), following: markPath('following', regions.following) }), [regions]);
   const start = onArrived ? startApart(plan) : null;
-  const fade = (region: Region): string => `transition-opacity duration-200 motion-reduce:transition-none ${highlight && !highlight.includes(region) ? 'opacity-15' : ''}`;
+  const fade = (region: Region): string => `transition-opacity ${highlight && !highlight.includes(region) ? 'opacity-15' : ''}`;
 
   // While apart, an account on both lists has a mark in each disc. The two meet where the solid mark appears.
   const side = (name: 'fans' | 'following', disc: Disc, direction: 1 | -1): React.ReactElement => (

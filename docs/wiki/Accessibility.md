@@ -27,6 +27,9 @@ The account list is the accessible version of the figure, not a fallback. On pho
 | After U1 | Axe in 31 states, no issues. Lighthouse accessibility 100. No sideways scrolling from 320 to 2560 px. Smallest target 24 px or more. Color pairs tested in CI. Forced colors in Chromium emulation |
 | After U2 | Axe in 53 states, no issues. Lighthouse accessibility 100 for landing. No text wider than its box at 320 px in five languages. Focus moves after opening or leaving the demo. Figure has a text description with three counts |
 | After U3 | Axe in 79 states, no issues, also in every view and Settings, two themes and two screen sizes. Lighthouse accessibility 100 for landing and demo. No sideways scrolling at 320 px in four views and five languages. Focus after analysis moves to the profile heading `h1`. Long lists report position and list size. Repository table uses real headers and `aria-sort`; phone layout keeps table roles. Forced colors checked |
+| After U7 (not yet released) | Text at 200 percent in 275 layouts and wider text spacing, nothing cut off. The account list scrolls in its own area on desktop and keeps keyboard order |
+| After U6 (not yet released) | Axe in 85 states, no issues, and in every view in Chromium, WebKit and Firefox. Targets of at least 24 px in 1,275 layouts, 40 px in lists. The installed app may be turned |
+| After U5 (not yet released) | Axe in 85 states, no issues. No motion at all with reduced motion, tested. One status message at the start and one at the end of an analysis. Copied names and deleted data are announced |
 | After U4 | Axe in 83 states, no issues. Figure, selection, pan, reduced motion and forced colors as above |
 
 The automated test in `e2e/app.spec.ts` runs axe against WCAG 2.1 A and AA and also fails on page errors, CSP violations and unexpected network hosts. It loads the production build.
@@ -35,11 +38,11 @@ The automated test in `e2e/app.spec.ts` runs axe against WCAG 2.1 A and AA and a
 
 - VoiceOver, NVDA, TalkBack or any other screen reader.
 - Real phones. Performance and touch behavior were tested only in emulated or slowed-CPU environments.
-- Safari and Firefox. Browser tests run Chromium desktop and mobile.
-- Forced colors in a real Windows high-contrast theme, and 200 percent text zoom.
+- Safari on a real device. Browser tests run in Chromium, WebKit (the engine of Safari) and Firefox, and Safari was checked by hand in the iPhone simulator.
+- Forced colors in a real Windows high-contrast theme.
 - Testing with people with disabilities.
 
-These are listed as open risks in the design roadmap, with browser and mobile work in U6 and the full accessibility review in U7.
+These are listed as open risks in the design roadmap, with checks on real phones open from U6 and the full accessibility review in U7.
 
 ## Lighthouse is not conformance
 

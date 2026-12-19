@@ -91,7 +91,7 @@ Neighboring categories were checked for protan, deutan and tritan vision and for
 
 The design evidence folder contains captures of the figure range, including small and large profiles up to 28,000 accounts, incomplete data, and the comparison sequence: `docs/design/evidence/figure-range.webp`, `u4-range-small.webp`, `u4-range-large.webp`, `u4-comparison.webp` and `u4-comparison.webm`.
 
-The isolated files in `docs/design/prototypes/` are design prototypes, not shipped features. The app's current figure is implemented from `src/domain/conjunction.ts` and `src/features/network/NetworkFigure.tsx`.
+The app's current figure is implemented from `src/domain/conjunction.ts` and `src/features/network/NetworkFigure.tsx`.
 
 ## Related pages
 

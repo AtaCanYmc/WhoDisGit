@@ -42,10 +42,10 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
   const figureLabel = t.figureAlt(number(demoAnalysis.followers.fetchedCount), number(demoAnalysis.following.fetchedCount), number(counts.mutual));
 
   return (
-    <>
-      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-4 px-[clamp(1rem,4vw,4rem)] pt-6">
-        <p className="type-wide flex items-center gap-3 text-heading font-semibold">
-          <BrandSymbol className="size-9 shrink-0 max-[359px]:hidden" />
+    <div className="relative">
+      <header className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-[clamp(1rem,4vw,4rem)] pt-6">
+        <p className="type-wide flex items-center gap-3 text-heading font-semibold [view-transition-name:brand]">
+          <BrandSymbol className="size-9 shrink-0 max-[22.49rem]:hidden" />
           WhoDisGit
         </p>
         <Button onClick={onOpenSettings} className="bg-canvas">
@@ -58,18 +58,18 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
           {children && <div className="relative z-10 max-w-2xl space-y-3">{children}</div>}
 
           {/* Cropped by the edge of the page on purpose. On wide screens it ends above the form. */}
-          <div className="max-wide:-mx-[clamp(1rem,4vw,4rem)] max-wide:my-6 max-wide:overflow-clip wide:absolute wide:inset-0 wide:overflow-clip">
+          <div className="max-wide:-mx-[clamp(1rem,4vw,4rem)] max-wide:my-6 max-wide:overflow-clip lying:absolute lying:inset-y-0 lying:right-[calc(-1*env(safe-area-inset-right))] lying:m-0 lying:w-[calc(46%+env(safe-area-inset-right))] wide:absolute wide:inset-0 wide:overflow-clip">
             {heroPlan && (
               <HeroFigure
                 plan={heroPlan}
                 label={figureLabel}
                 describe={(region, index) => `${accounts[region][index].login}: ${relationLabels[region]}`}
-                className="max-wide:relative max-wide:left-[7%] max-wide:w-[104%] sm:max-wide:left-[18%] sm:max-wide:w-[84%] wide:absolute wide:-right-[4vw] wide:bottom-[29rem] wide:w-[clamp(44rem,104vh,64vw)]"
+                className="max-wide:relative max-wide:left-[7%] max-wide:w-[104%] sm:max-wide:left-[18%] sm:max-wide:w-[84%] lying:left-[6%] lying:mt-18 lying:w-[110%] wide:absolute wide:-right-[4vw] wide:bottom-[29rem] wide:w-[clamp(44rem,104vh,64vw)]"
               />
             )}
           </div>
 
-          <div className="pointer-events-none relative mt-auto grid items-end gap-x-12 gap-y-6 *:pointer-events-auto wide:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+          <div className="pointer-events-none relative mt-auto grid items-end gap-x-12 gap-y-6 *:pointer-events-auto lying:mt-0 lying:w-1/2 lying:gap-y-4 wide:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
             <h1 className="type-headline type-halo text-hero wide:pointer-events-none">{t.landingTitle}</h1>
             <form
               onSubmit={(event) => {
@@ -92,7 +92,7 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
                   placeholder={t.usernamePlaceholder}
                   value={username}
                   onChange={(event) => onUsernameChange(event.target.value)}
-                  className={fieldClass}
+                  className={`${fieldClass} [view-transition-name:username]`}
                   required
                 />
               </div>
@@ -167,7 +167,7 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
           </div>
         </section>
       </main>
-    </>
+    </div>
   );
 };
 

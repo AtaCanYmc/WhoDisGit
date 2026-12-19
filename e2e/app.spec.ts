@@ -117,7 +117,7 @@ test('shows a clear error for an unknown user', async ({ page }) => {
 test('settings dialog traps focus, closes with Escape and restores focus', async ({ page }) => {
   await open(page);
   const trigger = page.getByRole('button', { name: t.settingsTitle });
-  await trigger.click();
+  await trigger.press('Enter'); // Safari does not focus a button that is clicked.
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await page.evaluate(() => Boolean(document.activeElement?.closest('dialog')))).toBe(true);
   await page.keyboard.press('Escape');
@@ -140,6 +140,7 @@ for (const theme of ['light', 'dark']) {
       expect(await scan()).toEqual([]);
     }
     await page.getByRole('button', { name: t.settingsTitle }).click();
+    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => null))));
     expect(await scan()).toEqual([]);
   });
 }
@@ -162,27 +163,49 @@ test('scrolls a long list with few elements and reaches its end', async ({ page 
   const list = page.getByRole('list', { name: t.tabFollowers });
   await expect(list.getByRole('listitem').first()).toHaveAttribute('aria-setsize', '1200');
   expect(await list.getByRole('listitem').count()).toBeLessThan(150);
+  // On wide screens the list has its own scroll area, on others it scrolls with the page.
+  const area = list.locator('..');
+  await area.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await page.evaluate(() => document.documentElement.scrollTo(0, document.documentElement.scrollHeight));
-  await expect(list.getByText('user999', { exact: true })).toBeVisible();
+  await expect(list.getByText('user999', { exact: true })).toBeInViewport();
   expect(await list.getByRole('listitem').count()).toBeLessThan(150);
 });
 
-test('walks a long list with the Tab key', async ({ page }) => {
+test('keeps the page short on wide screens, however long the list is', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, '/#/octo/network');
+  await page.getByRole('button', { name: new RegExp(`^${t.tabFollowers}`) }).click();
+  const list = page.getByRole('list', { name: t.tabFollowers });
+  await expect(list.getByRole('listitem').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2 * 900);
+
+  const area = list.locator('..');
+  await area.evaluate((element) => { element.scrollIntoView({ block: 'center' }); element.scrollTop = 30_000; });
+  await expect(list.locator('[aria-posinset="540"]')).toBeInViewport();
+  await page.getByPlaceholder(t.searchPlaceholder).fill('user');
+  await expect.poll(() => area.evaluate((element) => element.scrollTop)).toBe(0);
+  await expect(list.getByRole('listitem').first()).toBeInViewport();
+});
+
+/** In Safari the Tab key alone skips buttons and links, unless a setting is changed. */
+const tabKey = (browserName: string): string => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+
+test('walks a long list with the Tab key', async ({ page, browserName }) => {
   await open(page, '/?username=octo');
   const buttons = page.getByRole('button', { name: new RegExp(`^${t.copyUsername}`) });
   await buttons.first().focus();
-  for (let step = 0; step < 120; step++) await page.keyboard.press('Tab');
+  for (let step = 0; step < 120; step++) await page.keyboard.press(tabKey(browserName));
   const position = await page.evaluate(() => Number(document.activeElement?.closest('li')?.getAttribute('aria-posinset')));
   expect(position).toBe(41); // Three stops for each account.
   await expect(page.locator(':focus')).toBeInViewport();
 });
 
-test('does not lose focus in a list when Tab is faster than scrolling', async ({ page }) => {
+test('does not lose focus in a list when Tab is faster than scrolling', async ({ page, browserName }) => {
   await open(page, '/#demo/network');
   await page.getByRole('button', { name: new RegExp(`^${t.tabFollowers}`) }).click();
   // The demo has two stops for each account.
   await page.getByRole('button', { name: new RegExp(`^${t.copyUsername}`) }).first().focus();
-  await Promise.all(Array.from({ length: 120 }, () => page.keyboard.press('Tab')));
+  await Promise.all(Array.from({ length: 120 }, () => page.keyboard.press(tabKey(browserName))));
   expect(await page.evaluate(() => document.activeElement?.closest('li')?.getAttribute('aria-posinset'))).toBe('61');
 });
 
@@ -323,8 +346,8 @@ test.describe('network figure', () => {
     // By name, because the rows change again while the page scrolls.
     const name = await page.getByRole('button', { name: new RegExp(`^${t.showInFigure}`) }).nth(8).getAttribute('aria-label');
     const button = page.getByRole('button', { name: name!, exact: true });
-    await button.click();
-    await expect(page.getByText(t.relationFollowingShort)).toBeInViewport();
+    await button.press('Enter');
+    await expect(page.getByText(t.relationFollowingShort).last()).toBeInViewport(); // The first one is for screen readers.
     await expect(button).toBeFocused();
   });
 
@@ -382,4 +405,182 @@ test('fills the discs as pages arrive, and a cancelled or repeated search leaves
   hold = false;
   await analyze(page);
   await expect(page.getByRole('img', { name: t.networkFigureAlt(t.discFollowers('1,200'), t.discFollowing('1,200'), '600') })).toBeVisible();
+});
+
+const runningAnimations = (page: Page) => page.evaluate(() => document.getAnimations().length);
+
+test('carries the username from the start page to the workspace, and the page works meanwhile', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: t.openDemo }).first().waitFor();
+  const during = await page.evaluate(async (names) => {
+    const button = [...document.querySelectorAll('button')].find(({ textContent }) => textContent === names.demo)!;
+    const started = new Promise<void>((resolve) => {
+      const original = document.startViewTransition.bind(document);
+      document.startViewTransition = ((update: () => void) => {
+        const transition = original(update);
+        void transition.ready.then(() => resolve());
+        return transition;
+      }) as typeof document.startViewTransition;
+    });
+    button.click();
+    await started;
+    const moving = document.getAnimations().map(({ effect }) => (effect as KeyframeEffect).pseudoElement ?? '');
+    const link = [...document.querySelectorAll('nav a')].find(({ textContent }) => textContent === names.view)!;
+    const { x, y, width, height } = link.getBoundingClientRect();
+    return { moving, isReachable: document.elementFromPoint(x + width / 2, y + height / 2) === link };
+  }, { demo: t.openDemo, view: t.viewChanges });
+  expect(during.moving.some((name) => name.includes('(username)'))).toBe(true);
+  expect(during.isReachable).toBe(true);
+  await expect.poll(() => runningAnimations(page)).toBe(0);
+});
+
+test('leaves nothing behind when a page change interrupts another', async ({ page }) => {
+  await open(page);
+  for (let round = 0; round < 3; round++) {
+    await page.evaluate((name) => [...document.querySelectorAll('button')].find(({ textContent }) => textContent === name)!.click(), t.openDemo);
+    await page.locator('nav').waitFor();
+    await page.evaluate((name) => document.querySelector<HTMLElement>(`button[title="${name}"]`)!.click(), t.home);
+    await expect(page.getByRole('heading', { level: 1, name: t.landingTitle })).toBeVisible();
+  }
+  await page.goBack();
+  await expect(page.locator('nav')).toBeVisible();
+  await expect.poll(() => runningAnimations(page)).toBe(0);
+});
+
+test('zooms in steps that can be followed, and adds up quick presses', async ({ page }) => {
+  await open(page, '/#/octo/network');
+  const svg = page.locator('main svg[role="img"]');
+  await expect(page.locator('.conjoin-slide')).toHaveCount(0);
+  const width = () => svg.evaluate((element) => Number(element.getAttribute('viewBox')!.split(' ')[2]));
+  const whole = await width();
+  const widths = await page.evaluate(async (name) => {
+    const button = document.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
+    const figure = document.querySelector('main svg[role="img"]')!;
+    const seen: number[] = [];
+    button.click();
+    button.click();
+    for (let frame = 0; frame < 30; frame++) {
+      await new Promise(requestAnimationFrame);
+      seen.push(Number(figure.getAttribute('viewBox')!.split(' ')[2]));
+    }
+    return seen;
+  }, t.zoomIn);
+  expect(new Set(widths).size).toBeGreaterThan(4);
+  expect(widths).toEqual([...widths].sort((a, b) => b - a));
+  const twice = await width();
+  await page.getByRole('button', { name: t.zoomReset }).click();
+  await expect.poll(width).toBeCloseTo(whole, 3);
+  await page.getByRole('button', { name: t.zoomIn }).click();
+  await page.waitForTimeout(400);
+  expect(await width()).toBeGreaterThan(twice);
+});
+
+test('shows an account from the list even when the figure is zoomed', async ({ page }) => {
+  await open(page, '/#/octo/network');
+  const zoomIn = page.getByRole('button', { name: t.zoomIn });
+  await zoomIn.click();
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: new RegExp(`^${t.showInFigure}`) }).first().click();
+  await page.waitForTimeout(400);
+  const isInside = await page.locator('main svg[role="img"]').evaluate((svg) => {
+    const frame = svg.getBoundingClientRect();
+    const pointer = svg.querySelector('g[aria-hidden] circle')!.getBoundingClientRect();
+    return pointer.left >= frame.left && pointer.right <= frame.right && pointer.top >= frame.top && pointer.bottom <= frame.bottom;
+  });
+  expect(isInside).toBe(true);
+});
+
+test.describe('reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('covers every change', async ({ page }) => {
+    await page.addInitScript(() => {
+      const counts = { moved: 0 };
+      Object.assign(window, { counts });
+      for (const type of ['transitionrun', 'animationstart']) document.addEventListener(type, () => counts.moved++, true);
+      document.startViewTransition = () => {
+        throw new Error('Page transition despite reduced motion');
+      };
+    });
+    await open(page);
+    await analyze(page);
+    for (const group of [t.tabMutuals, t.tabFans]) await page.getByRole('button', { name: new RegExp(`^${group}`) }).click();
+    await page.getByRole('button', { name: t.zoomIn }).click();
+    for (const view of VIEWS) await page.getByRole('link', { name: view, exact: true }).click();
+    await page.getByRole('button', { name: t.settingsTitle }).click();
+    await page.keyboard.press('Escape');
+    await page.getByTitle(t.home).click();
+    await expect(page.getByRole('heading', { level: 1, name: t.landingTitle })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { counts: { moved: number } }).counts.moved)).toBe(0);
+  });
+});
+
+test.describe('touch', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test.beforeEach(({ hasTouch }) => test.skip(!hasTouch, 'Needs a touch screen.'));
+
+  test('selects an account in the figure with a tap', async ({ page }) => {
+    await open(page, '/#demo/network');
+    await page.locator('main svg[role="img"]').scrollIntoViewIfNeeded();
+    const point = (await markPoints(page, 'stroke-rel-out'))[0];
+    await page.touchscreen.tap(point.x, point.y);
+    await expect(page.getByRole('status').filter({ hasText: t.relationFollowingShort })).toBeVisible();
+  });
+
+  test('accepts the first tap after a drag, and ignores a second finger', async ({ page }) => {
+    await open(page, '/#/octo/network');
+    const svg = page.locator('main svg[role="img"]');
+    await svg.scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: t.zoomIn }).click();
+    const view = () => svg.getAttribute('viewBox');
+    const before = await view();
+    const send = (type: string, x: number, y: number, isPrimary = true) =>
+      svg.dispatchEvent(type, { clientX: x, clientY: y, buttons: 1, isPrimary, pointerId: isPrimary ? 1 : 2, pointerType: 'touch', bubbles: true });
+    await svg.evaluate((element) => { element.setPointerCapture = () => undefined; }); // Made-up pointers cannot be captured.
+    const box = (await svg.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await send('pointerdown', x, y);
+    await send('pointermove', x - 40, y - 20);
+    const dragged = await view();
+    expect(dragged).not.toBe(before);
+    await send('pointerdown', x + 90, y + 90, false);
+    await send('pointermove', x + 130, y + 120, false);
+    expect(await view()).toBe(dragged);
+    await send('pointerup', x - 40, y - 20);
+    await page.getByRole('button', { name: t.zoomReset }).click();
+    const point = (await markPoints(page, 'stroke-ink'))[100];
+    await page.touchscreen.tap(point.x, point.y);
+    await expect(page.getByRole('status').filter({ hasText: t.relationMutualText })).toBeVisible();
+  });
+
+  test('has fields that do not make Safari zoom into the page', async ({ page }) => {
+    await open(page, '/#demo/repositories');
+    await page.getByRole('button', { name: t.landingOptions }).click();
+    const sizes = await page.locator('input:not([type=checkbox]):not([type=radio]), select').evaluateAll((fields) => fields.map((field) => parseFloat(getComputedStyle(field).fontSize)));
+    expect(sizes.length).toBeGreaterThan(4);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+  });
+});
+
+test('shows the headline and the form on a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 734, height: 343 }); // iPhone 15 with the bars of Safari.
+  await open(page);
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByLabel(t.usernameLabel)).toBeInViewport({ ratio: 1 });
+  expect(await sidewaysScroll(page)).toBe(0);
+});
+
+test('shows the whole name of a selected account on a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 734, height: 343 });
+  await open(page, '/#demo/network');
+  await page.getByRole('button', { name: new RegExp(`^${t.showInFigure}`) }).first().press('Enter');
+  const name = page.locator('p.font-mono[title]').first();
+  await expect(name).toBeVisible();
+  expect(await name.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+});
+
+test('ships the license texts of third-party code and fonts', async ({ page }) => {
+  await open(page);
+  await page.getByRole('link', { name: t.licenses }).click();
+  for (const name of ['react ', 'react-dom ', 'lucide-react ', 'Archivo, font', 'Geist Mono, font']) await expect(page.locator('body')).toContainText(name);
 });

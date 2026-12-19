@@ -12,6 +12,8 @@ interface RateLimitBannerProps {
   resetTimestamp: number; // Unix timestamp in seconds
   onRetry: () => void;
   onApplyPat: (token: string) => void;
+  /** Without a result the page has nothing else to say, so the message interrupts a screen reader. */
+  isBlocking: boolean;
   /** Set when requests were left over, because the missing lists need more than that. */
   saved: SavedQuota | null;
   lang: Language;
@@ -22,6 +24,7 @@ export const RateLimitBanner: React.FC<RateLimitBannerProps> = ({
   resetTimestamp,
   onRetry,
   onApplyPat,
+  isBlocking,
   saved,
   lang,
   t
@@ -73,7 +76,7 @@ export const RateLimitBanner: React.FC<RateLimitBannerProps> = ({
   };
 
   return (
-    <Notice tone={isReset ? 'good' : 'warn'} role="alert" title={saved ? t.quotaSavedTitle : t.rateLimitCountdownTitle}>
+    <Notice tone={isReset ? 'good' : 'warn'} role={isBlocking ? 'alert' : 'status'} title={saved ? t.quotaSavedTitle : t.rateLimitCountdownTitle}>
       <div className="space-y-4">
         {saved && <p>{t.quotaSavedText(formatNumber(saved.required, lang), formatNumber(saved.available, lang))}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">

@@ -4,7 +4,7 @@
 
 ## Method
 
-Run the server in one terminal and the first script in another. The prototypes need no server.
+Run the server in one terminal and the script in another.
 
 ```bash
 npm run build && npx vite preview --port 4180 --strictPort
@@ -12,10 +12,11 @@ npm run build && npx vite preview --port 4180 --strictPort
 
 ```bash
 node docs/design/tools/capture-app.mjs /tmp/app
-node docs/design/tools/capture-prototypes.mjs /tmp/prototypes
 ```
 
-Both scripts use fictional data from `prototypes/data.js`, contact no network, and report axe issues, overflow and small targets. The prototype script measures text directly, because clipped text does not change the scroll width. Only selected images are stored in `evidence/`, as WebP.
+The script uses fictional data from `tools/demo-data.js`, contacts no network, and reports axe issues, overflow and small targets. Only selected images are stored in `evidence/`, as WebP.
+
+`npm run test:visual` compares 30 screenshots with the main branch. Both versions are built and rendered on the same computer, so no reference images are stored. Differences are in `playwright-report/visual`. In CI the job "Visual changes" fails when the look changed, also when that was intended. Look at the report, then merge.
 
 ## Critique log for U0
 
@@ -77,6 +78,48 @@ With the token options open, or with recent searches, the form is taller and cov
 | A disc with seven accounts had no room for a curved label | Straight label beside it |
 | The figure showed only one relation in color at the start, because its group was selected | All relations show until someone chooses a group |
 
+## Critique log for U5
+
+| Seen | Change |
+| :--- | :--- |
+| In the page fade, two headlines were readable on top of each other | The page changes at once, and only the username field and the name of the app move |
+| Links did not react during the page fade (found with real presses) | Same change. A browser test presses a point in the middle of the transition. |
+| The traveling "Start Analysis" button covered text and showed its label twice | It stays in place |
+| The progress bar started near 70%, then fell back to 40% (found in the recording) | The number of pages is known before the first report |
+| Lists without enough quota looked as if they were loading | They are left out of the progress |
+| The loading figure jumped when a line of text was added or removed | Room for three lines |
+| Zooming jumped, so the place was easy to lose | The view moves there |
+| "Show in figure" could mark an account outside of a zoomed figure | The view moves to it |
+| Errors had no next step | "Retry Now" for errors that can pass |
+| "failed to respond (HTTP 200)" | The status is shown only if it is an error |
+
+## Critique log for U6
+
+| Seen | Change |
+| :--- | :--- |
+| On a phone on its side, the first screen showed only a part of the figure: no headline, no field | Headline and form on the left, figure on the right |
+| In the network view on its side, the figure was 150 px high with much empty space around it | The explanation moves beside the figure |
+| The header took two of the few lines on a phone on its side | One line |
+| Repository filters were thin, rounded system controls in Safari | Own look with the same height as the other fields |
+| iPhones zoom into the page when a field with text below 16 px gets focus | 16 px on touch screens |
+| On an iPhone on its side, the cropped figure ended at the safe area with a hard edge (seen in Safari) | The page reaches under the camera, its content does not |
+| On an iPhone on its side, the name of the selected account was cut off (seen in Safari) | The whole name, with the buttons below it |
+| After dragging the zoomed figure with a finger, the next tap was ignored (found by reading the code) | Every touch starts fresh, tested. A second finger no longer moves the view. |
+| In Firefox at 150% scaling, the selected group had a line on its side, made by a shadow | A border |
+| The Turkish tab "Ağ" was 19 px wide | Larger target, same look |
+| Repository names were 19 px high targets on phones | 40 px |
+| "1 stars", "1 forks", "1 of 1 repositories" | The label comes first, then the number |
+| The reset time in errors used the language of the browser, not of the app | Language of the app |
+| "Member since" could show the wrong month, depending on the time zone | UTC, like the other dates |
+
+## Critique log for U7
+
+| Seen | Change |
+| :--- | :--- |
+| With 1,200 accounts the desktop page was about 67,000 px long, and the footer was out of reach (owner) | The list has its own scroll area of nine and a half rows. The page is about 1,600 px long. |
+| Moving the border of the list shifted phones by 1 px (found by the new comparison) | Corrected |
+| With text at 200%, the start page squeezed the form into a narrow column and put the logo on the figure | The wide layout depends on the text size |
+
 ## Open points
 
 - The name of a selected account can cover part of a disc label.
@@ -85,8 +128,7 @@ With the token options open, or with recent searches, the form is taller and cov
 - At 1920 px, body text and bar labels look small next to the headline.
 - On phones the field comes after the figure. At 390 by 844 px it is still in the first screen. At 320 by 720 px the analyze button is too.
 - The selected label can cover the curved "following" label.
-- C, "Living Cartography", keeps its crowded labels, because it is a rejected layout.
 
 ## Not verified
 
-Safari and Firefox: the browser builds on the test computer did not match the installed Playwright version. Real devices, motion at full speed on slow phones, and the prototypes in Spanish and French were not checked either.
+Safari ran in the simulator of an iPhone 17 Pro, in Turkish and the light theme, for the start page and the demo: safe areas, keyboard, tap, zoom, drag and both orientations. Real devices and motion at full speed on slow phones were not checked.

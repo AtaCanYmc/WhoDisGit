@@ -1,3 +1,5 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import type { Plugin } from 'vite';
@@ -27,9 +29,35 @@ const contentSecurityPolicy = (): Plugin => ({
   ],
 });
 
+const FONT_LICENSES = ['Archivo', 'Geist-Mono'];
+
+/** Ships the license texts of everything that is part of the build, because the licenses ask for it. */
+const thirdPartyLicenses = (): Plugin => ({
+  name: 'third-party-licenses',
+  apply: 'build',
+  generateBundle(_, bundle) {
+    const folders = new Set<string>();
+    for (const file of Object.values(bundle)) {
+      if (file.type !== 'chunk') continue;
+      for (const id of file.moduleIds) {
+        const folder = /^\0?(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(id)?.[1];
+        if (folder && existsSync(join(folder, 'package.json'))) folders.add(folder);
+      }
+    }
+    const texts = [...folders].sort().map((folder) => {
+      const { name, version, license } = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')) as Record<string, string>;
+      const file = readdirSync(folder).find((entry) => /^licen[sc]e/i.test(entry));
+      if (!file) throw new Error(`No license text found for ${name}.`);
+      return `${name} ${version} (${license})\n\n${readFileSync(join(folder, file), 'utf8').trim()}`;
+    });
+    for (const font of FONT_LICENSES) texts.push(`${font.replace('-', ' ')}, font\n\n${readFileSync(`src/assets/fonts/OFL-${font}.txt`, 'utf8').trim()}`);
+    this.emitFile({ type: 'asset', fileName: 'licenses.txt', source: `${texts.join(`\n\n${'-'.repeat(72)}\n\n`)}\n` });
+  },
+});
+
 export default defineConfig({
   base: './', // The site is served from a sub-path on GitHub Pages.
-  plugins: [react(), tailwindcss(), contentSecurityPolicy()],
+  plugins: [react(), tailwindcss(), contentSecurityPolicy(), thirdPartyLicenses()],
   server: { port: 3000, open: true },
   test: {
     environment: 'node',

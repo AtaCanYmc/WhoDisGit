@@ -35,6 +35,18 @@ The symbol has fixed proportions and never shows real data. The discs must diffe
 - **Illustration:** only drawn from data or labeled demo data. No decorative stars, planets or particles.
 - **Motion identity:** two bodies move into conjunction. See [Motion](MOTION_SPEC.md).
 
+## Files
+
+| Use | File |
+| :--- | :--- |
+| Browser tab and app icons | `public/` (SVG, and PNG where systems need it) |
+| Symbol in code | `src/shared/components/BrandSymbol.tsx` |
+| Preview for links | `public/social.png` |
+| README banner | `assets/landing-dark.webp`, `assets/landing-light.webp` |
+| Launch images with alternative texts | [Launch media](../launch/MEDIA.md) |
+
+Do not redraw the symbol, stretch it, recolor single discs or put it on a photo. Do not add a trademark sign. Show only the demo profile, never a real account.
+
 ## Voice
 
 Plain sentences, active verbs, no slogans after the headline. Say what is known, since when, and what is missing.
