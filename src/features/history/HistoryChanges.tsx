@@ -4,8 +4,9 @@ import { historyIntervals, type HistoryInterval, type ListChange } from '../../d
 import { toSimpleUser } from '../../domain/snapshots';
 import type { Language, TranslationSchema } from '../../i18n/translations';
 import { Button } from '../../shared/components/Button';
-import { formatNumber } from '../../shared/format';
+import { formatChange, formatNumber } from '../../shared/format';
 import { AccountBrowser, type AccountGroup } from '../accounts/AccountBrowser';
+import { RepositoryHistory } from './RepositoryHistory';
 
 interface HistoryChangesProps {
   observations: readonly HistoryObservation[];
@@ -26,7 +27,7 @@ function duration({ from, to }: HistoryInterval, lang: Language): string {
   return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: 0 }).format(Math.floor(value));
 }
 
-/** Who was added and removed between two observations, and a timeline to choose them from. */
+/** Accounts and repositories that changed between two observations, and a timeline to choose them from. */
 export function HistoryChanges({ observations, baselineId, login, lang, t }: HistoryChangesProps) {
   const intervals = useMemo(() => historyIntervals(observations, baselineId), [observations, baselineId]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -52,11 +53,14 @@ export function HistoryChanges({ observations, baselineId, login, lang, t }: His
     ];
   }, [selected, t]);
 
-  const summary = (label: string, change: ListChange) => (
+  const summary = (label: string, change: string | null) => (
     <span className="whitespace-nowrap">
-      {label}: {change ? <span className="type-data font-semibold text-ink">+{formatNumber(change.added.length, lang)} −{formatNumber(change.removed.length, lang)}</span> : t.unknown}
+      {label}: {change === null ? t.unknown : <span className="type-data font-semibold text-ink">{change}</span>}
     </span>
   );
+
+  const listSummary = (change: ListChange): string | null => change && `+${formatNumber(change.added.length, lang)} −${formatNumber(change.removed.length, lang)}`;
+  const starsOf = ({ repos }: HistoryInterval): string | null => (repos?.stars == null ? null : formatChange(repos.stars, lang));
 
   return (
     <section className="space-y-6 border-t border-line pt-6">
@@ -82,8 +86,9 @@ export function HistoryChanges({ observations, baselineId, login, lang, t }: His
                       <span className="font-normal text-muted">({duration(interval, lang)})</span>
                     </span>
                     <span className="flex flex-wrap gap-x-5 font-normal text-muted">
-                      {summary(t.metricFollowers, interval.followers)}
-                      {summary(t.metricFollowing, interval.following)}
+                      {summary(t.metricFollowers, listSummary(interval.followers))}
+                      {summary(t.metricFollowing, listSummary(interval.following))}
+                      {summary(t.columnStars, starsOf(interval))}
                     </span>
                   </button>
                 </li>
@@ -94,6 +99,7 @@ export function HistoryChanges({ observations, baselineId, login, lang, t }: His
           <AccountBrowser title={`${t.historyChangesTitle}: ${dateOf(selected.from)} – ${dateOf(selected.to)}`} groups={groups} login={login} selectedId={groupId} onSelect={setGroupId} lang={lang} t={t}>
             {(!selected.followers || !selected.following) && <p className="text-small text-warn">{t.historyChangesUnknown}</p>}
           </AccountBrowser>
+          <RepositoryHistory changes={selected.repos} login={login} lang={lang} t={t} />
         </>
       )}
     </section>

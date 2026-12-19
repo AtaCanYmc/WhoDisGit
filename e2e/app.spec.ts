@@ -160,7 +160,9 @@ test('shows what changed between two observations, on a narrow screen and with t
       store.getAll().onsuccess = ({ target }) => {
         const [record] = (target as IDBRequest).result;
         const items = [...record.followers.items.slice(1), { id: 987654, login: 'left-long-ago' }];
-        store.put({ ...record, captureId: 'earlier', capturedAt: new Date(Date.parse(record.capturedAt) - 7 * 86_400_000).toISOString(), followers: { ...record.followers, items } });
+        const [repo, ...others] = record.repos.items;
+        const repos = { ...record.repos, items: [{ ...repo, name: 'a-much-longer-repository-name-from-before', stars: repo.stars + 2 }, ...others] };
+        store.put({ ...record, repos, captureId: 'earlier', capturedAt: new Date(Date.parse(record.capturedAt) - 7 * 86_400_000).toISOString(), followers: { ...record.followers, items } });
       };
       transaction.oncomplete = () => { request.result.close(); resolve(); };
       transaction.onerror = () => reject(transaction.error);
@@ -171,6 +173,11 @@ test('shows what changed between two observations, on a narrow screen and with t
   await expect(timeline).toHaveCount(1);
   await expect(timeline).toContainText('(7 days)');
   await expect(timeline).toContainText(`${t.metricFollowers}: +1 −1`);
+  await expect(timeline).toContainText(`${t.columnStars}: −2`);
+  const repository = page.getByRole('list', { name: t.historyRepoTitle }).getByRole('listitem');
+  await expect(repository).toHaveCount(1);
+  await expect(repository).toContainText(t.historyRepoRenamed('a-much-longer-repository-name-from-before'));
+  await expect(repository).toContainText('(−2)');
   await page.getByRole('group', { name: new RegExp(`^${t.historyChangesTitle}`) }).getByRole('button', { name: t.snapshotTabLost }).press('Enter');
   await expect(page.getByRole('list', { name: t.snapshotTabLost }).getByText('left-long-ago')).toBeVisible();
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
