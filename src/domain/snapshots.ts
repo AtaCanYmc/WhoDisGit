@@ -14,6 +14,8 @@ export interface NetworkSnapshot {
   capturedAt: string;
   /** Legacy baselines never recorded whether every page had been fetched. */
   completeness: 'complete' | 'unknown';
+  /** Added to v2 after strict count verification was introduced. */
+  verifiedCounts?: true;
   followers: Identity[];
   following: Identity[];
 }
@@ -53,6 +55,7 @@ export function createSnapshot(
     login: profile.login,
     capturedAt: followers.collectedAt,
     completeness: 'complete',
+    verifiedCounts: true,
     followers: followers.items.map(toIdentity),
     following: following.items.map(toIdentity),
   };
@@ -65,7 +68,7 @@ export function diffSnapshot(previous: NetworkSnapshot, followers: Dataset<Githu
     previousCapturedAt: previous.capturedAt,
     newFollowers: difference(followers.items, previous.followers),
     lostFollowers: difference(previous.followers, followers.items).map(toSimpleUser),
-    baselineVerified: previous.completeness === 'complete',
+    baselineVerified: previous.completeness === 'complete' && previous.verifiedCounts === true,
   };
 }
 
@@ -100,7 +103,7 @@ export function parseSnapshot(value: unknown): NetworkSnapshot | null {
   const followers = parseIdentities(value.followers);
   const following = parseIdentities(value.following);
   if (!capturedAt || !followers || !following) return null;
-  return { version: SNAPSHOT_VERSION, userId, login: value.login, capturedAt, completeness, followers, following };
+  return { version: SNAPSHOT_VERSION, userId, login: value.login, capturedAt, completeness, followers, following, ...(value.verifiedCounts === true && completeness === 'complete' ? { verifiedCounts: true as const } : {}) };
 }
 
 /** Converts the unversioned 1.x baseline ({ timestamp, username, followers, following }). */

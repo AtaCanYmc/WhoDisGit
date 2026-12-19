@@ -6,7 +6,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 
 | PR | IDs | Small change and verification |
 | --- | --- | --- |
-| 01 | F01 | Add confidence predicate and counter discrepancy fixtures. Show impossible absence and lower bounds correctly in network figure/lists and legacy baseline diff. |
+| 01 ✓ | F01 | Add confidence predicate and counter discrepancy fixtures. Show impossible absence and lower bounds correctly in network figure/lists and legacy baseline diff. |
 | 02 | F01 | Normalize optional numbers/booleans/dates, avoid creation-year fallback to updated date, update raw/report nulls and test row export compatibility. |
 | 03 | F02 | Extract shared session request accounting from client/budget; fixture concurrent consumers, resets, primary/secondary budgets and abort. |
 | 04 | F02 | Add opt-in lazy dataset loader for selected repos, isolated result state and stale-request protection; verify existing analysis unchanged. |
@@ -48,6 +48,10 @@ Each PR should include targeted tests from the catalog, documentation for change
 | 40 | C03,G03 | Prototype bounded degree/clustering and topic similarity, seeded fixture and usefulness study; split production graph/community and recommendations if approved. |
 | 41 | G08 | Prototype robust delta threshold using observation intervals; false-positive and sparse data fixtures. |
 | 42 | G09 | Prototype deterministic local summaries; evaluate optional external provider only under separate privacy/consent decision. Test injection and redaction. |
+
+## Implementation progress
+
+- PR01 complete locally. Strict count confidence, raw provenance, conservative legacy baseline handling, 356 tests and full CI passed. Browser verification remains pending.
 
 ## Milestone release checkpoints
 

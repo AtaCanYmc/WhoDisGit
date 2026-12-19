@@ -24,10 +24,13 @@ Tokens are never stored. A token saved by an older release under `whodisgit_pat`
   "login": "octocat",
   "capturedAt": "2026-12-19T10:00:00.000Z",
   "completeness": "complete",
+  "verifiedCounts": true,
   "followers": [{ "id": 1, "login": "mojombo" }],
   "following": []
 }
 ```
+
+New baselines carry the optional `verifiedCounts` marker. Older v2 files remain readable, but their completeness is unverified and new-follower claims are withheld until a new verified baseline is captured.
 
 There is one baseline per account. It changes only when the user updates it.
 

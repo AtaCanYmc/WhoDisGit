@@ -87,6 +87,11 @@ Current foundation is substantial: static client-only analysis, paginated and bu
 
 Audit evidence: `src/domain/dataset.ts`, `src/services/github/schema.ts`, `src/domain/analytics.ts`, `src/features/settings/LocalDataSection.tsx`, `src/features/history/compareWithBaseline.ts`, `src/features/profile/ContributionChart.tsx`, `src/app/route.ts` and the catalog. Local Vitest verification: 353 tests in 18 files passed. Desktop Playwright verification was attempted, but the sandbox denied the local preview server port (EPERM on ::1:4179). Public deployment could not be reached via web fetch or shell DNS, so production behavior remains unverified. The UI audit uses the source, existing browser tests and recorded design evidence.
 
+## Implementation progress
+
+- [x] P0 PR01 — strict count confidence, verified absence claims and conservative baseline comparison (356 tests and CI passed).
+- [ ] P0 PR02–PR08 — normalization, quotas, lazy loading, accessibility review and local history foundation.
+
 ## Prioritized milestones
 
 The feature catalog is the authoritative per-feature specification. Each milestone delivers independently valuable functionality; optional enrichments remain lazy. Release Please assigns versions.

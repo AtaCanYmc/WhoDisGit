@@ -211,7 +211,7 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
   };
 
   const number = (value: number): string => formatNumber(value, lang);
-  const count = (list: typeof analysis.followers): number => (isComplete(list) ? list.items.length : (list.expectedCount ?? list.items.length));
+  const count = (list: typeof analysis.followers): number => (isComplete(list) ? list.items.length : Math.max(list.expectedCount ?? 0, list.items.length));
   const followerText = t.discFollowers(number(count(analysis.followers)));
   const followingText = t.discFollowing(number(count(analysis.following)));
   const isApart = 'marks' in plan;

@@ -25,6 +25,7 @@ export const ChangesView: React.FC<ChangesViewProps> = ({ history: { diff, basel
 
   const date = new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date(diff.previousCapturedAt));
   const hasChanges = diff.newFollowers.length > 0 || diff.lostFollowers.length > 0;
+  const showGroups = hasChanges || !diff.baselineVerified;
   const isSaved = baseline === 'saved';
   const about = (
     <div className="space-y-4 text-small">
@@ -42,8 +43,8 @@ export const ChangesView: React.FC<ChangesViewProps> = ({ history: { diff, basel
 
   return (
     <div className="space-y-8">
-      <h2 className="type-headline text-title">{hasChanges ? t.changesSince(date) : t.changesNone(date)}</h2>
-      {hasChanges ? (
+      <h2 className="type-headline text-title">{!diff.baselineVerified ? t.viewChanges : hasChanges ? t.changesSince(date) : t.changesNone(date)}</h2>
+      {showGroups ? (
         <AccountBrowser
           title={t.viewChanges}
           login={login}
@@ -52,8 +53,8 @@ export const ChangesView: React.FC<ChangesViewProps> = ({ history: { diff, basel
           lang={lang}
           t={t}
           groups={[
-            { id: 'no-longer-following', label: t.snapshotTabLost, users: diff.lostFollowers, isComplete: true },
-            { id: 'new-followers', label: t.snapshotTabGained, users: diff.newFollowers, isComplete: true },
+            { id: 'no-longer-following', label: t.snapshotTabLost, users: diff.lostFollowers, isComplete: diff.baselineVerified },
+            { id: 'new-followers', label: t.snapshotTabGained, users: diff.baselineVerified ? diff.newFollowers : null, isComplete: diff.baselineVerified },
           ]}
         >
           {about}
