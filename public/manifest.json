@@ -1,7 +1,7 @@
 {
   "name": "WhoDisGit: GitHub Relationship and Repository Explorer",
   "short_name": "WhoDisGit",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "See who follows you back on GitHub, who does not, and what your repositories add up to. Runs in your browser.",
   "start_url": "./",
   "scope": "./",
