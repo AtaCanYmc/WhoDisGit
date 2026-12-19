@@ -228,6 +228,17 @@ test('never sends the username of an address to the host', async ({ page }) => {
   expect(toHost.join()).not.toContain('octo');
 });
 
+test('shows the demo from the first paint, so that the footer does not jump', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Runs after every change of the page and before it is painted.
+    new MutationObserver(() => {
+      if (document.querySelector('main') && !document.querySelector('h1')) document.documentElement.dataset.wasEmpty = 'true';
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await open(page, '/#demo/network');
+  expect(await page.evaluate(() => document.documentElement.dataset.wasEmpty)).toBeUndefined();
+});
+
 test('opens the demo without a request and stores nothing about it', async ({ page, requests }) => {
   await open(page);
   await expect(page.getByRole('heading', { level: 1, name: t.landingTitle })).toBeVisible();

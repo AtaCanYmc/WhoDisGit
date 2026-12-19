@@ -36,6 +36,7 @@ for (const lang of ['tr', 'es', 'de', 'fr']) {
 test('settings', async ({ page }) => {
   await open(page, '', 'dark');
   await page.getByRole('button', { name: 'Settings' }).first().click();
-  await page.getByRole('dialog').waitFor();
+  // The version changes with every release.
+  await page.getByRole('dialog').getByText(/\(v[\d.]+\)/).evaluate((element) => { element.textContent = element.textContent!.replace(/v[\d.]+/, 'v0'); });
   await compare(page, 'settings', false);
 });
