@@ -83,4 +83,5 @@ Each operation is one transaction. The list is read again afterwards, because an
 - **Intervals:** from the pinned observation to the newest one, or from the oldest one when nothing is pinned, and every step from one observation to the next.
 - **Both directions:** followers and followed accounts, added and removed, matched by numeric ID.
 - **Coverage:** a list is compared only when it is verified in both observations. Otherwise its changes are unknown and not zero. The other list can still be compared.
+- **Repositories:** matched by ID only, because names change and can be reused (`domain/repositoryChanges.ts`). Star and fork changes are net differences. Counts of a repository in both observations are compared even when a list is not verified. A repository is new or gone only when the list without it is verified. Totals need two verified lists and count only repositories in both. Observations copied from an older baseline have no repositories.
 - **Meaning:** a change happened at some time between the two observations. A change that was undone in between is not visible.

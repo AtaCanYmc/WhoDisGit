@@ -16,7 +16,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 | [08 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/79) | F03,A01 | Integrate history consent and capture lifecycle, add local data deletion across stores; test disabled storage, demo and multi-tab. |
 | [09 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/82) | A01 | Add history management list, pinned baseline, retention and account/date deletion; keyboard/mobile and back-link regressions. |
 | [10 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/84) | A02 | Implement verified two-boundary follower and following deltas, observed interval semantics, timeline/list rendering. |
-| 11 | A03 | Capture and compare per-repository counts/inventory by stable ID, test renamed/deleted repos and partial. |
+| [11 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/85) | A03 | Capture and compare per-repository counts/inventory by stable ID, test renamed/deleted repos and partial. |
 | 12 | A04 | Add date selector, comparable daily/weekly/monthly series, gap/zero-denominator cases; accessible chart table. |
 | 13 | B01 | Extend existing Profile to overview with dated counts, growth links and uncertainty, retain existing route. |
 | 14 | B02,B03 | Add public checklist/badges and explicit ranking selectors, validate partial and optional fields. |
@@ -69,6 +69,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR09 complete locally. Observation list in Changes with pinned baseline, deletion by date, newest-N retention and whole-account deletion, and an account list in Settings. A capture copies the fixed baseline only for a new account, so deleted observations stay deleted. 425 unit/integration tests, 289 browser checks passed. The first JavaScript file is at 102.0 of 105 KB, mostly from the texts of five languages, which are all loaded at the start. The next entry solves this.
 - Language loading, inserted between PR09 and PR10: only the active language is loaded. First JavaScript 82.7 KB with Turkish, up to 89.1 KB with another language. 425 unit/integration tests and 309 browser checks passed.
 - PR10 complete locally. Changes view compares the baseline with the newest observation and each observation with the next one, for followers and followed accounts. Unverified lists give unknown. 435 unit/integration tests and 314 browser checks passed. Also fixed a lost keyboard focus after deleting observations (PR09). Choosing any two dates and growth remain PR12 (A04).
+- PR11 complete locally. Repositories are matched by ID between observations: net star and fork changes, new, renamed and no longer listed. 440 unit/integration tests and 314 browser checks passed. The results file is at 14.4 of 15 KB, so PR12 should load the history view separately.
 - Review branch rebased onto released 1.5.0. Final Lighthouse gates passed; 28 of 30 visual comparisons matched, with the two intended Settings differences inspected for desktop and phone.
 
 ## Milestone release checkpoints
