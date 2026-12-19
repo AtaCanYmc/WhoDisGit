@@ -13,6 +13,16 @@ describe('parseReadme', () => {
     expect(parseReadme(readme(''))).toEqual({ bytes: 0, outline: { headings: 0, codeBlocks: 0 } });
   });
 
+  it('counts underlined headings, but no rules, lists, tables or metadata', () => {
+    const headingsOf = (text: string) => parseReadme(readme(text)).outline?.headings;
+    expect(headingsOf('Overview\n========\n\nUsage\n-----\n')).toBe(2);
+    expect(headingsOf('Two lines\nof text\n---\n---\n')).toBe(1);
+    expect(headingsOf('text\n\n---\n\n- item\n---\n> quote\n---\n1. one\n---\n| a |\n---\n# Title\n---\n')).toBe(1);
+    expect(headingsOf('```\nUsage\n-----\n```\n---\n')).toBe(0);
+    expect(headingsOf('    code\n---\n')).toBe(0);
+    expect(headingsOf('---\ntitle: x\n---\nReal\n===\n')).toBe(1);
+  });
+
   it('returns only counts for hostile markup', () => {
     const facts = parseReadme(readme('# <img src=x onerror=alert(1)>\n<script>alert(1)</script>\n[x](javascript:alert(1))'));
     expect(facts.outline).toEqual({ headings: 1, codeBlocks: 0 });
