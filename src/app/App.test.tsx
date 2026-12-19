@@ -741,12 +741,17 @@ describe('explicit observation history', () => {
     const { historyObservation, writeHistory } = await import('../storage/historyOperations');
     const { demoAnalysis } = await import('../features/demo/demoProfile');
     const { createDataset } = await import('../domain/dataset');
-    const at = (day: string, followerIds: number[], followingIds: number[], isComplete = true) => {
+    const at = (day: string, followerIds: number[], followingIds: number[], isComplete = true, repos = demoAnalysis.repos.items) => {
       const collectedAt = `2026-11-${day}T12:00:00.000Z`;
       const list = (ids: number[], reachedEnd = true) => createDataset({ items: ids.map((id) => makeUser(id)), reachedEnd, expectedCount: ids.length, collectedAt });
-      return historyObservation({ ...demoAnalysis, profile: { ...demoAnalysis.profile, id: 9, login: 'octo' }, profileCollectedAt: collectedAt, followers: list(followerIds, isComplete), following: list(followingIds), repos: { ...demoAnalysis.repos, collectedAt } });
+      return historyObservation({ ...demoAnalysis, profile: { ...demoAnalysis.profile, id: 9, login: 'octo' }, profileCollectedAt: collectedAt, followers: list(followerIds, isComplete), following: list(followingIds), repos: createDataset({ items: repos, reachedEnd: true, expectedCount: repos.length, collectedAt }) });
     };
-    const observations = [at('01', [1, 2], [5]), at('10', [1], [5], false), at('20', [2, 3], [6])];
+    const [first, second, third] = demoAnalysis.repos.items;
+    const observations = [
+      at('01', [1, 2], [5], true, [first, second]),
+      at('10', [1], [5], false, [first, second]),
+      at('20', [2, 3], [6], true, [{ ...first, name: 'new-name', stargazers_count: first.stargazers_count + 3 }, third]),
+    ];
     await writeHistory({ observations, baselines: [{ subjectId: 9, captureId: observations[0].captureId }] });
     serve(octo);
     render(<App />);
@@ -763,6 +768,17 @@ describe('explicit observation history', () => {
       await choose(label);
       expect(networkList(label)).toEqual([login]);
     }
+
+    expect(sinceBaseline).toHaveTextContent(`${t.columnStars}: +3`);
+    const repositories = within(screen.getByRole('list', { name: t.historyRepoTitle })).getAllByRole('listitem').map(({ textContent }) => textContent);
+    expect(repositories).toHaveLength(3);
+    expect(repositories[0]).toContain(`${third.name}${t.historyRepoNew}`);
+    expect(repositories[1]).toContain(`${second.name}${t.historyRepoGone}`);
+    expect(repositories[2]).toContain(`new-name${t.historyRepoRenamed(first.name)}`);
+    expect(repositories[2]).toContain('(+3)');
+
+    await user.click(within(timeline).getAllByRole('button')[2]);
+    expect(screen.getByText(t.historyRepoNone)).toBeInTheDocument();
 
     await user.click(incomplete);
     expect(incomplete).toHaveTextContent(`${t.metricFollowers}: ${t.unknown}`);

@@ -1,4 +1,5 @@
 import type { GithubRepo, GithubSimpleUser } from '../../types/github';
+import type { RepositoryChange } from '../../domain/repositoryChanges';
 import type { Column } from './formats';
 
 export const USER_COLUMNS: Column<GithubSimpleUser>[] = [
@@ -19,4 +20,16 @@ export const REPO_COLUMNS: Column<GithubRepo>[] = [
   { header: 'URL', key: 'html_url', value: (repo) => repo.html_url, link: true },
   { header: 'Created At', key: 'created_at', value: (repo) => repo.created_at, omitFromMarkdown: true },
   { header: 'Updated At', key: 'updated_at', value: (repo) => repo.updated_at, omitFromMarkdown: true },
+];
+
+export const REPO_CHANGE_COLUMNS: Column<RepositoryChange>[] = [
+  { header: 'Name', key: 'name', value: ({ before, after }) => (after ?? before)!.name },
+  { header: 'Previous Name', key: 'previous_name', value: ({ before, after }) => (before && after && before.name !== after.name ? before.name : null) },
+  { header: 'Status', key: 'status', value: ({ before, after }) => (!before ? 'new' : after ? 'changed' : 'gone') },
+  { header: 'Stars Before', key: 'stars_before', value: ({ before }) => before?.stars },
+  { header: 'Stars After', key: 'stars_after', value: ({ after }) => after?.stars },
+  { header: 'Stars Change', key: 'stars_change', value: ({ stars }) => stars },
+  { header: 'Forks Before', key: 'forks_before', value: ({ before }) => before?.forks },
+  { header: 'Forks After', key: 'forks_after', value: ({ after }) => after?.forks },
+  { header: 'Forks Change', key: 'forks_change', value: ({ forks }) => forks },
 ];

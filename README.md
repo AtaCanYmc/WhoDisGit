@@ -78,7 +78,7 @@ The screenshots show the fictional demo profile.
 - **Long lists**: Only the rows near the screen are rendered. Tested with 10,000 accounts.
 - **Exports**: CSV, JSON, Markdown and NDJSON, protected against spreadsheet formula injection.
 - **Identity card**: A picture of a profile as PNG or SVG, made in your browser. You choose what it shows.
-- **Local observation history**: Save dated public network and repository observations explicitly in Changes. History is stored in IndexedDB, can be exported or restored through Settings, can be deleted by date or account, shows who was added and removed between observations, and accumulates from the time you save it.
+- **Local observation history**: Save dated public network and repository observations explicitly in Changes. History is stored in IndexedDB, can be exported or restored through Settings, can be deleted by date or account, shows which accounts, stars, forks and repositories changed between observations, and accumulates from the time you save it.
 - **Local data control**: Export, import or delete everything the app has stored.
 - **Accessible**: Keyboard operation, announced list sizes, and automated axe checks in every view. Tests with screen readers are [still open](docs/design/ACCESSIBILITY.md).
 - **Five languages and two themes**: Turkish, English, Spanish, German and French, in dark and light.

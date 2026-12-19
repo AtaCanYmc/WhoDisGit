@@ -1,5 +1,6 @@
 import { newestFirst, type HistoryDataset, type HistoryObservation } from './history';
 import { difference, type Identity } from './relationships';
+import { compareRepositories, type RepositoryChanges } from './repositoryChanges';
 
 /** Null when one of the two lists cannot prove who is missing from it. */
 export type ListChange = { added: Identity[]; removed: Identity[] } | null;
@@ -11,6 +12,7 @@ export interface HistoryInterval {
   to: HistoryObservation;
   followers: ListChange;
   following: ListChange;
+  repos: RepositoryChanges | null;
 }
 
 const isVerified = (list: HistoryDataset<Identity>): boolean => list.confidence === 'verified';
@@ -33,6 +35,7 @@ export function historyIntervals(observations: readonly HistoryObservation[], ba
     to,
     followers: compareLists(from.followers, to.followers),
     following: compareLists(from.following, to.following),
+    repos: compareRepositories(from.repos, to.repos),
   });
 
   const steps = sorted.slice(1).map((from, index) => between('step', from, sorted[index]));

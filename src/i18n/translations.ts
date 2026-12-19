@@ -164,6 +164,13 @@ export interface TranslationSchema {
   historyChangesUnknown: string;
   historyNeedsTwo: string;
   historyShowAll: (count: string) => string;
+  historyRepoTitle: string;
+  historyRepoExplain: string;
+  historyRepoNew: string;
+  historyRepoGone: string;
+  historyRepoNone: string;
+  historyRepoMissing: string;
+  historyRepoRenamed: (name: string) => string;
   historyPin: string;
   historyDelete: string;
   historyDeleteTitle: string;
