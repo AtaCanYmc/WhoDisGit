@@ -83,7 +83,7 @@ WhoDisGit adheres to the [Conventional Commits](https://www.conventionalcommits.
 ## Code Quality Standards
 
 1. **TypeScript Rigor**: Maintain strict typing. Avoid `any`. Define interfaces and shared data contracts in `src/types/github.ts`.
-2. **Internationalization (i18n)**: Every user-facing label or status message must be defined across all 5 supported locales (`en`, `tr`, `es`, `de`, `fr`) in `src/i18n/translations.ts`.
+2. **Internationalization (i18n)**: Every user-facing label or status message must be defined across all 5 supported locales (`en`, `tr`, `es`, `de`, `fr`) in `src/i18n/locales/`.
 3. **Theme Compatibility**: Ensure styling behaves consistently across both light mode and dark mode classes (`dark:` modifier) using Tailwind CSS v4 variables.
 4. **Tests**: Cover new behavior and bug fixes. See the [testing guide](docs/TESTING.md).
 5. **Layers**: Follow the [architecture](docs/ARCHITECTURE.md). UI code must not call `fetch` or `localStorage` directly.

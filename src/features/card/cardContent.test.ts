@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDataset } from '../../domain/dataset';
-import { translations } from '../../i18n/translations';
+import { translations } from '../../test/translations';
 import type { Analysis } from '../../services/github/analyzeProfile';
 import { cardText } from '../../shared/export/card';
 import { makeRepo, makeUsers } from '../../test/fakeGithub';

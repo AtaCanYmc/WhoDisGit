@@ -95,7 +95,7 @@ All third-party workflow actions are pinned to full commit SHAs with readable ve
 - Do not hand-edit versions, tags, release pull request branches or `x-release-please-version` markers.
 - Keep generated artifacts such as `dist/`, `coverage/` and test results out of commits.
 - Do not commit tokens, credentials, private account data, real follower exports or personal information.
-- User-facing strings belong in `src/i18n/translations.ts` for all five locales: Turkish, English, Spanish, German and French.
+- User-facing strings belong in `src/i18n/locales/` for all five locales: Turkish, English, Spanish, German and French.
 - Pull requests that change screen behavior must respect light and dark themes and the layer rules in [Architecture](ARCHITECTURE.md).
 
 ## Security and data governance

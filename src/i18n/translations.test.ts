@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { errorText } from '../features/analysis/errorText';
 import type { AnalysisError } from '../features/analysis/useAnalysis';
-import { translations, type Language } from './translations';
+import { translations } from '../test/translations';
+import type { Language } from './translations';
 
 const languages = Object.keys(translations) as Language[];
 

@@ -42,7 +42,7 @@ Flow: `useAnalysis` runs one analysis at a time and aborts the previous one. `an
 
 ## Project rules
 
-- Every user-facing string goes in `src/i18n/translations.ts`, in all 5 locales (`tr`, `en`, `es`, `de`, `fr`). The default language is Turkish.
+- Every user-facing string goes in the schema in `src/i18n/translations.ts` and in all 5 files of `src/i18n/locales/` (`tr`, `en`, `es`, `de`, `fr`). The default language is Turkish. The app loads one language at a time: use `t`, never import a locale. Tests use `src/test/translations.ts`.
 - Style with the color and text roles from `src/index.css` (`bg-surface`, `text-muted`, `text-small`). They cover light and dark. Tailwind's own palette is removed, and `src/theme.test.ts` checks this.
 - Tokens live in React state only. Never put them in storage, URLs, errors, logs or exports.
 - Network calls go only to `https://api.github.com`. The contribution chart is the one third-party image and needs consent. The app is read-only: no write scopes.

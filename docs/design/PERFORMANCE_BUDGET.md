@@ -133,6 +133,21 @@ Same method, served by a plain file server without compression. It has no React,
 
 Best practices was 96 because the file server has no favicon. The desktop layout shift came from the font swap. The app has a fallback font with matching metrics.
 
+## One language at a time
+
+Until PR09, the first file had the texts of all five languages and reached 102.0 of 105 KB. Now it has Turkish only, and another language is a second file that loads before the first render.
+
+| First view, gzip | Before | After |
+| :--- | ---: | ---: |
+| JavaScript, Turkish | 102.0 KB | 82.7 KB |
+| JavaScript, another language | 102.0 KB | 88.3 to 89.1 KB |
+| First Contentful Paint, Turkish | 1,384 ms | 1,284 ms |
+| First Contentful Paint, English | 1,384 ms | 1,452 ms |
+
+Paint times are medians of nine loads in Chromium with 1.6 Mbit/s, 150 ms latency and a four times slower CPU. Other languages pay 68 ms for the second request. A preload hint would avoid it, but the start script would need the file names of the build.
+
+The limit went down to 98 KB, so that the first file and one language stay within the earlier 105 KB.
+
 ## Budgets
 
 | Metric | Limit |
@@ -141,7 +156,8 @@ Best practices was 96 because the file server has no favicon. The desktop layout
 | Largest Contentful Paint | 2.5 s |
 | Cumulative Layout Shift | 0.1 |
 | INP | 200 ms, field data needed |
-| JavaScript for the first view | 105 KB gzip (brief: 180 KB) |
+| JavaScript for the first view, with Turkish | 98 KB gzip (brief: 180 KB) |
+| JavaScript for the four other languages, one is loaded | 28 KB gzip together |
 | JavaScript for the results | 15 KB gzip |
 | JavaScript for the identity card, loaded when opened | 12 KB gzip |
 | Fonts inside of saved cards, loaded when saving | 90 KB gzip |

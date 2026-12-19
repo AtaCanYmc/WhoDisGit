@@ -60,55 +60,36 @@ WhoDisGit provides 100% dictionary coverage across 5 languages:
 
 ### Type-Safe Translation Schema
 
-Dictionaries are defined in `src/i18n/translations.ts`. TypeScript validates all dictionaries against a shared interface to eliminate missing key errors at compile time:
+`src/i18n/translations.ts` has the `TranslationSchema` interface, and each language is a file in `src/i18n/locales/`. A missing text is a type error.
 
 ```typescript
-export type Language = 'tr' | 'en' | 'es' | 'de' | 'fr';
+import type { TranslationSchema } from '../translations';
 
-export interface TranslationSchema {
-  heroSubtitle: string;
-  settingsTitle: string;
-  settingsDesc: string;
-  themeSection: string;
-  themeDark: string;
-  themeLight: string;
-  themeSystem: string;
-  languageSection: string;
-  closeBtn: string;
-  // ... comprehensive string keys
-}
-
-export const translations: Record<Language, TranslationSchema> = {
-  tr: { /* ... */ },
-  en: { /* ... */ },
-  es: { /* ... */ },
-  de: { /* ... */ },
-  fr: { /* ... */ }
+const en: TranslationSchema = {
+  settingsTitle: 'Settings',
+  // ... every key of the schema
 };
+
+export default en;
 ```
+
+### Loading
+
+The app loads only the language that it shows. Turkish is the default and part of the first file. The others are files of about 6 KB each.
+
+- `main.tsx` calls `loadTexts` for the saved language before the first render, so the page never changes its language while it starts. If that fails, the page is in Turkish and the saved choice stays.
+- A language that is chosen in the settings is shown and saved when its file has arrived. If that fails, the current language stays and a message says so.
+- Components get their texts as `t`. Tests that need several languages import `translations` from `src/test/translations.ts`, which the app must not use.
 
 ### Adding a New Language
 
-1. Update the `Language` union type in `src/i18n/translations.ts`, and the `LANGUAGES` list in `src/storage/preferences.ts`:
-   ```typescript
-   export type Language = 'tr' | 'en' | 'es' | 'de' | 'fr' | 'it';
-   ```
+1. Add the code to the `Language` type and a loader to `LOADERS` in `src/i18n/translations.ts`, and the code to `LANGUAGES` in `src/storage/preferences.ts`.
 
-2. Add the complete translation map in `src/i18n/translations.ts`:
-   ```typescript
-   export const translations: Record<Language, TranslationSchema> = {
-     // ... existing languages
-     it: {
-       heroTitleSuffix: 'Git',
-       heroSubtitle: 'Rilevatore di non-follower GitHub e dashboard analitica...',
-       // ... implement all keys defined in TranslationSchema
-     }
-   };
-   ```
+2. Add `src/i18n/locales/it.ts` with every key of `TranslationSchema`, and the language to `src/test/translations.ts`.
 
-3. Register the option in `src/features/settings/SettingsModal.tsx`:
+3. Add the code to the pattern for languages in `scripts/check-size.mjs`, and the name to `LANGUAGES` in `src/features/settings/SettingsModal.tsx`:
    ```typescript
-   { code: 'it' as const, native: 'Italiano' }
+   { value: 'it', label: 'Italiano' }
    ```
 
 4. Verify compile-time type safety:

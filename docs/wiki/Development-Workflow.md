@@ -32,7 +32,7 @@ This page traces a change from branch to production and points to the commands a
 ## Working rules that affect review
 
 - **Update layers where they belong.** Calculations belong in `src/domain`, transport in `src/services/github`, storage in `src/storage`, reusable UI and export or security helpers in `src/shared`, capability UI in `src/features`, composition and routing in `src/app`. See [Architecture](Architecture.md).
-- **String and locale changes.** Add keys to all five locales in `src/i18n/translations.ts`. Turkish is the default; missing translations are type errors.
+- **String and locale changes.** Add keys to all five locales in `src/i18n/locales/`. Turkish is the default; missing translations are type errors.
 - **Style changes.** Use semantic roles from `src/index.css`. `src/theme.test.ts` rejects raw Tailwind palette classes and hex values outside the stylesheet.
 - **Behavior changes.** Add or update tests. For browser behavior, extend `e2e/app.spec.ts` so accessibility, CSP and host checks cover the new state.
 - **Documentation changes.** Update the canonical repository document and the matching wiki page. Repository Markdown relative links are validated in CI.
