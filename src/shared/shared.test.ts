@@ -83,3 +83,13 @@ describe('serialize', () => {
     expect(serialize('csv', [repo], REPO_COLUMNS)).toContain(`"'=cmd"`);
   });
 });
+
+
+it('keeps repository export columns and distinguishes unknown fields from zero and false', () => {
+  const unknown = makeRepo(1, { forks_count: undefined, fork: undefined, archived: undefined });
+  const known = makeRepo(2, { forks_count: 0, fork: false, archived: false });
+  const rows = JSON.parse(serialize('json', [unknown, known], REPO_COLUMNS));
+  expect(rows[0]).toMatchObject({ forks: null, is_fork: null, is_archived: null });
+  expect(rows[1]).toMatchObject({ forks: 0, is_fork: false, is_archived: false });
+  expect(Object.keys(rows[0])).toEqual(Object.keys(rows[1]));
+});

@@ -10,7 +10,12 @@ const invalid = (): never => {
 const fields = (value: unknown): Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Fields) : invalid();
 const text = (value: unknown): string => (typeof value === 'string' ? value : invalid());
-const count = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : invalid());
+const optionalCount = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+const count = (value: unknown): number => optionalCount(value) ?? invalid();
+const optionalBoolean = (value: unknown): boolean | undefined => typeof value === 'boolean' ? value : undefined;
+const optionalDate = (value: unknown): string | undefined =>
+  typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : undefined;
 const optionalText = (value: unknown): string | null => (typeof value === 'string' ? value : null);
 
 /** The parsers copy only the fields the app uses, so private fields never reach exports. */
@@ -31,8 +36,8 @@ export function parseUser(value: unknown): GithubUser {
     followers: count(user.followers),
     following: count(user.following),
     public_repos: count(user.public_repos),
-    public_gists: typeof user.public_gists === 'number' ? user.public_gists : 0,
-    created_at: optionalText(user.created_at) ?? undefined,
+    public_gists: optionalCount(user.public_gists),
+    created_at: optionalDate(user.created_at),
     hireable: typeof user.hireable === 'boolean' ? user.hireable : null,
   };
 }
@@ -46,12 +51,12 @@ export function parseRepo(value: unknown): GithubRepo {
     description: optionalText(repo.description),
     html_url: text(repo.html_url),
     stargazers_count: count(repo.stargazers_count),
-    forks_count: typeof repo.forks_count === 'number' ? repo.forks_count : 0,
+    forks_count: optionalCount(repo.forks_count),
     language: optionalText(repo.language),
-    fork: repo.fork === true,
-    archived: repo.archived === true,
-    created_at: optionalText(repo.created_at) ?? undefined,
-    updated_at: optionalText(repo.updated_at) ?? undefined,
+    fork: optionalBoolean(repo.fork),
+    archived: optionalBoolean(repo.archived),
+    created_at: optionalDate(repo.created_at),
+    updated_at: optionalDate(repo.updated_at),
   };
 }
 

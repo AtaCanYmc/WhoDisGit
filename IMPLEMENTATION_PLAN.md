@@ -7,7 +7,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 | PR | IDs | Small change and verification |
 | --- | --- | --- |
 | 01 ✓ | F01 | Add confidence predicate and counter discrepancy fixtures. Show impossible absence and lower bounds correctly in network figure/lists and legacy baseline diff. |
-| 02 | F01 | Normalize optional numbers/booleans/dates, avoid creation-year fallback to updated date, update raw/report nulls and test row export compatibility. |
+| 02 ✓ | F01 | Normalize optional numbers/booleans/dates, avoid creation-year fallback to updated date, update raw/report nulls and test row export compatibility. |
 | 03 | F02 | Extract shared session request accounting from client/budget; fixture concurrent consumers, resets, primary/secondary budgets and abort. |
 | 04 | F02 | Add opt-in lazy dataset loader for selected repos, isolated result state and stale-request protection; verify existing analysis unchanged. |
 | 05 | F04,S01 | Close outstanding manual device/screen-reader/card usability checks, fix reproducible regressions in small follow-up commits; record device/browser evidence. |
@@ -52,6 +52,8 @@ Each PR should include targeted tests from the catalog, documentation for change
 ## Implementation progress
 
 - PR01 complete locally. Strict count confidence, raw provenance, conservative legacy baseline handling, 356 tests and full CI passed. Browser verification remains pending.
+
+- PR02 complete locally. Missing optional facts remain unknown, repository years use creation date only, and existing export columns preserve null vs zero/false. 359 tests and CI passed.
 
 ## Milestone release checkpoints
 

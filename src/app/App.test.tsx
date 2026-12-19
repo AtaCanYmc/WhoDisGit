@@ -318,12 +318,12 @@ describe('incomplete data', () => {
     expect(Object.keys(localStorage).filter((key) => key.includes('snapshot'))).toEqual([]);
   });
 
-  it('marks star totals as a lower bound when repositories are missing', async () => {
+  it('shows unknown repository totals when no repository page was available', async () => {
     serve(octo);
     server.use(http.get(`${API}/users/octo/repos`, () => HttpResponse.json({}, { status: 422 })));
     render(<App />);
     await openView(await analyze('octo'), t.viewRepositories);
-    expect((await screen.findAllByText('≥ 0')).length).toBe(4);
+    expect((await screen.findAllByText(t.unknown)).length).toBe(4);
     expect(screen.getByText(t.reposNotLoaded)).toBeInTheDocument();
   });
 
@@ -409,6 +409,15 @@ describe('links and raw mode', () => {
     await userEvent.click(screen.getByRole('button', { name: /Dashboard/ }));
     expect(await screen.findByRole('list', { name: t.tabUnfollowers })).toBeInTheDocument();
     expect(window.location.search).toBe('?username=octo');
+  });
+
+  it('reports missing optional repository facts as null without changing the row keys', async () => {
+    window.history.replaceState({}, '', '/?username=octo&raw=1');
+    serve({ ...octo, repos: [makeRepo(1, { forks_count: undefined, fork: undefined, archived: undefined, created_at: undefined })], profile: { public_gists: undefined } });
+    render(<App />);
+    const read = () => JSON.parse(document.querySelector('pre')!.textContent!);
+    await waitFor(() => expect(read().status).toBe('success'));
+    expect(read()).toMatchObject({ user: { public_gists: null }, metrics: { totalForks: null, sourcesCount: null, forksCount: null }, repos: [{ forks_count: null, fork: null, archived: null, created_at: null }] });
   });
 
   it('reports idle and error states in raw mode', async () => {
