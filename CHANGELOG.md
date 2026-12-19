@@ -5,6 +5,22 @@ All notable changes to the WhoDisGit project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.4.0...whodisgit-v1.5.0) (2026-12-19)
+
+
+### Features
+
+* **card:** create an identity card as PNG or SVG ([68636fc](https://github.com/AtaCanYmc/WhoDisGit/commit/68636fcc7b01e3abcc0c5640c501e13a58d84cd5))
+* **card:** create an identity card as PNG or SVG ([18231b0](https://github.com/AtaCanYmc/WhoDisGit/commit/18231b00403f2dce62107c9cef82c4cf4c0c8f74))
+
+
+### Bug Fixes
+
+* **ui:** finish the Spectral Atlas polish and propose the identity card ([5397637](https://github.com/AtaCanYmc/WhoDisGit/commit/5397637545db93144f74e9add279353c0c809dca))
+* **ui:** keep labels, outlines and the start page clear of each other ([cc5bcc0](https://github.com/AtaCanYmc/WhoDisGit/commit/cc5bcc0add92f0289f754fbe06676c5cc1187ab6))
+* **ui:** show the demo from the first paint ([f4be2be](https://github.com/AtaCanYmc/WhoDisGit/commit/f4be2be3a8a80bd811a85a3f49cb40e361520804))
+* **ui:** show the demo from the first paint, and describe release 1.4.0 ([2940d38](https://github.com/AtaCanYmc/WhoDisGit/commit/2940d380c28fd9ae84e3957ee778be9918f3d8f3))
+
 ## [1.4.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.3.0...whodisgit-v1.4.0) (2026-12-19)
 
 
