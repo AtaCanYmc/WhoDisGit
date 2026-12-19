@@ -29,7 +29,7 @@ A known risk is that warm paper with a terracotta accent is common in generated 
 
 ## What is shipped
 
-Version 1.3.0 contains design roadmap milestones U0 through U4:
+Version 1.4.0 contains design roadmap milestones U0 through U8:
 
 | Milestone | Status | What shipped |
 | :--- | :--- | :--- |
@@ -38,8 +38,12 @@ Version 1.3.0 contains design roadmap milestones U0 through U4:
 | U2 Landing page | Approved 2026-12-19 | Start page, demo profile, metadata and social image |
 | U3 Workspace | Approved 2026-12-19 | App shell, addressable views, account browser, repositories, profile and settings |
 | U4 Developer Constellation | Approved 2026-12-19 | Production figure, selection, preview, zoom, pan and comparison sequence |
+| U5 Motion and interaction | Approved 2026-12-19 | Page change, zoom movement, reviewed states |
+| U6 Mobile and browsers | Approved 2026-12-19, real phones open | Phone and landscape layouts, touch, tests in three engines |
+| U7 Production hardening | Approved 2026-12-19, screen reader open | Quality limits, text at 200 percent, license texts, shorter account list |
+| U8 Launch preparation | Approved 2026-12-19, not published | Images, recording, case study and entry drafts, outside of the app |
 
-U5 Motion and interaction is approved but not part of 1.3.0. U6 Mobile and browsers is approved, with checks on real phones open. U7 Production hardening is approved, with the screen-reader test open. U8 Launch preparation is ready for review. The authoritative milestone state lives in [DESIGN_ROADMAP.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/DESIGN_ROADMAP.md); this wiki summarizes it and does not maintain a parallel plan.
+The authoritative milestone state lives in [DESIGN_ROADMAP.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/DESIGN_ROADMAP.md); this wiki summarizes it and does not maintain a parallel plan.
 
 Open items from the design work:
 

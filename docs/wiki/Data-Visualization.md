@@ -29,7 +29,7 @@ Shape repeats color. Layout is deterministic for the same inputs and frame. Ther
 
 ## Interaction rules
 
-| Need | Solution | State in 1.3.0 |
+| Need | Solution | State in 1.4.0 |
 | :--- | :--- | :--- |
 | Filter relation | Choosing a list group fades other marks | Shipped |
 | Select account | Press a mark, or locate from the list; crosshairs show it | Shipped |

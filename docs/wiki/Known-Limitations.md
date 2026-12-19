@@ -1,6 +1,6 @@
 # Known Limitations
 
-This page separates verified limits of version 1.3.0 from planned work. For future milestones see [Roadmap](Roadmap.md) and [Design Roadmap](Design-Roadmap.md). For troubleshooting steps see [Troubleshooting](Troubleshooting.md).
+This page separates verified limits of version 1.4.0 from planned work. For future milestones see [Roadmap](Roadmap.md) and [Design Roadmap](Design-Roadmap.md). For troubleshooting steps see [Troubleshooting](Troubleshooting.md).
 
 ## Data and GitHub API limits
 
@@ -36,6 +36,7 @@ This page separates verified limits of version 1.3.0 from planned work. For futu
 
 - **Tested browsers:** automated browser tests run in Chromium, WebKit and Firefox, with Pixel 7 and iPhone 15 emulation. Safari itself was checked by hand in the simulator of an iPhone 17 Pro, not on a real device or on a Mac.
 - **Real phones not measured:** performance and touch behavior were measured in headless Chromium, including slowed CPU emulation, not on a real phone. U4 real-device measurement is still open.
+- **Layout shift in the demo:** in version 1.4.0 the footer can jump once when a link opens the demo on a slow phone. This is fixed after 1.4.0.
 - **Screen readers not tested:** VoiceOver, NVDA and TalkBack have not been tested. Accessibility audits are automated, not a conformance certification.
 - **Forced colors:** tested in Chromium emulation only, not in a real Windows high-contrast theme.
 - **People:** testing with people with disabilities remains open.
@@ -53,7 +54,6 @@ This page separates verified limits of version 1.3.0 from planned work. For futu
 - **Marks are not a graph:** there are no links between other accounts because GitHub data does not provide them.
 - **Open visual points:** a selected account label can cover part of a disc label or curved label; with identical follower and following sets, one disc outline can hide the other, though both labels remain.
 - **Charts:** only current repository bars and the conjunction figure exist. The broader chart rules and palettes in the design docs describe future work.
-- **Motion:** the shipped comparison animation is the 900 ms conjunction sequence and interface transitions. The wider motion work of U5 is approved and not yet released.
 
 ## Security and privacy limits
 
@@ -67,9 +67,8 @@ This page separates verified limits of version 1.3.0 from planned work. For futu
 ## Brand and claims
 
 - **Trademark search open:** the conjunction symbol has not had a trademark search before launch.
-- **No design awards:** WhoDisGit has not received Awwwards or other design recognition. Launch material in U8 is not started and no entry has been submitted.
+- **No design awards:** WhoDisGit has not received Awwwards or other design recognition. Drafts for entries exist in `docs/launch/`, and no entry has been submitted.
 - **Social image updates are manual:** `public/social.png` is the current Open Graph image. The GitHub repository social preview is uploaded in repository settings and is not stored in the repository.
-- **Stale art direction status:** `docs/design/ART_DIRECTION.md` still says the direction awaits approval while the roadmap records U0 approved and the code is shipped.
 
 ## Related pages
 

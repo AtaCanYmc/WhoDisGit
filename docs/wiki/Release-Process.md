@@ -6,15 +6,11 @@ Versions, changelog entries and tags are produced by Release Please from Convent
 
 | Item | Value |
 | :--- | :--- |
-| Version | 1.3.0 |
-| Tag | `whodisgit-v1.3.0`, pointing to release merge `a85e137` |
-| Tag published | 2026-12-19T00:00:34Z |
-| Changelog entry date | 2026-12-18 |
-| Verified repository state | `main` at the repository excellence changes after 1.3.0 |
-| Manifest version | `.release-please-manifest.json` is `1.3.0` |
-| Previous tag | `whodisgit-v1.2.0` |
-
-Between the 1.3.0 tag commit `a85e137` and the repository excellence changes, the differences are documentation, repository metadata, workflows and SVG diagram files. No application source file changed, so the wiki describes version 1.3.0 behavior.
+| Version | 1.4.0 |
+| Tag | `whodisgit-v1.4.0`, pointing to release merge `81dd32b` |
+| Release published | 2026-12-19T15:31:57Z |
+| Manifest version | `.release-please-manifest.json` is `1.4.0` |
+| Previous tag | `whodisgit-v1.3.0` |
 
 ## How a release happens
 

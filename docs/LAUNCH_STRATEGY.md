@@ -14,7 +14,7 @@ Core message:
 
 > See who follows you back on GitHub, who does not, and what your repositories add up to. Everything runs in your browser. No account, no backend, no telemetry.
 
-Only use claims supported by the current release. At version `1.3.0`, the verified product facts include:
+Only use claims supported by the current release. At version `1.4.0`, the verified product facts include:
 
 - Network, Changes, Repositories and Profile views use public GitHub data.
 - Incomplete lists are marked and values that cannot be proven are shown as unknown, never as zero.
@@ -35,7 +35,7 @@ Only use claims supported by the current release. At version `1.3.0`, the verifi
 | Performance | Quote a number only when it comes from a reproducible measurement of the current release. Do not present a Lighthouse score as proof of accessibility or general quality. |
 | Browser support | State what has actually been tested. Do not say all browsers or all devices. |
 | Hosting and offline behavior | The project is a static site on GitHub Pages. Do not imply a hosted analytics service, account system or service worker exists. |
-| Design status | Spectral Atlas milestones U0 through U7 are approved, with checks on real phones and with a screen reader open, and U8 is ready for review. Do not call the redesign fully finished. |
+| Design status | Spectral Atlas milestones U0 through U8 are approved. Checks on real phones and with a screen reader are open, so do not call the redesign fully tested. |
 
 ## Readiness gates
 
@@ -43,11 +43,11 @@ Do not start broad promotion until each gate is resolved or explicitly accepted 
 
 | Gate | Current state on 2026-12-19 | Exit condition |
 | :--- | :--- | :--- |
-| Product readiness | `1.3.0` is live. Real-phone performance is not confirmed. U5, U6 and U7 are approved but not released, and U8 is ready for review. Checks on real phones and with a screen reader are open. | Owner decides whether to launch on `1.3.0`, after U6 mobile work, or after U7 production hardening. Record the chosen scope and link known limitations. |
+| Product readiness | `1.4.0` is live with all design milestones. Performance on real phones is not confirmed. Checks on real phones and with a screen reader are open. | Owner decides whether to launch on `1.4.0` or after the open checks. Record the chosen scope and link known limitations. |
 | Public metadata and assets | Met on 2026-12-19: A4 resolved in `c0b7caa`; manifest and package descriptions match the current identity, the legacy banner was removed and repository `og:image` matches `public/social.png`. | Recheck manifest, package metadata, README, social preview and images after metadata changes. |
 | Community routing | Resolved A5, A6 and A7 in `c0b7caa`: contributor docs, support guide and conduct contact are aligned, community profile is verified at 100 percent and the default PR template path is detected. Approved Discussions category structure and pins are still pending manual web UI work. | Apply categories, move and pin threads; verify the New issue and New pull request pages visually if desired. |
-| Repository controls | Actions are SHA-pinned and the Node 22, 24 and 26 CI matrix plus `Browser Tests` passed on `main` at `c0b7caa`. No `RELEASE_PLEASE_TOKEN` is configured; the main ruleset is active with a legacy bypass and one-approval rule; PR #57 conflicts with `main` until the `always-update` sync fix is merged and Release Please refreshes it with a token. | Configure `RELEASE_PLEASE_TOKEN`, merge the sync fix, confirm PR #57 is conflict-free with all four current checks green before merging, replace the ruleset after approval, and decide on the optional Actions SHA-pinning setting. |
-| Launch assets | README and wiki screenshots use the fictional demo profile. Recordings and channel-specific copy are not prepared. | Prepare assets from the released production build with fictional data only. Add alt text and captions. Verify licenses and credits. |
+| Repository controls | Actions are SHA-pinned and the Node 22, 24 and 26 CI matrix plus `Browser Tests` passed on `main` at `c0b7caa`. `RELEASE_PLEASE_TOKEN` is configured, and the release pull request for `1.4.0` ran the full CI; the main ruleset is active with a legacy bypass and one-approval rule. | Replace the ruleset after approval, and decide on the optional Actions SHA-pinning setting. |
+| Launch assets | README and wiki screenshots use the fictional demo profile. Images with alternative texts, a recording and award entry drafts are in [Launch Media](launch/MEDIA.md) and show `1.4.0`. Copy for single channels is not prepared. | Write the copy for the chosen channel. Confirm the credits. |
 
 ### Guardrails
 
@@ -240,7 +240,7 @@ Treat Awwwards as a possible recognition opportunity after the product and prese
 
 Preparation:
 
-- Finish U8 and the open checks or explicitly decide which milestones are complete enough for submission. Do not submit while real-device, browser or accessibility checks remain open without disclosing them.
+- Finish the open checks or explicitly decide which milestones are complete enough for submission. Do not submit while real-device, browser or accessibility checks remain open without disclosing them.
 - Keep the [case study](launch/CASE_STUDY.md) and the [entry drafts](launch/AWARD_ENTRIES.md) current: problem, concept, Spectral Atlas direction, conjunction geometry, typography and color, motion, accessibility evidence, performance evidence and known limitations.
 - Capture screenshots and motion from the released production build only.
 - Use fictional demo data everywhere. Prepare alt text and captions for every asset.
@@ -257,7 +257,7 @@ Preparation:
 - Merge the resolved metadata, documentation and workflow changes, and complete owner actions for A1, A2, A8 and A9.
 - Complete the discussion category setup and pin the welcome thread.
 - Compare the prepared [screenshots and recording](launch/MEDIA.md) with the release.
-- Record the owner's decision on launch scope: current release, after U6, or after U7.
+- Record the owner's decision on launch scope: release `1.4.0`, or after the open checks.
 
 ### Phase 1: Owned channels and useful content
 

@@ -82,6 +82,8 @@ At most 96 rows are in the document. These runs used embedded avatars. With a se
 | Start page, mobile and desktop | 100 | 100 | 100 | 92 | 0.91 s, 0.24 s |
 | Demo, mobile and desktop | 100 | 100 | 100 | 92 | 0.90 s, 0.37 s |
 
+One run on GitHub, for the release pull request of 1.4.0, had a layout shift of 0.133 in the demo on a simulated phone, as the median of three. The runs before and after measured 0. On a slow processor the browser painted an empty page with the footer before the demo appeared. It was reproduced with a processor slowed 6 times. Since the fix after 1.4.0 the demo starts before the first paint, and the same measurement gives 0.
+
 Gzipped sizes: first view 93.4 KB JavaScript, results 10.2 KB, CSS 8.5 KB, fonts 84.1 KB.
 
 ## After U6

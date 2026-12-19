@@ -48,7 +48,7 @@ The same figure, with zoom and a generous touch area around each mark. The layou
 
 ## What we measured
 
-Measured on 2026-12-19 with the build after milestone U7, on one Apple M5 Pro:
+Measured on 2026-12-19 with the code of release 1.4.0, on one Apple M5 Pro:
 
 | Check | Result |
 | :--- | :--- |

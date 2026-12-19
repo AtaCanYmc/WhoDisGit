@@ -1,6 +1,6 @@
 # Motion and Interaction
 
-Status: the conjunction comparison is in the app since version 1.3.0 (U4). The rest of this page describes design roadmap U5, which is approved and not yet part of a release. Canonical source: [docs/design/MOTION_SPEC.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/MOTION_SPEC.md).
+Status: in the app. The conjunction comparison came with version 1.3.0, the rest with 1.4.0. Canonical source: [docs/design/MOTION_SPEC.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/MOTION_SPEC.md).
 
 Guiding rule: motion explains a change or answers an action. Nothing moves while the page is idle. No interaction waits for an animation before showing usable data.
 

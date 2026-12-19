@@ -8,6 +8,8 @@ This audit records the repository state at that commit and date. It covers repos
 
 Companion policies: [Repository Governance](REPOSITORY_GOVERNANCE.md), [Repository Maintenance](REPOSITORY_MAINTENANCE.md), [Release Guidelines](RELEASE_GUIDELINES.md) and [Launch Strategy](LAUNCH_STRATEGY.md).
 
+Update after release `1.4.0` on 2026-12-19: finding A2 is resolved. The baseline below still describes `c0b7caa`.
+
 ## Method
 
 Evidence came from tracked files, Git history, local test runs and the GitHub API through `gh api`. A live check confirmed the deployed site returned HTTP 200. Findings are listed with the evidence that supports them. Repository settings change outside Git, so refresh this audit after changing settings, workflows or support policy.
@@ -53,7 +55,7 @@ Severity ranks governance, maintenance and launch risk in this audit. It is not 
 | ID | Severity | Finding | Status on 2026-12-19 |
 | :--- | :--- | :--- | :--- |
 | A1 | High | Main branch rules are active in a legacy configuration with a standing bypass and one required approval. | Prepared replacement, awaiting owner approval |
-| A2 | Medium | The open release pull request conflicts with `main` and has not run the current CI matrix. | Root cause found, `always-update` fix prepared, owner token and refresh required |
+| A2 | Medium | The open release pull request conflicts with `main` and has not run the current CI matrix. | Resolved with release `1.4.0` |
 | A3 | Medium | GitHub Actions supply-chain settings are permissive. | Resolved in `c0b7caa`; optional SHA-pinning setting remains |
 | A4 | Medium | Public metadata and an old visual asset use the replaced "Unfollowers" positioning. | Resolved in `c0b7caa`; social preview verified |
 | A5 | Medium | Contributor and support documentation has factual inconsistencies. | Resolved in `c0b7caa`; Node 22, 24 and 26 CI verified on `main` |
@@ -74,7 +76,7 @@ Severity ranks governance, maintenance and launch risk in this audit. It is not 
 
 ### A2. Open release pull request conflicts with main and needs current CI
 
-- **Current status:** Root cause identified. The native Release Please synchronization fix is prepared. The owner token and a refreshed remote run are still needed.
+- **Current status:** Resolved on 2026-12-19. `RELEASE_PLEASE_TOKEN` is configured, PR #57 was closed, and its successor #66 ran the full CI and was merged as `81dd32b`. The points below describe the state before that.
 - **Evidence:** PR #57 head `357b7df` is based on `c0119ea`, so it predates the CI matrix, workflow and metadata changes merged in `c0b7caa`. The merge has content conflicts in `package.json` and `public/manifest.json`: `c0b7caa` changed the descriptions next to the version fields while PR #57 still carries the old descriptions and bumps the version to 1.4.0. Release Please run `50424926654` logged `PR #57 remained the same` because its release-note body was unchanged and `always-update` was not enabled. CI run `50416817093` passed, but its jobs are the old `TypeCheck & Build Verification` and `Browser Tests` checks, not the new Node 22, 24 and 26 matrix. No repository secrets are configured, so the workflow still falls back to `GITHUB_TOKEN`.
 - **Resolution prepared:** `release-please-config.json` now sets `"always-update": true`, so the next Release Please run rebuilds an existing release pull request from the current `main` and regenerated version updates instead of skipping it when the notes are unchanged. This resolves the conflict without editing generated version files by hand. Set a fine-grained personal access token for `AtaCanYmc/WhoDisGit` with `Contents: Read and write`, `Issues: Read and write`, `Pull requests: Read and write` and automatic `Metadata: Read` as `RELEASE_PLEASE_TOKEN` so the refreshed pull request triggers CI normally.
 - **Local verification:** On the `c0b7caa` tree, `npm run ci` (Node 26.15.0), Node 22.24 tests, lint and build, `npm audit --audit-level=high`, the relative Markdown link check and Playwright passed (71 passed, 1 skipped). Main CI run `50424926889` passed all four new jobs (`TypeCheck & Build (Node 22)`, `TypeCheck & Build (Node 24)`, `TypeCheck & Build (Node 26)` and `Browser Tests`).
@@ -254,6 +256,8 @@ None of these actions were applied without approval. Run them only after explici
 
 ### 1. Release Please token and release pull request refresh
 
+Done on 2026-12-19. Kept for the case that the token expires.
+
 1. Create a fine-grained personal access token limited to `AtaCanYmc/WhoDisGit` with `Contents: Read and write`, `Issues: Read and write`, `Pull requests: Read and write` and automatic `Metadata: Read`.
 2. Store it as `RELEASE_PLEASE_TOKEN`:
    ```bash
@@ -299,7 +303,7 @@ Delete local branches only after confirming they are merged:
 git branch -d BRANCH_NAME
 ```
 
-Do not delete `release-please--branches--main--components--whodisgit` while PR #57 or a later release pull request is open.
+Do not delete `release-please--branches--main--components--whodisgit` while a release pull request is open.
 
 ### 5. Discussions categories
 
@@ -325,9 +329,9 @@ Do not delete `release-please--branches--main--components--whodisgit` while PR #
 
 ## Priority order
 
-1. Approve and merge the Release Please synchronization fix, configure `RELEASE_PLEASE_TOKEN`, and confirm PR #57 refreshes onto `main` with all four new CI checks green before merging the release.
+1. Done: Release Please synchronization, token and release `1.4.0`.
 2. Approve and apply the prepared A1 ruleset, then verify the active configuration has no bypass actor and requires all four checks with zero approvals.
-3. Approve A8 branch cleanup and `delete_branch_on_merge`, complete A9 in the Discussions web UI, and publish the 11 changed wiki pages after approval.
+3. Approve A8 branch cleanup and `delete_branch_on_merge`, complete A9 in the Discussions web UI. The wiki was published again for `1.4.0`.
 4. Review the optional Actions SHA-pinning setting and confirm the deployed page description after the next deployment.
 
 ## Verification commands

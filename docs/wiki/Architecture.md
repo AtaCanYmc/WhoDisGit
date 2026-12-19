@@ -2,7 +2,7 @@
 
 WhoDisGit is a static React single-page application. It has no backend: the browser calls `https://api.github.com` directly and keeps preferences and snapshots in `localStorage`. Hosting is GitHub Pages, which cannot run server code or set custom headers.
 
-This page describes the actual source layers and includes ten diagrams verified against version 1.3.0 at commit `c0119ea`. Canonical repository document: [docs/ARCHITECTURE.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/ARCHITECTURE.md).
+This page describes the actual source layers and includes ten diagrams verified against version 1.3.0 at commit `c0119ea`. Version 1.4.0 changed no layer. Canonical repository document: [docs/ARCHITECTURE.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/ARCHITECTURE.md).
 
 ## Layers and ownership
 
