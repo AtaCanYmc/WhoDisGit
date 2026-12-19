@@ -40,7 +40,13 @@ function outlineOf(markdown: string): { headings: number; codeBlocks: number } {
   let headings = 0;
   let codeBlocks = 0;
   let fence: string | null = null;
-  for (const line of markdown.split(/\r\n|\r|\n/)) {
+  let isParagraph = false;
+  const lines = markdown.split(/\r\n|\r|\n/);
+  // Metadata between two lines of dashes at the start is not part of the text.
+  const metadataEnd = lines[0] === '---' ? lines.indexOf('---', 1) : -1;
+  for (const line of lines.slice(metadataEnd + 1)) {
+    const followsParagraph: boolean = isParagraph;
+    isParagraph = false;
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
     if (fence) {
       if (marker?.startsWith(fence) && line.trim() === marker) fence = null;
@@ -49,6 +55,13 @@ function outlineOf(markdown: string): { headings: number; codeBlocks: number } {
       codeBlocks++;
     } else if (/^ {0,3}#{1,6}[ \t]+\S/.test(line)) {
       headings++;
+    } else if (/^ {0,3}(?:=+|-+)[ \t]*$/.test(line)) {
+      // An underline makes the paragraph above it a heading. Without a paragraph, it is a rule.
+      if (followsParagraph) headings++;
+    } else {
+      const isBlock = /^ {0,3}(?:[>|<]|[-*+][ \t]|\d{1,9}[.)][ \t])/.test(line);
+      const isIndentedCode: boolean = !followsParagraph && /^(?: {4}|\t)/.test(line);
+      isParagraph = /\S/.test(line) && !isBlock && !isIndentedCode;
     }
   }
   return { headings, codeBlocks };
