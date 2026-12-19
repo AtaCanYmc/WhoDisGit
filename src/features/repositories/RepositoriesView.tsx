@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { availableYears, computeRepoMetrics, filterAndSortRepos } from '../../domain/analytics';
 import { isComplete, type Dataset } from '../../domain/dataset';
-import type { LoadRepositoryDetails } from '../../services/github/repositoryDetails';
-import { RepositoryDetailsDialog } from './RepositoryDetailsDialog';
 import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import { Button } from '../../shared/components/Button';
 import { EmptyState } from '../../shared/components/EmptyState';
@@ -20,12 +18,13 @@ const FIRST_ROWS = 100;
 interface RepositoriesViewProps {
   repos: Dataset<GithubRepo>;
   login: string;
-  loadDetails?: LoadRepositoryDetails;
+  /** Without it, the rows have no details. */
+  renderDetails?: (repository: GithubRepo, onClose: () => void) => React.ReactNode;
   lang: Language;
   t: WorkspaceTexts;
 }
 
-export const RepositoriesView: React.FC<RepositoriesViewProps> = ({ repos, login, loadDetails, lang, t }) => {
+export const RepositoriesView: React.FC<RepositoriesViewProps> = ({ repos, login, renderDetails, lang, t }) => {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<RepoSortOption>('stars');
   const [minStars, setMinStars] = useState(0);
@@ -107,12 +106,12 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({ repos, login
               </Button>
             </EmptyState>
           ) : (
-            <RepositoryTable repos={showAll ? visible : visible.slice(0, FIRST_ROWS)} onDetails={loadDetails ? setSelected : undefined} mostStars={mostStars} sortBy={sortBy} lang={lang} t={t} />
+            <RepositoryTable repos={showAll ? visible : visible.slice(0, FIRST_ROWS)} onDetails={renderDetails ? setSelected : undefined} mostStars={mostStars} sortBy={sortBy} lang={lang} t={t} />
           )}
           {!showAll && visible.length > FIRST_ROWS && <Button onClick={() => setShowAll(true)}>{t.showAllRepos(formatNumber(visible.length, lang))}</Button>}
         </div>
       )}
-      {selected && loadDetails && <RepositoryDetailsDialog repository={selected} loadDetails={loadDetails} onClose={() => setSelected(null)} lang={lang} t={t} />}
+      {selected && renderDetails?.(selected, () => setSelected(null))}
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { computeRelationships } from '../domain/relationships';
 import type { LoadRepositoryDetails } from '../services/github/repositoryDetails';
+import type { LoadRepositoryEvidence } from '../services/github/repositoryEvidence';
 import type { AnalysisState } from '../features/analysis/useAnalysis';
 import { ChangesView } from '../features/history/ChangesView';
 import { NetworkView } from '../features/network/NetworkView';
@@ -12,12 +13,14 @@ import { LoadErrorBoundary } from './LoadErrorBoundary';
 import { routeHash, type View as ViewName } from './route';
 
 const ObservationHistory = lazy(() => import('../features/history/ObservationHistory').then((module) => ({ default: module.ObservationHistory })));
+const RepositoryDetailsDialog = lazy(() => import('../features/repositories/RepositoryDetailsDialog').then((module) => ({ default: module.RepositoryDetailsDialog })));
 
 interface ResultViewProps {
   view: ViewName;
   result: Extract<AnalysisState, { status: 'success' }>;
   onSaveBaseline: () => void;
   loadRepositoryDetails: LoadRepositoryDetails;
+  loadRepositoryEvidence: LoadRepositoryEvidence;
   localDataRevision: number;
   theme: ThemeMode;
   lang: Language;
@@ -36,7 +39,7 @@ export const ResultView: React.FC<ResultViewProps> = (props) => {
   return <div className="min-h-svh" />;
 };
 
-const View: React.FC<ResultViewProps & { t: WorkspaceTexts }> = ({ view, result: { analysis, history, isDemo }, onSaveBaseline, loadRepositoryDetails, localDataRevision, theme, lang, t }) => {
+const View: React.FC<ResultViewProps & { t: WorkspaceTexts }> = ({ view, result: { analysis, history, isDemo }, onSaveBaseline, loadRepositoryDetails, loadRepositoryEvidence, localDataRevision, theme, lang, t }) => {
   const relationships = useMemo(() => computeRelationships(analysis.followers, analysis.following), [analysis]);
   const { login } = analysis.profile;
   switch (view) {
@@ -56,7 +59,21 @@ const View: React.FC<ResultViewProps & { t: WorkspaceTexts }> = ({ view, result:
         </div>
       );
     case 'repositories':
-      return <RepositoriesView repos={analysis.repos} login={login} loadDetails={isDemo ? undefined : loadRepositoryDetails} lang={lang} t={t} />;
+      return (
+        <RepositoriesView
+          repos={analysis.repos}
+          login={login}
+          renderDetails={isDemo ? undefined : (repository, onClose) => (
+            <LoadErrorBoundary t={t}>
+              <Suspense>
+                <RepositoryDetailsDialog repository={repository} loadDetails={loadRepositoryDetails} loadEvidence={loadRepositoryEvidence} onClose={onClose} lang={lang} t={t} />
+              </Suspense>
+            </LoadErrorBoundary>
+          )}
+          lang={lang}
+          t={t}
+        />
+      );
     case 'profile': {
       const linkTo = (target: ViewName): string => routeHash(isDemo ? { kind: 'demo', view: target } : { kind: 'profile', login, view: target });
       const links = { network: linkTo('network'), repositories: linkTo('repositories'), changes: linkTo('changes') };

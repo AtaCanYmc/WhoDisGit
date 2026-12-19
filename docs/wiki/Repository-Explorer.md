@@ -42,6 +42,21 @@ Stars include a horizontal bar proportional to the repository with the most star
 
 Dates use month and year, UTC. Invalid or missing dates show unknown. A missing fork count shows unknown in the table while contributing zero to the total metric.
 
+## Details of one repository
+
+**Details** loads one repository: default branch, last push, stars and forks. The demo has no details because it sends no requests.
+
+**Check README and license** in that dialog sends two more requests, only after the click:
+
+| Result | README | License |
+| :--- | :--- | :--- |
+| Found | Size, number of headings and code blocks | Name of the license that GitHub recognizes |
+| Found, with limits | Only the size when the file is larger than 256 KB, not Markdown or not readable | A note when GitHub does not recognize the license |
+| Not found | GitHub answered 404 | GitHub answered 404 |
+| Unknown | The request failed, with the reason | The request failed, with the reason |
+
+The README text is never shown, kept or run. The counts do not rate the quality of a repository. Source: `src/services/github/repositoryEvidence.ts`.
+
 ## Search, filters and sorting
 
 Controls above the table:

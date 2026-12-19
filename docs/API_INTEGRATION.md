@@ -13,6 +13,9 @@ All requests are `GET` requests to `https://api.github.com`, made by `src/servic
 | `/users/{login}/following` | Followed accounts |
 | `/users/{login}/repos?type=owner&sort=updated` | Public repositories |
 | `/repos/{owner}/{repo}` | Explicit single-repository details (default branch, last push and current counts) |
+| `/repos/{owner}/{repo}/readme`, `/repos/{owner}/{repo}/license` | README and license of that repository, after a further click |
+
+The last two are sent only while at least seven requests are left, so that five stay in reserve. Their responses are never kept in the ETag cache. The README text is dropped after its headings and code blocks are counted.
 
 Lists use `per_page=100`. An expected count of zero costs no request.
 

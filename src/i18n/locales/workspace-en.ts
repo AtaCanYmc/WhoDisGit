@@ -148,6 +148,17 @@ const en: WorkspaceSchema = {
   bestIncomplete: 'Some values are missing, so a repository may be absent from this ranking.',
   bestNone: 'No repository matches this choice.',
   bestTied: (count) => `More repositories with the same value: ${count}`,
+  evidenceTitle: 'README and license',
+  evidenceExplain: 'Sends up to two requests. The README is read only to count headings and code blocks, and its text is not kept.',
+  evidenceCheck: 'Check README and license',
+  evidenceLoading: 'Checking README and license…',
+  evidenceReadme: 'README',
+  evidenceLicense: 'License',
+  evidenceMissing: 'Not found',
+  evidenceEmpty: 'The file is empty',
+  evidenceUnrecognized: 'A file exists, but GitHub does not recognize the license',
+  evidenceOutline: (size, headings, blocks) => `${size}, headings: ${headings}, code blocks: ${blocks}`,
+  evidenceUnread: (size) => `${size}, content not examined`,
 };
 
 export default en;

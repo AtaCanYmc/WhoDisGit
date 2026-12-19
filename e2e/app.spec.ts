@@ -39,6 +39,9 @@ const test = base.extend<{ requests: string[] }>({
         }
         const [, resource, login, list] = url.pathname.split('/');
         if (resource === 'repos' && login === 'octo' && list === 'repo1') {
+          const file = url.pathname.split('/')[4];
+          if (file === 'readme') return route.fulfill({ headers, json: { name: 'README.md', size: 1200, encoding: 'base64', content: btoa('# One\n<img src="https://example.com/x.png">\n```\ncode\n```') } });
+          if (file === 'license') return route.fulfill({ headers, json: { license: { spdx_id: 'MIT', name: 'MIT License' } } });
           return route.fulfill({ headers, json: { ...(LISTS.repos[0] as object), default_branch: 'main', pushed_at: '2026-01-01T00:00:00Z' } });
         }
         if (login !== 'octo') return route.fulfill({ status: 404, headers, json: { message: 'Not Found' } });
@@ -105,6 +108,10 @@ test('loads repository details only after selecting a repository and supports ke
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('main', { exact: true })).toBeVisible();
   expect(requests.filter((url) => url.includes('/repos/octo/repo1'))).toHaveLength(1);
+  await dialog.getByRole('button', { name: t.evidenceCheck }).press('Enter');
+  await expect(dialog.getByText('MIT License')).toBeVisible();
+  // An image in the README is never loaded: the fixture reports any other address.
+  expect(requests.filter((url) => url.includes('/repos/octo/repo1'))).toHaveLength(3);
   await expectAccessible(page, 'dialog');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);

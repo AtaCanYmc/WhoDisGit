@@ -162,6 +162,7 @@ After PR13, texts that appear only in a result moved to files of their own, abou
 | JavaScript for the four other languages, one is loaded | 20 KB gzip together |
 | JavaScript for the texts of results in five languages, one is loaded with a result | 30 KB gzip together |
 | JavaScript for the results | 15 KB gzip |
+| JavaScript for the repository details, loaded when opened | 5 KB gzip |
 | JavaScript for the observation history, loaded in the Changes view | 9 KB gzip |
 | JavaScript for the identity card, loaded when opened | 12 KB gzip |
 | Fonts inside of saved cards, loaded when saving | 90 KB gzip |

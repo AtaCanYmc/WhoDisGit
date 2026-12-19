@@ -148,6 +148,17 @@ const fr: WorkspaceSchema = {
   bestIncomplete: 'Certaines valeurs manquent. Un dépôt peut donc être absent de ce classement.',
   bestNone: 'Aucun dépôt ne correspond à ce choix.',
   bestTied: (count) => `Autres dépôts avec la même valeur : ${count}`,
+  evidenceTitle: 'README et licence',
+  evidenceExplain: 'Envoie jusqu’à deux requêtes. Le README est lu seulement pour compter les titres et les blocs de code, et son texte n’est pas conservé.',
+  evidenceCheck: 'Vérifier le README et la licence',
+  evidenceLoading: 'Vérification du README et de la licence…',
+  evidenceReadme: 'README',
+  evidenceLicense: 'Licence',
+  evidenceMissing: 'Introuvable',
+  evidenceEmpty: 'Le fichier est vide',
+  evidenceUnrecognized: 'Un fichier existe, mais GitHub ne reconnaît pas la licence',
+  evidenceOutline: (size, headings, blocks) => `${size}, titres : ${headings}, blocs de code : ${blocks}`,
+  evidenceUnread: (size) => `${size}, contenu non examiné`,
 };
 
 export default fr;
