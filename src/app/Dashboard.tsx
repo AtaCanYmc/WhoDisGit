@@ -247,7 +247,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
 
             {state.status === 'success' && (
               <>
-                <ProfileHeading analysis={state.analysis} route={route} headingRef={headingRef} lang={lang} t={t} />
+                <ProfileHeading analysis={state.analysis} isDemo={isDemo} theme={theme} route={route} headingRef={headingRef} lang={lang} t={t} />
                 {rateLimitBanner}
                 <CompletenessNotice analysis={state.analysis} lang={lang} t={t} />
                 <LoadErrorBoundary t={t}>
