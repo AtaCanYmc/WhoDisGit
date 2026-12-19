@@ -75,6 +75,68 @@ describe('analysis', () => {
     expect(screen.getByText(t.archivedBadge)).toBeInTheDocument();
   });
 
+  it('loads one selected repository only on demand, using the analysis session', async () => {
+    serve(octo);
+    const detail = vi.fn();
+    server.use(http.get(`${API}/repos/octo/alpha`, ({ request }) => {
+      detail(request.headers.get('Authorization'));
+      return HttpResponse.json({ ...octo.repos![0], default_branch: 'main', pushed_at: '2026-01-01T00:00:00Z' }, { headers: quotaHeaders(3990) });
+    }));
+    render(<App />);
+    const user = await analyze('octo', 'session-token');
+    await openView(user, t.viewRepositories);
+    expect(detail).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: `${t.repoDetails}: alpha` }));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(await dialog.findByText('main')).toBeInTheDocument();
+    expect(detail).toHaveBeenCalledExactlyOnceWith('Bearer session-token');
+    await user.click(dialog.getByRole('button', { name: t.closeBtn }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('43')).toBeInTheDocument();
+  });
+
+  it('keeps repository loading isolated, cancels it, and prevents stale data on another selection', async () => {
+    serve(octo);
+    let release = (): void => {};
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const requested = vi.fn();
+    server.use(
+      http.get(`${API}/repos/octo/alpha`, async () => {
+        requested();
+        await gate;
+        return HttpResponse.json({ ...octo.repos![0], default_branch: 'old-branch' });
+      }),
+      http.get(`${API}/repos/octo/beta`, () => HttpResponse.json({ ...octo.repos![1], default_branch: 'new-branch' })),
+    );
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewRepositories);
+    await user.click(screen.getByRole('button', { name: `${t.repoDetails}: alpha` }));
+    await waitFor(() => expect(requested).toHaveBeenCalled());
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: t.cancelBtn }));
+    await user.click(screen.getByRole('button', { name: `${t.repoDetails}: beta` }));
+    expect(await screen.findByText('new-branch')).toBeInTheDocument();
+    release();
+    await act(() => Promise.resolve());
+    expect(screen.queryByText('old-branch')).not.toBeInTheDocument();
+  });
+
+  it('shows an individual repository failure without clearing analysis and allows retry', async () => {
+    serve(octo);
+    let attempts = 0;
+    server.use(http.get(`${API}/repos/octo/alpha`, () => ++attempts === 1
+      ? HttpResponse.json({}, { status: 404 })
+      : HttpResponse.json({ ...octo.repos![0], default_branch: 'main' })));
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewRepositories);
+    await user.click(screen.getByRole('button', { name: `${t.repoDetails}: alpha` }));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(await dialog.findByText(t.repoDetailsUnavailable)).toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: t.repoDetailsRetry }));
+    expect(await dialog.findByText('main')).toBeInTheDocument();
+  });
+
   it('filters users and repositories', async () => {
     serve({ ...octo, following: [makeUser(3, 'cid'), makeUser(4, 'dora')] });
     render(<App />);

@@ -37,7 +37,10 @@ const test = base.extend<{ requests: string[] }>({
           problems.push(`unexpected request to ${url.origin}`);
           return route.abort();
         }
-        const [, , login, list] = url.pathname.split('/');
+        const [, resource, login, list] = url.pathname.split('/');
+        if (resource === 'repos' && login === 'octo' && list === 'repo1') {
+          return route.fulfill({ headers, json: { ...(LISTS.repos[0] as object), default_branch: 'main', pushed_at: '2026-01-01T00:00:00Z' } });
+        }
         if (login !== 'octo') return route.fulfill({ status: 404, headers, json: { message: 'Not Found' } });
         if (!list) {
           return route.fulfill({
@@ -81,6 +84,22 @@ test('analyses a large network without duplicate API requests', async ({ page, r
   const api = requests.filter(isApiRequest);
   expect(api).toHaveLength(1 + 12 + 12 + 1);
   expect(new Set(api).size).toBe(api.length);
+});
+
+test('loads repository details only after selecting a repository and supports keyboard close', async ({ page, requests }) => {
+  await open(page);
+  await analyze(page);
+  await page.getByRole('link', { name: t.viewRepositories }).click();
+  expect(requests.some((url) => url.includes('/repos/octo/repo1'))).toBe(false);
+  const button = page.getByRole('button', { name: `${t.repoDetails}: repo1`, exact: true });
+  await button.press('Enter'); // Safari does not focus a button that is clicked.
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('main', { exact: true })).toBeVisible();
+  expect(requests.filter((url) => url.includes('/repos/octo/repo1'))).toHaveLength(1);
+  expect((await new AxeBuilder({ page }).include('dialog').analyze()).violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(button).toBeFocused();
 });
 
 test('exports what is on screen', async ({ page }) => {

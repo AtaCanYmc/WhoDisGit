@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { computeRelationships } from '../domain/relationships';
+import type { LoadRepositoryDetails } from '../services/github/repositoryDetails';
 import type { AnalysisState } from '../features/analysis/useAnalysis';
 import { ChangesView } from '../features/history/ChangesView';
 import { NetworkView } from '../features/network/NetworkView';
@@ -13,13 +14,14 @@ interface ResultViewProps {
   view: View;
   result: Extract<AnalysisState, { status: 'success' }>;
   onSaveBaseline: () => void;
+  loadRepositoryDetails: LoadRepositoryDetails;
   theme: ThemeMode;
   lang: Language;
   t: TranslationSchema;
 }
 
 /** Loaded separately from the start page. */
-export const ResultView: React.FC<ResultViewProps> = ({ view, result: { analysis, history, isDemo }, onSaveBaseline, theme, lang, t }) => {
+export const ResultView: React.FC<ResultViewProps> = ({ view, result: { analysis, history, isDemo }, onSaveBaseline, loadRepositoryDetails, theme, lang, t }) => {
   const relationships = useMemo(() => computeRelationships(analysis.followers, analysis.following), [analysis]);
   const { login } = analysis.profile;
   switch (view) {
@@ -28,7 +30,7 @@ export const ResultView: React.FC<ResultViewProps> = ({ view, result: { analysis
     case 'changes':
       return <ChangesView history={history} login={login} onSaveBaseline={isDemo ? null : onSaveBaseline} lang={lang} t={t} />;
     case 'repositories':
-      return <RepositoriesView repos={analysis.repos} login={login} lang={lang} t={t} />;
+      return <RepositoriesView repos={analysis.repos} login={login} loadDetails={isDemo ? undefined : loadRepositoryDetails} lang={lang} t={t} />;
     case 'profile':
       return <ProfileView analysis={analysis} theme={theme} lang={lang} t={t} />;
   }

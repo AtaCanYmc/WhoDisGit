@@ -74,6 +74,12 @@ export interface TranslationSchema {
 
   // Repositories Section
   repoSearchPlaceholder: string;
+  repoDetails: string;
+  repoDetailsLoading: string;
+  repoDetailsUnavailable: string;
+  repoDetailsRetry: string;
+  repoDefaultBranch: string;
+  repoLastPush: string;
   sortByStars: string;
   sortByForks: string;
   sortByUpdated: string;
@@ -346,6 +352,12 @@ export const translations: Record<Language, TranslationSchema> = {
     footerPrivacy: 'Token yalnızca bellekte tutulur ve yalnızca api.github.com adresine gönderilir. WhoDisGit\'in kendi sunucusu yoktur.',
 
     repoSearchPlaceholder: 'Ad veya açıklama ara...',
+    repoDetails: 'Ayrıntılar',
+    repoDetailsLoading: 'Depo ayrıntıları yükleniyor…',
+    repoDetailsUnavailable: 'Depo ayrıntıları kullanılamıyor.',
+    repoDetailsRetry: 'Tekrar dene',
+    repoDefaultBranch: 'Varsayılan dal',
+    repoLastPush: 'Son push',
     sortByStars: 'En Çok Yıldız',
     sortByForks: 'En Çok Fork',
     sortByUpdated: 'Son Güncellenen',
@@ -604,6 +616,12 @@ export const translations: Record<Language, TranslationSchema> = {
     footerPrivacy: 'Your token is kept in memory and sent only to api.github.com. WhoDisGit has no server of its own.',
 
     repoSearchPlaceholder: 'Search name or description...',
+    repoDetails: 'Details',
+    repoDetailsLoading: 'Loading repository details…',
+    repoDetailsUnavailable: 'Repository details are unavailable.',
+    repoDetailsRetry: 'Try again',
+    repoDefaultBranch: 'Default branch',
+    repoLastPush: 'Last push',
     sortByStars: 'Most Stars',
     sortByForks: 'Most Forks',
     sortByUpdated: 'Recently Updated',
@@ -862,6 +880,12 @@ export const translations: Record<Language, TranslationSchema> = {
     footerPrivacy: 'Su token se mantiene en memoria y solo se envía a api.github.com. WhoDisGit no tiene servidor propio.',
 
     repoSearchPlaceholder: 'Nombre o descripción...',
+    repoDetails: 'Detalles',
+    repoDetailsLoading: 'Cargando detalles del repositorio…',
+    repoDetailsUnavailable: 'Los detalles del repositorio no están disponibles.',
+    repoDetailsRetry: 'Reintentar',
+    repoDefaultBranch: 'Rama predeterminada',
+    repoLastPush: 'Último push',
     sortByStars: 'Más estrellas',
     sortByForks: 'Más bifurcaciones',
     sortByUpdated: 'Recientemente actualizado',
@@ -1120,6 +1144,12 @@ export const translations: Record<Language, TranslationSchema> = {
     footerPrivacy: 'Ihr Token bleibt im Arbeitsspeicher und wird nur an api.github.com gesendet. WhoDisGit hat keinen eigenen Server.',
 
     repoSearchPlaceholder: 'Name oder Beschreibung...',
+    repoDetails: 'Details',
+    repoDetailsLoading: 'Repository-Details werden geladen…',
+    repoDetailsUnavailable: 'Repository-Details sind nicht verfügbar.',
+    repoDetailsRetry: 'Erneut versuchen',
+    repoDefaultBranch: 'Standardbranch',
+    repoLastPush: 'Letzter Push',
     sortByStars: 'Meiste Sterne',
     sortByForks: 'Meiste Forks',
     sortByUpdated: 'Zuletzt aktualisiert',
@@ -1378,6 +1408,12 @@ export const translations: Record<Language, TranslationSchema> = {
     footerPrivacy: 'Votre jeton reste en mémoire et n’est envoyé qu’à api.github.com. WhoDisGit n’a pas de serveur propre.',
 
     repoSearchPlaceholder: 'Nom ou description...',
+    repoDetails: 'Détails',
+    repoDetailsLoading: 'Chargement des détails du dépôt…',
+    repoDetailsUnavailable: 'Les détails du dépôt sont indisponibles.',
+    repoDetailsRetry: 'Réessayer',
+    repoDefaultBranch: 'Branche par défaut',
+    repoLastPush: 'Dernier push',
     sortByStars: 'Plus d\'étoiles',
     sortByForks: 'Plus de forks',
     sortByUpdated: 'Récemment mis à jour',
