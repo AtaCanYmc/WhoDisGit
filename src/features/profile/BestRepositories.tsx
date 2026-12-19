@@ -45,7 +45,7 @@ export const BestRepositories: React.FC<{ repos: Dataset<GithubRepo>; lang: Lang
                 <span className="type-data w-6 shrink-0 text-muted">{rank}.</span>
                 <span className="min-w-0 flex-1 wrap-anywhere">
                   {url ? (
-                    <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold underline-offset-4 hover:text-accent hover:underline">{repo.name}</a>
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="-my-2 inline-block py-2 font-semibold underline-offset-4 hover:text-accent hover:underline">{repo.name}</a>
                   ) : (
                     <span className="font-semibold">{repo.name}</span>
                   )}
