@@ -7,7 +7,7 @@ export type ListChange = { added: Identity[]; removed: Identity[] } | null;
 
 /** What differs between two observations. It happened at some time between them, and what was undone in between is not seen. */
 export interface HistoryInterval {
-  kind: 'baseline' | 'whole' | 'step';
+  kind: 'baseline' | 'whole' | 'step' | 'chosen';
   from: HistoryObservation;
   to: HistoryObservation;
   followers: ListChange;
@@ -22,6 +22,15 @@ export function compareLists(before: HistoryDataset<Identity>, after: HistoryDat
   return { added: difference(after.items, before.items), removed: difference(before.items, after.items) };
 }
 
+export const between = (kind: HistoryInterval['kind'], from: HistoryObservation, to: HistoryObservation): HistoryInterval => ({
+  kind,
+  from,
+  to,
+  followers: compareLists(from.followers, to.followers),
+  following: compareLists(from.following, to.following),
+  repos: compareRepositories(from.repos, to.repos),
+});
+
 /**
  * The longest interval first, from the baseline or else from the oldest observation, then every step from one observation
  * to the next, newest first. With two observations both are the same, so there is only one.
@@ -29,15 +38,6 @@ export function compareLists(before: HistoryDataset<Identity>, after: HistoryDat
 export function historyIntervals(observations: readonly HistoryObservation[], baselineId: string | null): HistoryInterval[] {
   const sorted = newestFirst(observations);
   if (sorted.length < 2) return [];
-  const between = (kind: HistoryInterval['kind'], from: HistoryObservation, to: HistoryObservation): HistoryInterval => ({
-    kind,
-    from,
-    to,
-    followers: compareLists(from.followers, to.followers),
-    following: compareLists(from.following, to.following),
-    repos: compareRepositories(from.repos, to.repos),
-  });
-
   const steps = sorted.slice(1).map((from, index) => between('step', from, sorted[index]));
   const baselineIndex = sorted.findIndex(({ captureId }) => captureId === baselineId);
   if (baselineIndex === 0) return steps; // Nothing is newer than the baseline.

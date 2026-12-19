@@ -1,15 +1,17 @@
-import React, { useMemo } from 'react';
+import React, { lazy, Suspense, useMemo } from 'react';
 import { computeRelationships } from '../domain/relationships';
 import type { LoadRepositoryDetails } from '../services/github/repositoryDetails';
 import type { AnalysisState } from '../features/analysis/useAnalysis';
-import { ObservationHistory } from '../features/history/ObservationHistory';
 import { ChangesView } from '../features/history/ChangesView';
 import { NetworkView } from '../features/network/NetworkView';
 import { ProfileView } from '../features/profile/ProfileView';
 import { RepositoriesView } from '../features/repositories/RepositoriesView';
 import type { Language, TranslationSchema } from '../i18n/translations';
 import type { ThemeMode } from '../types/github';
+import { LoadErrorBoundary } from './LoadErrorBoundary';
 import type { View } from './route';
+
+const ObservationHistory = lazy(() => import('../features/history/ObservationHistory').then((module) => ({ default: module.ObservationHistory })));
 
 interface ResultViewProps {
   view: View;
@@ -33,7 +35,13 @@ export const ResultView: React.FC<ResultViewProps> = ({ view, result: { analysis
       return (
         <div className="space-y-8">
           <ChangesView history={history} login={login} onSaveBaseline={isDemo ? null : onSaveBaseline} lang={lang} t={t} />
-          {!isDemo && <ObservationHistory key={localDataRevision} analysis={analysis} lang={lang} t={t} />}
+          {!isDemo && (
+            <LoadErrorBoundary t={t}>
+              <Suspense>
+                <ObservationHistory key={localDataRevision} analysis={analysis} lang={lang} t={t} />
+              </Suspense>
+            </LoadErrorBoundary>
+          )}
         </div>
       );
     case 'repositories':

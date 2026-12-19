@@ -9,6 +9,7 @@ import { Notice } from '../../shared/components/Notice';
 import { formatCount } from '../../shared/format';
 import type { SubjectHistory } from '../../storage/historyDatabase';
 import { DeleteObservationsDialog } from './DeleteObservationsDialog';
+import { GrowthSection } from './GrowthSection';
 import { HistoryChanges } from './HistoryChanges';
 
 type Message = { tone: 'good' | 'bad'; text: (t: TranslationSchema) => string };
@@ -85,6 +86,7 @@ export function ObservationHistory({ analysis, lang, t }: { analysis: Analysis; 
       </div>
 
       {history === 'failed' && <p className="text-small text-bad">{t.historyReadFailed}</p>}
+      {observations.length > 1 && <GrowthSection observations={observations} lang={lang} t={t} />}
       {observations.length > 0 && <HistoryChanges observations={observations} baselineId={baselineId} login={login} lang={lang} t={t} />}
       {isLoaded && (
         <div className="space-y-3 border-t border-line pt-6">
