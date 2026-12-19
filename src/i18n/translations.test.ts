@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { errorText } from '../features/analysis/errorText';
 import type { AnalysisError } from '../features/analysis/useAnalysis';
 import { translations } from '../test/translations';
-import type { Language } from './translations';
+import { loadWorkspaceTexts, type Language } from './translations';
 
 const languages = Object.keys(translations) as Language[];
 
@@ -37,4 +37,11 @@ describe.each(languages)('%s', (language) => {
     const { message } = errorText({ kind: 'rate_limited', status: 403, resetAt }, 'octo', language, translations[language]);
     expect(message).toContain(new Intl.DateTimeFormat(language, { timeStyle: 'short' }).format(new Date(resetAt * 1000)));
   });
+});
+
+it('reuses an in-flight workspace translation load for concurrent callers', async () => {
+  const first = loadWorkspaceTexts('en');
+  const second = loadWorkspaceTexts('en');
+  expect(second).toBe(first);
+  await first;
 });

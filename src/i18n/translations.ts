@@ -398,6 +398,8 @@ const WORKSPACE_LOADERS: Record<Language, () => Promise<{ default: WorkspaceSche
 };
 const loaded: Partial<Record<Language, TranslationSchema>> = { [DEFAULT_LANGUAGE]: tr };
 const loadedWorkspace: Partial<Record<Language, WorkspaceTexts>> = {};
+const pending: Partial<Record<Language, Promise<TranslationSchema>>> = {};
+const pendingWorkspace: Partial<Record<Language, Promise<WorkspaceTexts>>> = {};
 let isWorkspaceNeeded = false;
 
 /** Null until `loadTexts` has finished for this language. */
@@ -406,15 +408,27 @@ export const loadedTexts = (language: Language): TranslationSchema | null => loa
 /** Null until `loadWorkspaceTexts` has finished for this language. */
 export const loadedWorkspaceTexts = (language: Language): WorkspaceTexts | null => loadedWorkspace[language] ?? null;
 
-const loadStartTexts = async (language: Language): Promise<TranslationSchema> =>
-  language === DEFAULT_LANGUAGE ? tr : (loaded[language] ??= (await LOADERS[language]()).default);
+const loadStartTexts = (language: Language): Promise<TranslationSchema> => {
+  if (language === DEFAULT_LANGUAGE) return Promise.resolve(tr);
+  const cached = loaded[language];
+  if (cached) return Promise.resolve(cached);
+  return (pending[language] ??= LOADERS[language]()
+    .then((module) => (loaded[language] = module.default))
+    .finally(() => {
+      delete pending[language];
+    }));
+};
 
-export async function loadWorkspaceTexts(language: Language): Promise<WorkspaceTexts> {
+export const loadWorkspaceTexts = (language: Language): Promise<WorkspaceTexts> => {
   isWorkspaceNeeded = true;
-  if (loadedWorkspace[language]) return loadedWorkspace[language];
-  const [start, workspace] = await Promise.all([loadStartTexts(language), WORKSPACE_LOADERS[language]()]);
-  return (loadedWorkspace[language] = { ...start, ...workspace.default });
-}
+  const cached = loadedWorkspace[language];
+  if (cached) return Promise.resolve(cached);
+  return (pendingWorkspace[language] ??= Promise.all([loadStartTexts(language), WORKSPACE_LOADERS[language]()])
+    .then(([start, workspace]) => (loadedWorkspace[language] = { ...start, ...workspace.default }))
+    .finally(() => {
+      delete pendingWorkspace[language];
+    }));
+};
 
 /** Once a result was opened, a new language has the texts of results too, so that it never appears in two steps. */
 export const loadTexts = (language: Language): Promise<TranslationSchema> => (isWorkspaceNeeded ? loadWorkspaceTexts(language) : loadStartTexts(language));
