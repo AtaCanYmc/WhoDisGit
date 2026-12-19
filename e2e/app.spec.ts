@@ -102,6 +102,47 @@ test('loads repository details only after selecting a repository and supports ke
   await expect(button).toBeFocused();
 });
 
+test('captures, exports, restores and deletes observation history locally', async ({ page, requests }) => {
+  await open(page);
+  await analyze(page);
+  await page.getByRole('link', { name: t.viewChanges }).click();
+
+  const apiBefore = requests.filter(isApiRequest).length;
+  await page.getByRole('button', { name: t.historySave }).click();
+  await expect(page.getByText(t.historySaved)).toBeVisible();
+  expect(requests.filter(isApiRequest)).toHaveLength(apiBefore);
+
+  await page.getByRole('button', { name: t.settingsTitle }).click();
+  const dialog = page.getByRole('dialog');
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: t.historyExport }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('whodisgit-history.json');
+  const chunks: Buffer[] = [];
+  for await (const chunk of await file.createReadStream()) chunks.push(chunk as Buffer);
+  const content = Buffer.concat(chunks);
+  const data = JSON.parse(content.toString());
+  expect(data).toMatchObject({ format: 'whodisgit-history', version: 1 });
+  expect(data.observations).toEqual(expect.arrayContaining([
+    expect.objectContaining({ origin: 'live', followers: expect.objectContaining({ confidence: 'verified' }) }),
+  ]));
+  expect(content.toString()).not.toContain('avatar_url');
+
+  await dialog.getByRole('button', { name: t.deleteLocalData }).click();
+  await dialog.getByRole('alert').getByRole('button', { name: t.deleteLocalData }).click();
+  await expect(dialog.getByText(t.localDataDeleted)).toBeVisible();
+  await expect(dialog.getByRole('button', { name: t.historyExport })).toBeDisabled();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('whodisgit_snapshot')))).toEqual([]);
+
+  await dialog.getByLabel(t.historyImport, { exact: true }).setInputFiles({ name: 'history.json', mimeType: 'application/json', buffer: content });
+  await expect(dialog.getByText(t.importSucceeded(data.observations.length))).toBeVisible();
+  await expect(dialog.getByRole('button', { name: t.historyExport })).toBeEnabled();
+  await dialog.getByRole('button', { name: t.deleteLocalData }).click();
+  await dialog.getByRole('alert').getByRole('button', { name: t.deleteLocalData }).click();
+  await expect(dialog.getByText(t.localDataDeleted)).toBeVisible();
+  await expect(dialog.getByRole('button', { name: t.historyExport })).toBeDisabled();
+});
+
 test('exports what is on screen', async ({ page }) => {
   await open(page);
   await analyze(page);

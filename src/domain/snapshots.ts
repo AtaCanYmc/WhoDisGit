@@ -142,5 +142,7 @@ export function parseSnapshotFile(text: string): SnapshotImport {
   }
   const snapshots = data.snapshots.map(parseSnapshot);
   if (snapshots.length === 0 || !snapshots.every((s) => s !== null && s.userId !== null)) return { ok: false, reason: 'invalid' };
-  return { ok: true, snapshots: snapshots.filter((s) => s !== null) };
+  const valid = snapshots.filter((s) => s !== null);
+  if (new Set(valid.map(({ userId }) => userId)).size !== valid.length) return { ok: false, reason: 'invalid' };
+  return { ok: true, snapshots: valid };
 }

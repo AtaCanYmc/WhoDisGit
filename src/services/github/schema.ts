@@ -13,6 +13,7 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : in
 const optionalCount = (value: unknown): number | undefined =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
 const count = (value: unknown): number => optionalCount(value) ?? invalid();
+const id = (value: unknown): number => count(value) || invalid();
 const optionalBoolean = (value: unknown): boolean | undefined => typeof value === 'boolean' ? value : undefined;
 const optionalDate = (value: unknown): string | undefined =>
   typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : undefined;
@@ -21,7 +22,7 @@ const optionalText = (value: unknown): string | null => (typeof value === 'strin
 /** The parsers copy only the fields the app uses, so private fields never reach exports. */
 export function parseSimpleUser(value: unknown): GithubSimpleUser {
   const user = fields(value);
-  return { id: count(user.id), login: text(user.login), avatar_url: text(user.avatar_url), html_url: text(user.html_url) };
+  return { id: id(user.id), login: text(user.login), avatar_url: text(user.avatar_url), html_url: text(user.html_url) };
 }
 
 export function parseUser(value: unknown): GithubUser {
@@ -45,7 +46,7 @@ export function parseUser(value: unknown): GithubUser {
 export function parseRepo(value: unknown): GithubRepo {
   const repo = fields(value);
   return {
-    id: count(repo.id),
+    id: id(repo.id),
     name: text(repo.name),
     full_name: optionalText(repo.full_name) ?? undefined,
     description: optionalText(repo.description),

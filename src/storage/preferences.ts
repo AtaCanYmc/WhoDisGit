@@ -1,6 +1,6 @@
 import type { Language, ThemeChoice } from '../types/github';
 import { isValidLogin } from '../domain/snapshots';
-import { listKeys, readItem, readJson, removeItem, writeItem } from './browserStorage';
+import { readItem, readJson, removeItem, writeItem } from './browserStorage';
 
 export const APP_PREFIX = 'whodisgit_';
 // index.html loads public/theme-init.js, which reads this key before React starts.
@@ -56,4 +56,12 @@ export function purgeLegacyToken(): boolean {
   return existed;
 }
 
-export const deleteAllLocalData = (): void => listKeys(APP_PREFIX).forEach(removeItem);
+export function deleteAllLocalData(): boolean {
+  try {
+    const keys = Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index));
+    for (const key of keys) if (key?.startsWith(APP_PREFIX)) localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}

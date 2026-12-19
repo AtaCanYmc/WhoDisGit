@@ -57,6 +57,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
   const [recentSearches, setRecentSearches] = useState(loadRecentSearches);
   const [notices, setNotices] = useState(startupNotices);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [localDataRevision, setLocalDataRevision] = useState(0);
 
   const { state, run, cancel, showDemo, saveBaseline, loadRepositoryDetails } = useAnalysis();
   const analysis = state.status === 'success' ? state.analysis : null;
@@ -253,7 +254,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
                 <LoadErrorBoundary t={t}>
                   {/* Keeps the footer out of the first screen, so that nothing visible jumps. */}
                   <Suspense fallback={<div className="min-h-svh" />}>
-                    <ResultView view={route.view} result={state} onSaveBaseline={saveBaseline} loadRepositoryDetails={loadRepositoryDetails} theme={theme} lang={lang} t={t} />
+                    <ResultView view={route.view} result={state} onSaveBaseline={saveBaseline} loadRepositoryDetails={loadRepositoryDetails} localDataRevision={localDataRevision} theme={theme} lang={lang} t={t} />
                   </Suspense>
                 </LoadErrorBoundary>
               </>
@@ -289,6 +290,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
           onLanguageChange={setLang}
           onLocalDataDeleted={() => {
             setRecentSearches([]);
+            setLocalDataRevision((revision) => revision + 1);
             setRemember(false);
           }}
         />
