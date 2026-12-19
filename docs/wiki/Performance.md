@@ -26,15 +26,16 @@ SEO scores 92 against an acceptance target of 95. The only failing audit is `rob
 
 | Asset | Size | Limit |
 | :--- | ---: | ---: |
-| First view JavaScript with Turkish, gzip | 82.7 KB | 98 KB |
-| Each other language, gzip | 5.6 to 6.4 KB | 28 KB for all four |
+| First view JavaScript with Turkish, gzip | 81.0 KB | 94 KB |
+| Each other language, gzip | 3.9 to 4.5 KB | 20 KB for all four |
+| Texts of results, each language, gzip | 2.7 to 3.1 KB | 30 KB for all five |
 | Result chunk JavaScript, gzip | 10.3 KB | 15 KB |
 | CSS, gzip | 8.5 KB | 12 KB |
 | Self-hosted fonts | 84.1 KB | 95 KB |
 
-The result view is a separate chunk requested in parallel with analysis data, so the landing and first paint do not carry it. The budget is 98 KB gzip for first-view JavaScript and 95 KB for fonts. Since the texts of one language load at a time, the output stays well below the first.
+The result view is a separate chunk requested in parallel with analysis data, so the landing and first paint do not carry it. The budget is 94 KB gzip for first-view JavaScript and 95 KB for fonts. Since the texts of one language load at a time, the output stays well below the first.
 
-The design budget also sets these limits: Performance 95, Accessibility 100, Best practices 95, SEO 92, LCP 2.5 s, CLS 0.1, INP 200 ms (requires field data), first-view JavaScript 98 KB gzip, results 15 KB, CSS 12 KB and fonts 95 KB. CI enforces them since U7, except INP.
+The design budget also sets these limits: Performance 95, Accessibility 100, Best practices 95, SEO 92, LCP 2.5 s, CLS 0.1, INP 200 ms (requires field data), first-view JavaScript 94 KB gzip, results 15 KB, CSS 12 KB and fonts 95 KB. CI enforces them since U7, except INP.
 
 ## List virtualization
 

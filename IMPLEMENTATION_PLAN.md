@@ -72,6 +72,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR11 complete locally. Repositories are matched by ID between observations: net star and fork changes, new, renamed and no longer listed. 440 unit/integration tests and 314 browser checks passed. The results file is at 14.4 of 15 KB, so PR12 should load the history view separately.
 - PR12 complete locally. Any two observations can be compared. Growth by UTC day, week and month as chart and table, with gaps and without percentages from zero. The history view is a file of its own (6.4 KB), so the results went from 14.4 to 11.5 KB. 448 unit/integration tests and 314 browser checks passed.
 - PR13 complete locally. The Profile view starts with the main counts, their date and links to the details. With a saved observation it shows the change since the baseline, or since the oldest one. 451 unit/integration tests and 314 browser checks passed.
+- Texts of results, inserted between PR13 and PR14: they load with the first result. First JavaScript 81.0 KB, another language about 4.3 KB, texts of results about 3 KB. Limits lowered to 94 and 20 KB.
 - Review branch rebased onto released 1.5.0. Final Lighthouse gates passed; 28 of 30 visual comparisons matched, with the two intended Settings differences inspected for desktop and phone.
 
 ## Milestone release checkpoints

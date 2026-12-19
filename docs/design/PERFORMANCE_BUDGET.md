@@ -148,6 +148,8 @@ Paint times are medians of nine loads in Chromium with 1.6 Mbit/s, 150 ms latenc
 
 The limit went down to 98 KB, so that the first file and one language stay within the earlier 105 KB.
 
+After PR13, texts that appear only in a result moved to files of their own, about 3 KB for each language. The first file went from 83.4 to 81.0 KB, and another language from about 6.6 to 4.3 KB. The limits are 94 KB for the first file, 5 KB for a language and 6 KB for its texts of results, which is 105 KB together.
+
 ## Budgets
 
 | Metric | Limit |
@@ -156,8 +158,9 @@ The limit went down to 98 KB, so that the first file and one language stay withi
 | Largest Contentful Paint | 2.5 s |
 | Cumulative Layout Shift | 0.1 |
 | INP | 200 ms, field data needed |
-| JavaScript for the first view, with Turkish | 98 KB gzip (brief: 180 KB) |
-| JavaScript for the four other languages, one is loaded | 28 KB gzip together |
+| JavaScript for the first view, with Turkish | 94 KB gzip (brief: 180 KB) |
+| JavaScript for the four other languages, one is loaded | 20 KB gzip together |
+| JavaScript for the texts of results in five languages, one is loaded with a result | 30 KB gzip together |
 | JavaScript for the results | 15 KB gzip |
 | JavaScript for the observation history, loaded in the Changes view | 9 KB gzip |
 | JavaScript for the identity card, loaded when opened | 12 KB gzip |
