@@ -101,8 +101,9 @@ Audit evidence: `src/domain/dataset.ts`, `src/services/github/schema.ts`, `src/d
 - [x] [P0 PR06](https://github.com/AtaCanYmc/WhoDisGit/pull/77) — native history database and atomic transaction tests.
 - [x] [P0 PR07](https://github.com/AtaCanYmc/WhoDisGit/pull/78) — versioned history export/import and baseline migration.
 - [x] [P0 PR08](https://github.com/AtaCanYmc/WhoDisGit/pull/79) — explicit local capture, portable history, capacity limits and deletion across stores (412 tests and CI passed).
+- [x] [P1 PR09](https://github.com/AtaCanYmc/WhoDisGit/pull/82) — history management by date and account, pinned baseline and retention chosen by the user (425 tests and CI passed).
 
-All P0 implementation tasks are complete on the review branch rebased onto 1.5.0. PR05 manual verification remains open. The next implementation feature is PR09 (P1 history management). The linked P0 PRs are stacked drafts; review in order and retarget downstream work to main as its prerequisites merge.
+All P0 implementation tasks are complete on the review branch rebased onto 1.5.0. PR05 manual verification remains open. P1 has started with PR09, which closes milestone M1. PR10 (M2) follows after M1 has been reviewed. The linked P0 PRs are stacked drafts; review in order and retarget downstream work to main as its prerequisites merge.
 
 ## Prioritized milestones
 

@@ -53,6 +53,12 @@ export interface HistoryData {
   baselines: HistoryBaseline[];
 }
 
+export const newestFirst = (observations: readonly HistoryObservation[]): HistoryObservation[] =>
+  [...observations].sort((a, b) => b.capturedAt.localeCompare(a.capturedAt) || b.captureId.localeCompare(a.captureId));
+
+/** What goes when only the newest observations stay. The baseline always stays. */
+export const olderThanNewest = (observations: readonly HistoryObservation[], keep: number, baselineId: string | null): HistoryObservation[] =>
+  newestFirst(observations).slice(keep).filter(({ captureId }) => captureId !== baselineId);
 
 export function serializeHistory(data: HistoryData): string {
   return JSON.stringify({ format: HISTORY_FORMAT, version: HISTORY_VERSION, observations: data.observations, baselines: data.baselines });

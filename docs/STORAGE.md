@@ -62,6 +62,16 @@ The `whodisgit_history` IndexedDB database uses schema version 1 with an observa
 Migration preserves original localStorage keys, copies validated v2 baselines and legacy baselines, and uses an isolated `legacy:<login>` subject for baselines without a stable owner ID. Historical repository and profile counters are absent from old network-only snapshots. Only baselines carrying the strict-count marker establish verified coverage. Repeated migration and imports are idempotent; conflicting capture IDs or baseline pins and dangling references reject a transaction completely.
 
 
-Users opt in per capture with **Save observation** in the Changes view. It saves the existing public dataset without additional GitHub calls, including separate source times and partial/unconfirmed coverage. Existing compatible fixed baselines are copied in the same transaction. No demo observations, tokens, avatar URLs, or biographies enter history. The local history export/import is distinct from the v2 snapshot operations in Settings.
+Users opt in per capture with **Save observation** in the Changes view. It saves the existing public dataset without additional GitHub calls, including separate source times and partial/unconfirmed coverage. The first capture of an account also copies its older fixed baseline in the same transaction. Later captures do not, so a deleted observation does not come back. No demo observations, tokens, avatar URLs, or biographies enter history. The local history export/import is distinct from the v2 snapshot operations in Settings.
 
-History has a 25 MiB portable file cap, 30 observations per subject, and a 5,000-record global ceiling. A capture or import exceeding capacity fails atomically and preserves existing observations and pinned baselines. No automatic eviction runs. Per-profile and per-date management is planned in PR09. The lazy history module is subject to an independent 10 KB gzip bundle cap.
+History has a 25 MiB portable file cap, 30 observations per subject, and a 5,000-record global ceiling. A capture or import exceeding capacity fails atomically and preserves existing observations and pinned baselines. No automatic eviction runs.
+
+### Managing observations
+
+The Changes view lists the observations of the open account, newest first, with their counts and coverage. A count from an unverified list is shown as a lower bound.
+
+- **Baseline:** any observation can be pinned. The pin is separate from the fixed v2 baseline, which the changes at the top of the view still use. Comparisons between dates (PR10) will start from the pin.
+- **Retention:** the user can keep the newest 5, 10 or 20 and delete the older ones. The pinned observation always stays. Nothing is deleted without a confirmation.
+- **Deletion:** by date or for the whole account. Settings lists every account in the history, so that accounts which no longer exist on GitHub can be deleted too. Deleting a pinned observation removes the pin and does not choose another one. Fixed v2 baselines are not affected.
+
+Each operation is one transaction. The list is read again afterwards, because another tab may have changed it. The lazy history module is subject to an independent 10 KB gzip bundle cap.

@@ -22,10 +22,11 @@ interface SettingsModalProps {
   onThemeChange: (choice: ThemeChoice) => void;
   lang: Language;
   onLanguageChange: (lang: Language) => void;
+  onHistoryChanged: () => void;
   onLocalDataDeleted: () => void;
 }
 
-export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, themeChoice, onThemeChange, lang, onLanguageChange, onLocalDataDeleted }) => {
+export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, themeChoice, onThemeChange, lang, onLanguageChange, onHistoryChanged, onLocalDataDeleted }) => {
   const t = translations[lang];
   return (
     <Dialog labelledBy="settings-modal-title" onClose={onClose}>
@@ -62,7 +63,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, themeChoi
         <ChoiceList label={t.languageSection} choices={LANGUAGES} value={lang} onChange={onLanguageChange} />
       </div>
 
-      <LocalDataSection onDeleted={onLocalDataDeleted} t={t} />
+      <LocalDataSection onHistoryChanged={onHistoryChanged} onDeleted={onLocalDataDeleted} t={t} />
 
       <div className="flex justify-end border-t border-line pt-5">
         <Button onClick={onClose}>{t.closeBtn}</Button>

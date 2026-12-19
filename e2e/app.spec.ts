@@ -102,6 +102,43 @@ test('loads repository details only after selecting a repository and supports ke
   await expect(button).toBeFocused();
 });
 
+test('manages saved observations with the keyboard, and keeps the list after going back', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page);
+  await analyze(page);
+  const addressOf = () => page.evaluate(() => window.location.hash);
+  await page.getByRole('link', { name: t.viewChanges }).click();
+  await page.getByRole('button', { name: t.historySave }).click();
+  const rows = page.getByRole('list', { name: t.historyListTitle }).getByRole('listitem');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText(t.historyBaseline);
+  const address = await addressOf();
+
+  await page.getByRole('link', { name: t.viewNetwork }).click();
+  await page.goBack();
+  expect(await addressOf()).toBe(address);
+  await expect(rows).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+  const expectAccessible = async (scope: string): Promise<void> => {
+    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => null)))); // Colors are lighter while a dialog fades in.
+    const { violations } = await new AxeBuilder({ page }).include(scope).analyze();
+    expect(violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`))).toEqual([]);
+  };
+  await expectAccessible('main');
+  const remove = rows.first().getByRole('button', { name: new RegExp(`^${t.historyDelete}`) });
+  await remove.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText(t.historyDeletesBaseline);
+  await expectAccessible('dialog');
+  await page.keyboard.press('Escape');
+  await expect(remove).toBeFocused();
+  await remove.press('Enter');
+  await dialog.getByRole('button', { name: t.historyDelete }).press('Enter');
+  await expect(page.getByText(t.historyEmpty)).toBeVisible();
+  await expect(page.getByRole('heading', { name: t.historyListTitle })).toBeFocused();
+});
+
 test('captures, exports, restores and deletes observation history locally', async ({ page, requests }) => {
   await open(page);
   await analyze(page);

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { computeRelationships } from '../domain/relationships';
 import type { LoadRepositoryDetails } from '../services/github/repositoryDetails';
 import type { AnalysisState } from '../features/analysis/useAnalysis';
-import { HistoryCapture } from '../features/history/HistoryCapture';
+import { ObservationHistory } from '../features/history/ObservationHistory';
 import { ChangesView } from '../features/history/ChangesView';
 import { NetworkView } from '../features/network/NetworkView';
 import { ProfileView } from '../features/profile/ProfileView';
@@ -33,7 +33,7 @@ export const ResultView: React.FC<ResultViewProps> = ({ view, result: { analysis
       return (
         <div className="space-y-8">
           <ChangesView history={history} login={login} onSaveBaseline={isDemo ? null : onSaveBaseline} lang={lang} t={t} />
-          {!isDemo && <HistoryCapture key={localDataRevision} analysis={analysis} t={t} />}
+          {!isDemo && <ObservationHistory key={localDataRevision} analysis={analysis} lang={lang} t={t} />}
         </div>
       );
     case 'repositories':

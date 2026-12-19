@@ -733,6 +733,64 @@ describe('explicit observation history', () => {
     expect(screen.getByText(t.baselineFirstTitle)).toBeInTheDocument();
   });
 
+  it('lists saved observations, pins a baseline and deletes by date', async () => {
+    const { historyObservation, readSubjectHistory, writeHistory } = await import('../storage/historyOperations');
+    const { demoAnalysis } = await import('../features/demo/demoProfile');
+    const base = historyObservation({ ...demoAnalysis, profile: { ...demoAnalysis.profile, id: 9, login: 'octo' } });
+    const observations = Array.from({ length: 12 }, (_, index) => ({ ...base, captureId: `c${index}`, capturedAt: `2027-01-${String(index + 10)}T12:00:00.000Z` }));
+    await writeHistory({ observations, baselines: [{ subjectId: 9, captureId: 'c0' }] });
+    serve(octo);
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewChanges);
+
+    const list = await screen.findByRole('list', { name: t.historyListTitle });
+    const rows = () => within(list).getAllByRole('listitem');
+    expect(rows()).toHaveLength(12);
+    expect(rows()[0].querySelector('time')).toHaveAttribute('datetime', '2027-01-21T12:00:00.000Z');
+    expect(rows()[11]).toHaveTextContent(t.historyBaseline);
+
+    await user.click(within(rows()[1]).getByRole('button', { name: new RegExp(`^${t.historyPin}`) }));
+    await waitFor(async () => expect((await readSubjectHistory(9)).baselineId).toBe('c10'));
+
+    // Nothing goes before it is confirmed.
+    await user.click(within(rows()[0]).getByRole('button', { name: new RegExp(`^${t.historyDelete}`) }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: t.cancelBtn }));
+    expect(rows()).toHaveLength(12);
+    await user.click(within(rows()[1]).getByRole('button', { name: new RegExp(`^${t.historyDelete}`) }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(t.historyDeletesBaseline);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: t.historyDelete }));
+    expect(await screen.findByText(t.historyDeleted(1))).toBeInTheDocument();
+    expect((await readSubjectHistory(9)).baselineId).toBeNull();
+
+    await user.selectOptions(screen.getByRole('combobox', { name: t.historyKeepLabel }), '5');
+    await user.click(screen.getByRole('button', { name: t.historyKeepBtn }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(t.historyDeleteText(6));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: t.historyDelete }));
+    expect(await screen.findByText(t.historyDeleted(6))).toBeInTheDocument();
+    expect((await readSubjectHistory(9)).observations.map(({ captureId }) => captureId).sort()).toEqual(['c11', 'c6', 'c7', 'c8', 'c9'].sort());
+  });
+
+  it('deletes the history of one account in the settings and updates the open list', async () => {
+    const { readHistory, writeHistory } = await import('../storage/historyOperations');
+    serve(octo);
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewChanges);
+    await user.click(screen.getByRole('button', { name: t.historySave }));
+    await screen.findByText(t.historySaved);
+    const [own] = (await readHistory()).observations;
+    await writeHistory({ observations: [{ ...own, subjectId: 77, login: 'someone-else' }], baselines: [] });
+
+    await user.click(screen.getByRole('button', { name: t.settingsTitle }));
+    await user.click(await screen.findByRole('button', { name: `${t.historyDelete}: @octo` }));
+    const [, confirm] = screen.getAllByRole('dialog');
+    await user.click(within(confirm).getByRole('button', { name: t.historyDelete }));
+    expect(await screen.findByText(t.historyDeleted(1))).toBeInTheDocument();
+    expect((await readHistory()).observations.map(({ login }) => login)).toEqual(['someone-else']);
+    expect(await screen.findByText(t.historyEmpty)).toBeInTheDocument();
+  });
+
   it('imports a versioned history file and deletes both local stores after confirmation', async () => {
     const { readHistory } = await import('../storage/historyDatabase');
     const { serializeHistory } = await import('../storage/historyFile');

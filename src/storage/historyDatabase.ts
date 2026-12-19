@@ -1,4 +1,4 @@
-import { MAX_HISTORY_BYTES, MAX_HISTORY_PER_SUBJECT, MAX_HISTORY_RECORDS, serializeHistory, type HistoryBaseline, type HistoryData, type HistoryObservation } from '../domain/history';
+import { MAX_HISTORY_BYTES, MAX_HISTORY_PER_SUBJECT, MAX_HISTORY_RECORDS, serializeHistory, type HistoryBaseline, type HistoryData, type HistoryObservation, type HistorySubject } from '../domain/history';
 
 export const HISTORY_DB_NAME = 'whodisgit_history';
 const DB_VERSION = 1;
@@ -111,6 +111,36 @@ export function writeHistory(data: HistoryData, { keepExistingPins = false } = {
       new TextEncoder().encode(serializeHistory(history)).length > MAX_HISTORY_BYTES) {
       throw new DOMException('History capacity reached.', 'QuotaExceededError');
     }
+  });
+}
+
+export interface SubjectHistory {
+  observations: HistoryObservation[];
+  baselineId: string | null;
+}
+
+export function readSubjectHistory(subjectId: HistorySubject): Promise<SubjectHistory> {
+  return transact('readonly', async (observations, baselines) => {
+    const [records, baseline] = await Promise.all([result(observations.index('subjectId').getAll(subjectId)), result(baselines.get(subjectId))]);
+    return { observations: records as HistoryObservation[], baselineId: (baseline as HistoryBaseline | undefined)?.captureId ?? null };
+  });
+}
+
+/** Replaces the baseline. Fails when another tab has deleted the observation. */
+export function pinBaseline({ subjectId, captureId }: HistoryBaseline): Promise<void> {
+  return transact('readwrite', async (observations, baselines) => {
+    if (!(await result(observations.getKey([subjectId, captureId])))) throw new DOMException('The selected baseline does not exist.', 'ConstraintError');
+    await result(baselines.put({ subjectId, captureId }));
+  });
+}
+
+/** Deletes the given observations, or all of the account. A deleted baseline is not replaced by another one. */
+export function deleteObservations(subjectId: HistorySubject, captureIds?: readonly string[]): Promise<void> {
+  return transact('readwrite', async (observations, baselines) => {
+    const keys = captureIds?.map((captureId) => [subjectId, captureId]) ?? (await result(observations.index('subjectId').getAllKeys(subjectId)));
+    for (const key of keys) await result(observations.delete(key));
+    const baseline = (await result(baselines.get(subjectId))) as HistoryBaseline | undefined;
+    if (baseline && !(await result(observations.getKey([subjectId, baseline.captureId])))) await result(baselines.delete(subjectId));
   });
 }
 

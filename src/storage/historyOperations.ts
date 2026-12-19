@@ -1,10 +1,10 @@
-import { HISTORY_VERSION, serializeHistory, type HistoryDataset, type HistoryObservation } from '../domain/history';
+import { HISTORY_VERSION, serializeHistory, type HistoryData, type HistoryDataset, type HistoryObservation, type HistorySubject } from '../domain/history';
 import type { Dataset } from '../domain/dataset';
 import type { Analysis } from '../services/github/analyzeProfile';
-import { writeHistory } from './historyDatabase';
+import { readSubjectHistory, writeHistory } from './historyDatabase';
 import { baselineMigrationData, parseHistoryFile } from './historyFile';
 
-export { clearHistory, readHistory, writeHistory } from './historyDatabase';
+export { clearHistory, deleteObservations, pinBaseline, readHistory, readSubjectHistory, writeHistory } from './historyDatabase';
 export { parseHistoryFile, serializeHistory } from './historyFile';
 
 function collection<T, R>(dataset: Dataset<T>, project: (item: T) => R): HistoryDataset<R> {
@@ -31,14 +31,24 @@ export function historyObservation(analysis: Analysis): HistoryObservation {
   };
 }
 
-/** Explicit capture also migrates compatible fixed baselines in the same transaction. */
+/**
+ * The first capture of an account also copies its older fixed baseline. Later ones do not, so that an observation
+ * the user has deleted stays deleted.
+ */
 export async function captureHistory(analysis: Analysis): Promise<void> {
   const current = historyObservation(analysis);
-  const migration = baselineMigrationData();
-  const baselines = migration.baselines.some((baseline) => baseline.subjectId === current.subjectId)
-    ? migration.baselines
-    : [...migration.baselines, { subjectId: current.subjectId, captureId: current.captureId }];
-  const parsed = parseHistoryFile(serializeHistory({ observations: [...migration.observations, current], baselines }));
+  const { subjectId, captureId } = current;
+  let data: HistoryData = { observations: [current], baselines: [] };
+  if ((await readSubjectHistory(subjectId)).observations.length === 0) {
+    const migration = baselineMigrationData();
+    const isOwn = (id: HistorySubject): boolean => id === subjectId || id === `legacy:${current.login.toLowerCase()}`;
+    // A baseline that this analysis has just created has nothing to add.
+    const copied = migration.observations.filter((item) => isOwn(item.subjectId) && item.capturedAt !== analysis.followers.collectedAt);
+    const baselines = copied.map((item) => ({ subjectId: item.subjectId, captureId: item.captureId }));
+    if (!copied.some((item) => item.subjectId === subjectId)) baselines.push({ subjectId, captureId });
+    data = { observations: [...copied, current], baselines };
+  }
+  const parsed = parseHistoryFile(serializeHistory(data));
   if (!parsed.ok) throw new DOMException('Invalid observation or capacity reached.', parsed.reason === 'too_large' ? 'QuotaExceededError' : 'DataError');
   await writeHistory(parsed.data, { keepExistingPins: true });
 }

@@ -1,7 +1,7 @@
 import { IDBDatabase, IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HistoryObservation } from '../domain/history';
-import { clearHistory, HISTORY_DB_NAME, readHistory, writeHistory } from './historyDatabase';
+import { clearHistory, deleteObservations, HISTORY_DB_NAME, pinBaseline, readHistory, readSubjectHistory, writeHistory } from './historyDatabase';
 
 const date = '2026-12-19T12:00:00.000Z';
 const record = (captureId: string): HistoryObservation => ({
@@ -88,6 +88,53 @@ describe('history database', () => {
     const data = await readHistory();
     expect(data.baselines.every((baseline) => data.observations.some(({ captureId, subjectId }) => captureId === baseline.captureId && subjectId === baseline.subjectId))).toBe(true);
     expect(data.observations.length).toBe(data.baselines.length);
+  });
+
+  it('reads, pins and deletes only what belongs to one account', async () => {
+    const other = { ...record('a'), subjectId: 10, login: 'other' };
+    await writeHistory({ observations: [record('a'), record('b'), other], baselines: [{ subjectId: 9, captureId: 'a' }, { subjectId: 10, captureId: 'a' }] });
+    await pinBaseline({ subjectId: 9, captureId: 'b' });
+    expect(await readSubjectHistory(9)).toEqual({ observations: [record('a'), record('b')], baselineId: 'b' });
+
+    await deleteObservations(9, ['a', 'not-there']);
+    expect(await readSubjectHistory(9)).toEqual({ observations: [record('b')], baselineId: 'b' });
+    await deleteObservations(9);
+    expect(await readHistory()).toEqual({ observations: [other], baselines: [{ subjectId: 10, captureId: 'a' }] });
+  });
+
+  it('removes the pin together with its observation and does not choose another one', async () => {
+    await writeHistory({ observations: [record('a'), record('b')], baselines: [{ subjectId: 9, captureId: 'a' }] });
+    await deleteObservations(9, ['a']);
+    expect(await readSubjectHistory(9)).toEqual({ observations: [record('b')], baselineId: null });
+  });
+
+  it('does not pin an observation that another tab has deleted', async () => {
+    await writeHistory({ observations: [record('a'), record('b')], baselines: [{ subjectId: 9, captureId: 'a' }] });
+    await deleteObservations(9, ['b']);
+    await expect(pinBaseline({ subjectId: 9, captureId: 'b' })).rejects.toMatchObject({ name: 'ConstraintError' });
+    expect((await readSubjectHistory(9)).baselineId).toBe('a');
+  });
+
+  it('keeps everything when a deletion fails halfway', async () => {
+    const input = { observations: [record('a'), record('b')], baselines: [{ subjectId: 9, captureId: 'a' }] };
+    await writeHistory(input);
+    const remove = IDBObjectStore.prototype.delete;
+    let attempts = 0;
+    const mock = vi.spyOn(IDBObjectStore.prototype, 'delete').mockImplementation(function (this: IDBObjectStore, key) {
+      if (++attempts === 2) throw new DOMException('Failed', 'UnknownError');
+      return remove.call(this, key);
+    });
+    await expect(deleteObservations(9)).rejects.toMatchObject({ name: 'UnknownError' });
+    mock.mockRestore();
+    expect(await readHistory()).toEqual(input);
+  });
+
+  it('makes room for a new observation after older ones are deleted', async () => {
+    const observations = Array.from({ length: 30 }, (_, index) => record(`capture-${String(index).padStart(2, '0')}`));
+    await writeHistory({ observations, baselines: [] });
+    await deleteObservations(9, ['capture-00']);
+    await writeHistory({ observations: [record('new')], baselines: [] });
+    expect((await readSubjectHistory(9)).observations).toHaveLength(30);
   });
 
   it('reports unavailable storage without writing a partial result', async () => {
