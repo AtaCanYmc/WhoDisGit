@@ -1,6 +1,8 @@
 import { GithubApiError } from './errors';
 import { parseLinkHeader, parseRateLimit, parseRetryAfter, type PageLinks, type RateLimit } from './headers';
 
+import { createRequestBudget, resourceFamily, type ResourceFamily } from './requestBudget';
+
 export const GITHUB_API_ORIGIN = 'https://api.github.com';
 
 const MAX_CONCURRENT_REQUESTS = 4;
@@ -26,7 +28,7 @@ export interface RequestOptions {
 export interface GithubClient {
   get(pathOrUrl: string, options?: RequestOptions): Promise<ApiResponse>;
   /** Most recent quota reported by GitHub, or null before the first response. */
-  rateLimit(): RateLimit | null;
+  rateLimit(family?: ResourceFamily): RateLimit | null;
 }
 
 export interface ClientOptions {
@@ -77,7 +79,7 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
   const inFlight = new Map<string, InFlight>();
   const queue: (() => void)[] = [];
   let active = 0;
-  let quota: RateLimit | null = null;
+  const budget = createRequestBudget(now);
   let pausedUntil = 0;
 
   async function withSlot<T>(task: () => Promise<T>): Promise<T> {
@@ -108,6 +110,7 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
     if (token) headers.Authorization = `Bearer ${token}`;
     if (cached) headers['If-None-Match'] = cached.etag;
 
+    const finishBudget = budget.reserve(resourceFamily(url));
     let response: Response;
     let body: string;
     const timeout = new AbortController();
@@ -123,6 +126,7 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
       });
       body = await response.text();
     } catch {
+      finishBudget();
       if (signal.aborted) throw abortError();
       throw new GithubApiError('network');
     } finally {
@@ -130,7 +134,7 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
       signal.removeEventListener('abort', onAbort);
     }
 
-    quota = parseRateLimit(response.headers) ?? quota;
+    finishBudget(response.headers, Boolean(token && response.status === 304));
     if (response.status === 304 && cached) {
       remember(url, cached.etag, { data: cached.data, links: cached.links });
       return { data: cached.data, links: cached.links };
@@ -150,18 +154,19 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
     const { signal } = entry.controller;
     for (let attemptNumber = 1; ; attemptNumber++) {
       const pause = pausedUntil - now();
+      if (pause > MAX_LIMIT_WAIT_MS) throw new GithubApiError('secondary_rate_limited', null, Math.ceil(pausedUntil / 1000));
       if (pause > 0) await sleep(pause, signal);
       if (signal.aborted) throw abortError();
       try {
         return await attempt(url, signal);
       } catch (error) {
-        if (!(error instanceof GithubApiError) || attemptNumber >= MAX_ATTEMPTS) throw error;
+        if (!(error instanceof GithubApiError)) throw error;
         if (error.kind === 'secondary_rate_limited') {
           const wait = Math.max(0, error.resetAt! * 1000 - now());
-          if (wait > MAX_LIMIT_WAIT_MS) throw error;
           pausedUntil = Math.max(pausedUntil, now() + wait);
+          if (wait > MAX_LIMIT_WAIT_MS || attemptNumber >= MAX_ATTEMPTS) throw error;
           entry.waitListeners.forEach((listener) => listener(wait));
-        } else if (error.kind === 'server' || error.kind === 'network') {
+        } else if (attemptNumber < MAX_ATTEMPTS && (error.kind === 'server' || error.kind === 'network')) {
           // Full jitter keeps parallel pages from retrying in lockstep.
           await sleep(random() * Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** (attemptNumber - 1)), signal);
         } else {
@@ -213,7 +218,7 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
     });
   }
 
-  return { get, rateLimit: () => quota };
+  return { get, rateLimit: budget.remaining };
 }
 
 function toApiError(response: Response, body: string, now: number): GithubApiError {

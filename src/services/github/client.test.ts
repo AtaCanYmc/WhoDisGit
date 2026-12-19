@@ -111,6 +111,7 @@ describe('retries', () => {
   it('surfaces waits that are too long instead of blocking', async () => {
     const { client, send } = setup(() => json({}, { status: 403, headers: { 'retry-after': '3600' } }));
     await expect(client.get('/a')).rejects.toMatchObject({ kind: 'secondary_rate_limited', resetAt: NOW / 1000 + 3600 });
+    await expect(client.get('/b')).rejects.toMatchObject({ kind: 'secondary_rate_limited', resetAt: NOW / 1000 + 3600 });
     expect(send).toHaveBeenCalledTimes(1);
   });
 });
@@ -198,4 +199,49 @@ describe('header parsing', () => {
 
 it('describes errors without details', () => {
   expect(new GithubApiError('server', 500).message).toBe('GitHub API error: server (HTTP 500)');
+});
+
+describe('shared request budgets', () => {
+  it('reserves each concurrent request and does not replenish on out-of-order headers', async () => {
+    const { client, send } = setup((_, __, call) => json({}, { headers: quotaHeaders(call === 1 ? 2 : 1) }));
+    await client.get('/users/octo');
+    const results = await Promise.allSettled([client.get('/a'), client.get('/b'), client.get('/c')]);
+    expect(results.filter(({ status }) => status === 'fulfilled')).toHaveLength(2);
+    expect(results[2]).toMatchObject({ status: 'rejected', reason: { kind: 'rate_limited' } });
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(client.rateLimit()).toEqual({ remaining: 0, resetAt: RESET_AT });
+  });
+
+  it('keeps search and core quotas independent and expires a window', async () => {
+    let clock = NOW;
+    const resetAt = NOW / 1000 + 10;
+    const { client, send } = setup((url) => json({}, { headers: {
+      'x-ratelimit-remaining': '0',
+      'x-ratelimit-reset': String(clock / 1000 + 10),
+      'x-ratelimit-resource': url.includes('/search/') ? 'search' : 'core',
+    } }), { now: () => clock });
+    await client.get('/search/users?q=octo');
+    expect(client.rateLimit()).toBeNull();
+    expect(client.rateLimit('search')).toEqual({ remaining: 0, resetAt });
+    await expect(client.get('/search/repositories?q=octo')).rejects.toMatchObject({ kind: 'rate_limited' });
+    await client.get('/users/octo');
+    expect(send).toHaveBeenCalledTimes(2);
+    clock += 11_000;
+    expect(client.rateLimit()).toBeNull();
+    await client.get('/users/another');
+    expect(send).toHaveBeenCalledTimes(3);
+  });
+
+  it('accounts for retry attempts and releases authenticated 304 reservations', async () => {
+    const { client } = setup((_, __, call) => call === 1
+      ? json({}, { headers: { ...quotaHeaders(3), etag: '"one"' } })
+      : call === 2
+        ? new Response(null, { status: 304, headers: quotaHeaders(3) })
+        : json({}, { status: 502, headers: quotaHeaders(2) }), { token: 'secret' });
+    await client.get('/a');
+    await client.get('/a');
+    expect(client.rateLimit()?.remaining).toBe(3);
+    await expect(client.get('/b')).rejects.toMatchObject({ kind: 'server' });
+    expect(client.rateLimit()?.remaining).toBe(0);
+  });
 });
