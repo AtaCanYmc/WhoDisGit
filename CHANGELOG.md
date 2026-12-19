@@ -5,6 +5,13 @@ All notable changes to the WhoDisGit project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.1](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.6.0...whodisgit-v1.6.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **i18n:** deduplicate concurrent locale chunk loads ([2a53c47](https://github.com/AtaCanYmc/WhoDisGit/commit/2a53c477061cf1daf6e547a3773ebe4cc6626e11))
+
 ## [1.6.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.5.0...whodisgit-v1.6.0) (2026-12-19)
 
 
