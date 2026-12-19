@@ -4,7 +4,7 @@ This page covers prerequisites, commands, local servers, checks and common devel
 
 ## Prerequisites
 
-- Node.js: `engines` allows `^22.22.2 || ^24.15.0 || >=26.0.0`. CI and deployment use Node 24. `CONTRIBUTING.md` says Node 24.15 or later.
+- Node.js: `engines` allows `^22.22.2 || ^24.15.0 || >=26.0.0`. CI tests Node 22, 24 and 26. Browser tests and deployment use Node 24.
 - npm
 - Git
 

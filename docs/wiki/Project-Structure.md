@@ -1,6 +1,6 @@
 # Project Structure
 
-This page maps the repository as it exists at version 1.3.0, commit `c0119ea`. For layer rules see [Architecture](Architecture.md). For local commands see [Local Development](Local-Development.md).
+This page maps the repository as it exists at version 1.3.0. For layer rules see [Architecture](Architecture.md). For local commands see [Local Development](Local-Development.md).
 
 ## Top level
 
@@ -8,7 +8,7 @@ This page maps the repository as it exists at version 1.3.0, commit `c0119ea`. F
 WhoDisGit/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
-│   ├── PULL_REQUEST_TEMPLATE/
+│   ├── PULL_REQUEST_TEMPLATE.md
 │   ├── CODEOWNERS
 │   ├── dependabot.yml
 │   └── workflows/
@@ -18,7 +18,6 @@ WhoDisGit/
 ├── .husky/pre-commit
 ├── assets/
 │   ├── diagrams/*.svg
-│   ├── banner.svg
 │   └── landing-*.webp, network-*.webp, repositories-*.webp
 ├── docs/
 │   ├── design/
@@ -159,7 +158,7 @@ src/
 - App icons in PNG and SVG, including maskable variants, favicon and Apple touch icon.
 - `social.png`, the current 1200 by 630 social banner used on the wiki Home page.
 
-Repository `assets/` contains README screenshots, architecture diagram SVGs and a legacy pre-Spectral Atlas `banner.svg` that is no longer current brand material.
+Repository `assets/` contains README screenshots and architecture diagram SVGs. The legacy pre-Spectral Atlas `banner.svg` was removed.
 
 ## Design artifacts
 

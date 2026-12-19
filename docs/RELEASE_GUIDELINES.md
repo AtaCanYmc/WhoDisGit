@@ -17,10 +17,10 @@ Snapshot from 2026-12-19:
 | Manifest version | `1.3.0` |
 | Open release pull request | #57, `chore(main): release whodisgit 1.4.0` |
 | Release pull request head | `357b7df` |
-| Repository secrets | None configured; workflow falls back to `GITHUB_TOKEN` |
-| Release pull request CI | Run `50416817093` stopped in `action_required` with no jobs |
+| Repository secrets | None configured at audit time; workflow falls back to `GITHUB_TOKEN` |
+| Release pull request CI | Run `50416817093` stopped in `action_required` with no jobs; local verification passed on `357b7df` |
 
-See finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md) before merging the open release pull request.
+See finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md). The root cause is `GITHUB_TOKEN` creating the release pull request; configuring a fine-grained `RELEASE_PLEASE_TOKEN` secret is prepared and requires owner action.
 
 ## Version and tag format
 
@@ -60,21 +60,21 @@ If a version marker is accidentally removed, restore it in a normal pull request
 ## How a release happens
 
 1. A change lands on `main` as a Conventional Commit or a pull request with a Conventional Commit title.
-2. The `Release Please` workflow runs on push to `main` with `contents: write` and `pull-requests: write`. It uses `secrets.RELEASE_PLEASE_TOKEN` when configured and otherwise falls back to `GITHUB_TOKEN`.
+2. The `Release Please` workflow runs on push to `main` with `contents: write`, `issues: write` and `pull-requests: write`. It uses `secrets.RELEASE_PLEASE_TOKEN` when configured and otherwise falls back to `GITHUB_TOKEN`.
 3. Release Please opens or updates a release pull request targeting `main`. The pull request updates `CHANGELOG.md` and the versioned files.
 4. The maintainer reviews the release pull request, checks that CI and browser tests have completed, and reviews the generated changelog and version files.
 5. Merging the release pull request pushes to `main`. Release Please creates the version tag and GitHub release from the merged changelog.
 6. In the same workflow run, when a release was created, the workflow checks out the repository and force-updates the floating major tag, for example `v1`, to the new release tag.
 7. A push to `main` also triggers deployment to GitHub Pages. The release tag itself does not trigger deployment.
 
-When `GITHUB_TOKEN` creates the release pull request, events it triggers may not start other workflows automatically. This can leave the release pull request without a normal CI result. Manually verify the branch and checks before merge, or configure a least-privilege release token as described in the troubleshooting section.
+When `GITHUB_TOKEN` creates the release pull request, GitHub places its `pull_request` workflow runs in an approval-required state. The observed result is `action_required` with zero jobs. Configure a fine-grained personal access token limited to `AtaCanYmc/WhoDisGit` with `Contents: Read and write`, `Issues: Read and write`, `Pull requests: Read and write` and automatic `Metadata: Read`, stored as the secret `RELEASE_PLEASE_TOKEN`. This is the least-privilege fix for automatic release pull request checks.
 
 ## Release pull request checklist
 
 Before merging a Release Please pull request, confirm all of these items:
 
-- [ ] CI has passed for the release pull request: type check, lint, coverage tests, build, high-severity audit and relative documentation links.
-- [ ] Browser tests passed, either in the CI e2e job or locally with `npm run test:e2e`.
+- [ ] CI has passed for the release pull request on Node 22, 24 and 26, including type check, lint, coverage tests, build, high-severity audit and relative documentation links.
+- [ ] Browser tests passed in the `Browser Tests` CI job or locally with `npm run test:e2e`.
 - [ ] CodeQL and any reported security checks have no unresolved blocking issue.
 - [ ] The version number matches the intended SemVer bump and the current `.release-please-manifest.json` state.
 - [ ] `package.json`, `package-lock.json`, `public/manifest.json`, `src/version.ts`, `index.html`, `README.md` and `SECURITY.md` show the same version.
@@ -158,15 +158,15 @@ If the Pages workflow fails, inspect the failed job and re-run it from GitHub Ac
 
 | Symptom | Check | Correct action |
 | :--- | :--- | :--- |
-| Release pull request CI shows `action_required` with no jobs | Token used by the workflow, repository Actions settings and run approval state | Approve or re-run the workflow if allowed, run local verification, and do not merge without checking the result |
+| Release pull request CI shows `action_required` with no jobs | Token used by the workflow and whether `RELEASE_PLEASE_TOKEN` is configured | Configure the fine-grained `RELEASE_PLEASE_TOKEN` secret, re-trigger the pull request run, and do not merge without green checks |
 | No release pull request appears after a feature or fix | Commit type on `main`, workflow run log, token permissions | Fix the commit message through a follow-up change if needed, then re-run the workflow; do not tag manually |
 | Release pull request has the wrong version | Conventional Commit types and breaking change footers since the last tag | Correct commit history through normal review or amend the release configuration; do not hand-edit generated versions |
 | Tag or GitHub release missing after merging the release pull request | Release Please workflow log and token permissions | Re-run the workflow after fixing the cause; do not create a duplicate manual release |
 | Floating major tag did not move | Workflow step output and tag state | Investigate the workflow before moving the tag manually; force-updating `v1` is expected only from the release workflow |
 | Version files disagree | All files in the configuration table and their markers | Restore missing markers in a normal pull request and let Release Please update them |
-| Release PR workflows do not run | Whether `RELEASE_PLEASE_TOKEN` is configured or `GITHUB_TOKEN` is used | Configure a fine-grained token with only required repository permissions if automation is needed, or perform and record manual checks before merge |
+| Release PR workflows do not run | Whether `RELEASE_PLEASE_TOKEN` is configured or `GITHUB_TOKEN` is used | Configure the fine-grained `Contents`, `Issues` and `Pull requests` write token as `RELEASE_PLEASE_TOKEN`, then re-trigger the pull request checks |
 
-Never create a repository secret by pasting a token into an issue, discussion, workflow file or document. The owner manages secrets in repository settings.
+Never create a repository secret by pasting a token into an issue, discussion, workflow file or document. The owner manages secrets in repository settings using the steps in [Repository Audit](REPOSITORY_AUDIT.md#manual-settings-checklist).
 
 ## Related documents
 

@@ -96,6 +96,6 @@ Contributions follow Conventional Commits, layer rules enforced by ESLint, tests
 
 The screenshots on this wiki were generated in a studio setting from the local production build served by `vite preview`, using `docs/design/tools/fixture.mjs` and the fictional demo profile in `src/features/demo/demoProfile.ts`. The live production site was separately checked for version 1.3.0, CSP, the demo route, zero external requests on the demo and no page errors. The contribution chart was not loaded during captures.
 
-The social banner is `public/social.png` from the repository. The previous `assets/banner.svg` is a legacy pre-Spectral Atlas graphic and is not used in this wiki.
+The social banner is `public/social.png` from the repository. The legacy pre-Spectral Atlas `assets/banner.svg` was removed from the repository.
 
-Wiki content verified on 2026-12-19 against version 1.3.0, commit `c0119ea`.
+Wiki content verified on 2026-12-19 against version 1.3.0.

@@ -6,7 +6,7 @@ This document lists recurring maintenance for WhoDisGit: what to check, how ofte
 
 ## Local baseline
 
-Use Node.js from the supported range in `package.json`. The CI workflows use Node.js 24.
+Use Node.js from the supported range in `package.json` (`^22.22.2 || ^24.15.0 || >=26.0.0`). CI runs type check, lint, tests and build on Node 22, 24 and 26; audit, documentation link validation and browser tests run on Node 24.
 
 ```bash
 npm ci
@@ -32,9 +32,10 @@ npm run test:e2e
 
 - Dependabot checks npm and GitHub Actions weekly. Each Dependabot pull request needs the same review as a human pull request: read the changelog when risk is unclear, check the lockfile diff, confirm license compatibility with MIT, and run `npm run ci` plus browser tests for runtime or build changes.
 - Review Dependabot alerts, CodeQL alerts and secret scanning alerts. Rotate any exposed credential first, then clean history or logs as needed. Follow [Security Policy](../SECURITY.md).
-- Keep Node.js support aligned across `package.json` engines, README prerequisites, CI and contributor docs. CI currently tests Node 24 only. Either add a matrix for the other declared versions or narrow the claim.
-- Keep workflow actions current through Dependabot. Decide whether to require SHA pinning; the repository currently allows all actions and uses version tags. Update [Repository Governance](REPOSITORY_GOVERNANCE.md) and [SECURITY.md](../SECURITY.md) if the policy changes.
-- Watch for `action_required` runs on Release Please pull requests. This has occurred when the workflow uses the repository `GITHUB_TOKEN`. Verify checks locally or after approval before merging.
+- Keep Node.js support aligned across `package.json` engines, README prerequisites, CI, `CONTRIBUTING.md` and the wiki. The CI matrix covers every declared Node line: 22, 24 and 26.
+- Keep workflow actions pinned to full commit SHAs with readable version comments. Dependabot updates the pins. Enable the repository SHA-pinning setting if the owner accepts it, and keep Dependabot compatibility because Dependabot can update SHA pins.
+- Release Please pull requests need `RELEASE_PLEASE_TOKEN` configured with fine-grained `Contents`, `Issues` and `Pull requests` write access. Without it, GitHub starts their `pull_request` runs in `action_required` with no jobs.
+- Dependency review and cross-browser Playwright projects were evaluated and are not enabled now. `npm audit`, Dependabot and CodeQL cover dependency checks; adding Firefox or WebKit expands product test scope and CI time. Revisit cross-browser coverage with the design roadmap.
 - Do not add analytics, telemetry or third-party network calls for maintenance convenience. The data boundary is documented in [SECURITY.md](../SECURITY.md).
 
 ## Issue and pull request triage
@@ -63,10 +64,10 @@ Current seed discussions:
 
 Routine tasks:
 
-- Apply the category update: add Spectral Atlas, Roadmap and Feedback, update descriptions, rename Show and tell to Show and Tell, delete the empty Polls category, move discussions 60, 61 and 62, and pin 59 and optionally 63.
+- Apply the category update using the [manual settings checklist](REPOSITORY_AUDIT.md#manual-settings-checklist): add Spectral Atlas, Roadmap and Feedback, update descriptions, rename Show and tell to Show and Tell, delete the empty Polls category, move discussions 60, 61 and 62, and pin 59 and optionally 63.
 - Answer Q&A threads and mark accepted answers when a question is resolved. Turn repeated questions into documentation or product fixes.
-- Route reproducible bugs to Issues and security reports to the private security process.
-- Moderate under the [Code of Conduct](../CODE_OF_CONDUCT.md). Do not create comments, reactions, testimonials or duplicate threads to simulate activity.
+- Route reproducible bugs to Issues, feedback and support questions through [SUPPORT.md](../SUPPORT.md), and security reports to the private security process.
+- Moderate under the [Code of Conduct](../CODE_OF_CONDUCT.md) using `atacanymc@gmail.com`. Do not create comments, reactions, testimonials or duplicate threads to simulate activity.
 - Never ask for stars, upvotes or positive reviews in exchange for anything. Disclose maintainer affiliation in other communities.
 
 ## Documentation and wiki maintenance
@@ -77,7 +78,7 @@ Canonical documents live in `docs/` and the root repository files. The [Document
 - Keep README screenshots and claims tied to the current release and fictional demo data.
 - `docs/wiki/` mirrors the separate GitHub Wiki repository at `https://github.com/AtaCanYmc/WhoDisGit.wiki.git`. There is no automated sync workflow. When behavior or current-release statements change, update both the mirror in `docs/wiki/` and the live GitHub Wiki.
 - Wiki pages that state the current release, verified commit, release process, performance numbers or accessibility state need review before each release. Historical pages that name a version should remain accurate for that version.
-- Review the root README, documentation index, `CONTRIBUTING.md`, `SECURITY.md`, `ROADMAP.md`, `DESIGN_ROADMAP.md` and governance documents for stale claims or broken links during the monthly review.
+- Review the root README, documentation index, `CONTRIBUTING.md`, `SUPPORT.md`, `SECURITY.md`, `ROADMAP.md`, `DESIGN_ROADMAP.md` and governance documents for stale claims or broken links during the monthly review.
 - Keep English prose direct and evidence-based. Avoid unverified claims, unsupported metrics, promotional filler and long dashes in new text.
 
 ## Repository settings and metadata checks
@@ -88,24 +89,22 @@ Run `gh api` read-only checks during the monthly or quarterly review. Update [Re
 | :--- | :--- |
 | Repository description and homepage | Describe the browser-based, read-only GitHub relationship and repository explorer; homepage points to the live app |
 | Topics | Keep the 20 relevant topics accurate; remove unrelated or stale topics |
-| Social preview and README image | Use current Spectral Atlas assets and demo data |
-| Manifest and package metadata | Replace stale "Unfollowers" wording and the old manifest title; keep the Release Please version field intact |
+| Social preview and README image | `public/social.png` is the current social image; confirm the repository social preview matches after changes |
+| Manifest and package metadata | Current Spectral Atlas and relationship-explorer wording; keep the Release Please version field intact |
 | Open Graph and social fields | Keep title, description, image and alt text accurate; social previews stay English by design |
-| Branch ruleset | Ruleset `main` exists but is disabled. Decide and apply the enforcement path in [Repository Governance](REPOSITORY_GOVERNANCE.md) |
-| Merge settings | All three merge methods enabled. Decide whether to enable `delete_branch_on_merge` and auto-merge |
-| Actions permissions | Currently allows all actions with version tags. Decide on SHA pinning and action allowlist |
-| Security features | Keep Dependabot security updates, CodeQL, secret scanning and push protection enabled |
+| Branch ruleset | Apply the prepared active ruleset from [Repository Audit](REPOSITORY_AUDIT.md#prepared-main-ruleset) after merge |
+| Merge settings | All three merge methods enabled; enable `delete_branch_on_merge` after approval |
+| Actions permissions | Actions are pinned to full commit SHAs; optionally enable the repository SHA-pinning requirement |
+| Security features | Keep Dependabot security updates, CodeQL, secret scanning and push protection enabled; private vulnerability reporting enabled |
 | Collaborators and teams | Only `AtaCanYmc` has access. Review quarterly and after any access request |
-| Secrets | No repository secrets at audit time. Review names and owners quarterly without printing values |
-| Community profile | API reported 85 percent and did not detect issue or pull request templates. Verify templates in the GitHub UI and standardize paths if needed |
-| Code of conduct | Add a concrete reporting contact or private reporting path |
+| Secrets | `RELEASE_PLEASE_TOKEN` required for release PR CI. Review names and owners quarterly without printing values |
+| Community profile | Verify 100 percent after merge; the API reports legacy template fields as `null` for issue forms while the forms remain valid |
+| Code of conduct | `atacanymc@gmail.com` is the reporting contact; confirm the mailbox is monitored |
 | Discussions categories | Apply the approved category structure and pin the welcome thread |
 
 ## Branch hygiene
 
-Merged branches and superseded Dependabot branches remain in the repository because branch deletion on merge is disabled. At audit time seven merged local branches and ten merged remote branches remained. Two remote Dependabot branches were unmerged and needed review or closure, along with the active Release Please branch.
-
-Review merged branches without changing anything:
+Merged branches and superseded Dependabot branches remain in the repository because branch deletion on merge is disabled. The audit lists the safe deletion candidates. Review merged branches without changing anything:
 
 ```bash
 git fetch --prune
@@ -113,7 +112,7 @@ git branch --merged main
 git branch -r --merged origin/main
 ```
 
-Delete a branch only after confirming it is merged and not part of an open pull request. Use `git branch -d BRANCH` for local branches and delete the remote branch through GitHub or `git push origin --delete BRANCH` after verification. Do not delete the release-please branch while pull request #57 or a later release pull request is open.
+Delete a branch only after confirming it is merged, closed or superseded and not part of an open pull request. Use `git branch -d BRANCH` for local branches and delete the remote branch through GitHub or `git push origin --delete BRANCH` after verification. Do not delete `release-please--branches--main--components--whodisgit` while PR #57 or a later release pull request is open. After approval, enable `delete_branch_on_merge` so future merged pull requests clean up their branches.
 
 ## Monthly review checklist
 
@@ -128,7 +127,7 @@ Delete a branch only after confirming it is merged and not part of an open pull 
 
 ## Related documents
 
-- [Repository Audit](REPOSITORY_AUDIT.md): dated findings and evidence.
+- [Repository Audit](REPOSITORY_AUDIT.md): dated findings, evidence and manual settings checklist.
 - [Repository Governance](REPOSITORY_GOVERNANCE.md): decision rights and review rules.
 - [Release Guidelines](RELEASE_GUIDELINES.md): release, verification and rollback steps.
 - [Deployment](DEPLOYMENT.md): GitHub Pages workflow and local build verification.

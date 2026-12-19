@@ -36,7 +36,7 @@ Allowed types include `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`
 4. **Identity:** match accounts by numeric GitHub ID, with login fallback only when an ID is missing.
 5. **Translations:** every user-facing string must exist in all five locales (`tr`, `en`, `es`, `de`, `fr`) in `src/i18n/translations.ts`, with Turkish as the default.
 6. **Styling:** use semantic roles from `src/index.css` such as `bg-surface`, `text-muted` and `text-small`. Raw Tailwind palette classes fail `src/theme.test.ts`.
-7. **Privacy:** never store tokens, put them in URLs or logs, or send data to third parties. API calls go only to `https://api.github.com`. The contribution chart needs consent.
+7. **Privacy:** never store tokens, put them in URLs or logs, or send data to third parties. API calls go only to `https://api.github.com`. The contribution chart from `ghchart.rshah.org` is the single third-party image and needs explicit consent.
 8. **Exports and links:** use `exportRows` for exports and `toSafeExternalUrl` for external links.
 9. **Tests:** cover new behavior and bug fixes. Tests must not contact the network; use `src/test/fakeGithub.ts`.
 
@@ -61,7 +61,7 @@ When behavior changes, update the matching canonical repository document:
 
 ## Code of Conduct
 
-Participation is governed by the Contributor Covenant, version 2.1. Report unacceptable behavior to the project maintainers privately. See [CODE_OF_CONDUCT.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/CODE_OF_CONDUCT.md).
+Participation is governed by the Contributor Covenant, version 2.1. Report unacceptable behavior privately to the maintainer at `atacanymc@gmail.com`. See [CODE_OF_CONDUCT.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/CODE_OF_CONDUCT.md). For other support routes see [SUPPORT.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/SUPPORT.md).
 
 ## Related pages
 

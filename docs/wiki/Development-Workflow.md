@@ -9,7 +9,7 @@ This page traces a change from branch to production and points to the commands a
 3. **Test as you go.** `npm test`, `npx vitest run <path>`, or `npx playwright test` for browser behavior. Tests never call GitHub; they use MSW fakes or the demo profile.
 4. **Run the local gate.** `npm run ci` runs type-check, lint, tests with coverage and production build. Husky also runs it on commit.
 5. **Review the built output.** `npm run build && npm run preview` serves `dist/` on port 4173. Verify CSP, fonts, relative paths and lazy chunks here.
-6. **Open a pull request.** CI runs `lint-and-build` and `e2e`. Both must pass. Fill in the pull request template.
+6. **Open a pull request.** CI runs the Node 22, 24 and 26 `lint-and-build` matrix and `e2e`. All checks must pass. Fill in the pull request template.
 7. **Merge to `main`.** Push to `main` deploys to GitHub Pages through the deploy workflow.
 8. **Release.** Release Please maintains a release pull request from Conventional Commits. Merging it creates the tag, release and floating major tag.
 
@@ -24,7 +24,7 @@ This page traces a change from branch to production and points to the commands a
 | Local edit | `npm run build` | `tsc` and Vite production build with CSP injection |
 | Local gate and pre-commit | `npm run ci` | Type-check, lint, coverage tests and build |
 | Browser | `npm run test:e2e` | Playwright against fresh production preview on port 4179, desktop and mobile Chromium |
-| CI `lint-and-build` | `.github/workflows/ci.yml` | Above plus `npm audit --audit-level=high` and relative Markdown link check |
+| CI `lint-and-build` | `.github/workflows/ci.yml` | The steps above on Node 22, 24 and 26, plus `npm audit --audit-level=high` and the relative Markdown link check on Node 24 |
 | CI `e2e` | `.github/workflows/ci.yml` | Playwright with axe checks, CSP violation and unexpected host failures |
 | Deploy | `.github/workflows/deploy.yml` | Build and publish `dist/` to GitHub Pages |
 | Release | `.github/workflows/release-please.yml` | Release pull request, changelog, tag and major alias |

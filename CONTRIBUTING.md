@@ -8,9 +8,11 @@ Contributions to WhoDisGit are welcome. To maintain codebase quality, predictabl
 
 ### Prerequisites
 
-- Node.js 24.15 or later (see `engines` in `package.json` for all supported versions)
+- Node.js 22.22.2 or later in the 22 series, 24.15 or later in the 24 series, or 26 and newer
 - npm
 - Git
+
+CI runs the build and test job on Node 22, 24 and 26. Browser tests and deployment use Node 24.
 
 ### Initial Setup
 
@@ -85,7 +87,14 @@ WhoDisGit adheres to the [Conventional Commits](https://www.conventionalcommits.
 3. **Theme Compatibility**: Ensure styling behaves consistently across both light mode and dark mode classes (`dark:` modifier) using Tailwind CSS v4 variables.
 4. **Tests**: Cover new behavior and bug fixes. See the [testing guide](docs/TESTING.md).
 5. **Layers**: Follow the [architecture](docs/ARCHITECTURE.md). UI code must not call `fetch` or `localStorage` directly.
-6. **Zero Telemetry and Sandboxing**: Never introduce network calls to third-party endpoints. API calls are restricted to the official GitHub REST API endpoints.
+6. **Network Boundary**: API calls go only to `https://api.github.com`. The contribution chart from `ghchart.rshah.org` is the single third-party image and must stay behind explicit consent. Do not add other third-party endpoints, telemetry or trackers.
+
+---
+
+## Security and Community
+
+- Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Do not open a public issue for a vulnerability.
+- Participation follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report conduct concerns privately to `atacanymc@gmail.com`.
 
 ---
 
@@ -97,5 +106,5 @@ WhoDisGit adheres to the [Conventional Commits](https://www.conventionalcommits.
    ```
 2. Rebase onto the latest `origin/main` to avoid merge conflicts.
 3. Open a Pull Request targeting `main`. Fill out the pull request template completely.
-4. Automated CI workflows will run type verification and bundle builds on every PR update. All checks must pass before merging.
+4. CI runs type checks, lint, coverage tests, the production build, dependency audit, documentation link checks and browser tests on every pull request update. All checks must pass before merging.
 

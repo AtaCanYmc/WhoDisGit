@@ -47,7 +47,7 @@ Rules:
 - **Icons:** `lucide-react` at 1.75 stroke for actions without a clear word. The three relation marks are the only custom icons.
 - **Illustration:** only drawn from data or labelled demo data. No decorative stars, planets or particles.
 - **Motion identity:** two bodies move into conjunction when lists are compared. See [Motion and Interaction](Motion-and-Interaction.md).
-- **GitHub identity:** the legacy `assets/banner.svg` in the repository is a pre-Spectral Atlas neon banner with stale technology and version text. It is not current brand material and is not used in this wiki.
+- **GitHub identity:** `public/social.png` is the current social image. The legacy pre-Spectral Atlas neon banner was removed from the repository and is not brand material.
 
 ## Voice
 
@@ -59,7 +59,7 @@ Plain sentences, active verbs, no slogans after the headline. Say what is known,
 | No longer follow you since 2 November | Unfollowed you since last scan |
 | Not loaded, unknown | 0 |
 
-The interface uses "You follow only" rather than "Unfollowers" because a non-reciprocal follow does not prove someone ever followed you. The word "unfollower" was kept only in search metadata where needed, not as a UI label.
+The interface uses "You follow only" rather than "Unfollowers" because a non-reciprocal follow does not prove someone ever followed you. The term is explained in documentation where needed, but it is not a UI label or a public metadata title.
 
 ## Social and preview images
 

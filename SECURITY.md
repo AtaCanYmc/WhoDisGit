@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Security updates are applied only to the latest release branch.
+Security updates are applied only to the latest release line. The table below covers that line; older release lines are not patched.
 
 | Version | Supported | Notes |
 | :--- | :---: | :--- |

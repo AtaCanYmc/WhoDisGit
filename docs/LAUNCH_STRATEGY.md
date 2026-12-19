@@ -44,9 +44,9 @@ Do not start broad promotion until each gate is resolved or explicitly accepted 
 | Gate | Current state on 2026-12-19 | Exit condition |
 | :--- | :--- | :--- |
 | Product readiness | `1.3.0` is live. U4 real-phone performance is not confirmed. U5 to U8 are not started. | Owner decides whether to launch on `1.3.0`, after U6 mobile work, or after U7 production hardening. Record the chosen scope and link known limitations. |
-| Public metadata and assets | Manifest and package descriptions still use old "Unfollowers" wording. Old banner asset exists. README and screenshots use the new identity. | Resolve audit finding A4. Confirm manifest, package metadata, README, social preview and images match the current release. |
-| Community routing | Five seed discussions exist in interim categories. Approved category structure is pending web UI work. Code of conduct needs a contact. Issue and pull request template detection needs verification. | Apply categories, move and pin threads, add a reporting contact, verify issue and pull request templates, and fix contributor doc mismatches from A5. |
-| Repository controls | Main ruleset is disabled. Open release pull request has `action_required` CI. Actions use version tags. | Resolve release PR checks before merging. Owner records decisions on ruleset enforcement and Actions pinning. |
+| Public metadata and assets | Resolved A4 in `chore/repository-excellence`: manifest and package descriptions match the current identity and the legacy banner was removed. Verify the GitHub social preview. | Confirm manifest, package metadata, README, social preview and images match the current release. |
+| Community routing | Resolved A5, A6 and A7 in `chore/repository-excellence`: contributor docs, support guide and conduct contact are aligned and the default PR template path is fixed. Approved Discussions category structure is still pending manual web UI work. | Apply categories, move and pin threads, verify issue and pull request templates and community profile after merge. |
+| Repository controls | Actions are SHA-pinned and the new CI matrix is in `ci.yml`. Main ruleset and release token require owner action; open release pull request still has `action_required` CI until fixed. | Configure `RELEASE_PLEASE_TOKEN`, verify release PR checks before merging, and apply the prepared ruleset after merge. |
 | Launch assets | README and wiki screenshots use the fictional demo profile. Recordings and channel-specific copy are not prepared. | Prepare assets from the released production build with fictional data only. Add alt text and captions. Verify licenses and credits. |
 
 ### Guardrails
@@ -85,7 +85,7 @@ The repository is the primary landing page for developers. Make it accurate and 
 - Keep the live app, demo profile, release badge, screenshots and documentation links near the top of README.
 - Keep `Fictional demo profile` and the privacy model easy to find. Do not blur real analysis and demo data.
 - Link the wiki, technical docs, releases, discussions, security policy and contributing guide through a clear documentation index.
-- Resolve audit findings A4, A5, A6 and A7 so public metadata, contributor guidance and support routing are accurate.
+- Keep the resolved findings A4, A5, A6 and A7 accurate: public metadata, contributor guidance, support routing and the conduct contact must not drift after merge.
 - Use issue templates for reproducible bugs and discussions for questions, feedback and design topics. Keep security reports private.
 - Maintain release notes that explain user-facing changes and known limitations. Do not add vanity badges or unverifiable status badges.
 - Do not use star exchanges, follow-for-follow requests or coordinated starring.
@@ -96,7 +96,7 @@ Useful signals: repository views, clones, referrers, release interest, issue and
 
 Contributors need a working path before a public invitation.
 
-- Fix the prerequisites in [Contributing Guide](../CONTRIBUTING.md): Node support, third-party network boundary, supported versions and available commands.
+- Use the aligned prerequisites in [Contributing Guide](../CONTRIBUTING.md): Node support and CI matrix, consent-gated third-party chart, supported versions and available commands.
 - Apply the discussion categories and explain where bugs, ideas, questions, design topics and security reports belong.
 - Open `good first issue` items only for real, scoped tasks with files, acceptance criteria and a maintainer available to review. Verified audit findings or small roadmap tasks are better candidates than invented filler issues.
 - Label issues by area and difficulty with existing labels where possible. Do not mark architectural or invariant-changing work as beginner-friendly.
@@ -254,7 +254,7 @@ Preparation:
 
 ### Phase 0: Product and trust readiness
 
-- Resolve or explicitly accept the audit findings that affect public claims, contributor guidance and release checks.
+- Merge the resolved metadata, documentation and workflow changes, and complete owner actions for A1, A2, A8 and A9.
 - Complete the discussion category setup and pin the welcome thread.
 - Prepare demo-only screenshots, a short recording and a launch fact sheet.
 - Record the owner's decision on launch scope: current release, after U6, or after U7.

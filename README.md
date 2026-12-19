@@ -126,7 +126,7 @@ The screenshots show the fictional demo profile.
 
 ### Prerequisites
 
-- Node.js 22.22.2 or later in the 22 series, 24.15 or later in the 24 series, or 26 and newer
+- Node.js 22.22.2 or later in the 22 series, 24.15 or later in the 24 series, or 26 and newer. CI tests all three lines.
 - npm
 
 ### Installation and Execution
@@ -259,6 +259,7 @@ Detailed subsystem documentation is maintained in the [`docs/`](docs/README.md) 
 - [Launch Strategy](docs/LAUNCH_STRATEGY.md): Organic growth plan, readiness gates and channel guidance.
 - [Contributing Guide](CONTRIBUTING.md): Branching model, Conventional Commits specification, and PR submission checklist.
 - [Security Policy](SECURITY.md): Supported versions matrix, data boundaries, and private vulnerability disclosure workflow.
+- [Support](SUPPORT.md): Where to ask questions, report bugs, propose features and report conduct concerns.
 - [Changelog](CHANGELOG.md): Historical record of versions, features, and fixes formatted per Keep a Changelog.
 - [Roadmap](ROADMAP.md): Current milestone status and planned upcoming releases.
 - [Design Roadmap](DESIGN_ROADMAP.md): Milestones, decisions and evidence of the Spectral Atlas redesign.

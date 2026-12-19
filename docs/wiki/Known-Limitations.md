@@ -62,14 +62,14 @@ This page separates verified limits of version 1.3.0 from planned work. For futu
 - **Legacy query usernames:** `?username=` links are sent to the host; hash routes after `#` are not.
 - **Third-party requests after consent:** avatars come from GitHub image hosts for real results; the contribution chart comes from `ghchart.rshah.org`. Demo data makes no external requests.
 - **No independent security certification:** the engineering audit is internal project documentation, not a third-party penetration test.
-- **CodeQL configuration:** `SECURITY.md` mentions CodeQL, but this repository has no CodeQL workflow file in `.github/workflows`, so its setup cannot be verified from repository files.
+- **CodeQL configuration:** CodeQL default setup is enabled in repository settings and reports on pull requests. No CodeQL workflow file is stored in `.github/workflows`, so the configuration lives in repository settings rather than versioned files.
 
 ## Brand and claims
 
 - **Trademark search open:** the conjunction symbol has not had a trademark search before launch.
 - **No design awards:** WhoDisGit has not received Awwwards or other design recognition. Launch material in U8 is not started and no entry has been submitted.
 - **Design prototypes are not features:** files in `docs/design/prototypes/` are isolated exploration files. Only behavior in `src/` and the production build is shipped.
-- **Stale banner:** `assets/banner.svg` in the repository is a legacy pre-Spectral Atlas banner with stale text. The current social image is `public/social.png`.
+- **Social image updates are manual:** `public/social.png` is the current Open Graph image. The GitHub repository social preview is uploaded in repository settings and is not stored in the repository.
 - **Stale art direction status:** `docs/design/ART_DIRECTION.md` still says the direction awaits approval while the roadmap records U0 approved and the code is shipped.
 
 ## Related pages

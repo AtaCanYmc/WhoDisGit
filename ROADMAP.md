@@ -6,6 +6,16 @@ Planned and completed work for WhoDisGit. An item is checked only when it is imp
 
 ## Released
 
+Full release notes are in [CHANGELOG.md](CHANGELOG.md).
+
+### [1.3.0] - 2026-12-18
+
+- [x] Spectral Atlas interface with landing page, demo profile, workspace and the conjunction figure linked to account lists.
+
+### [1.2.0] - 2026-12-18
+
+- [x] Rebuilt analysis foundation for correct, private and tested results.
+
 ### [1.1.0] - 2026-11-20
 
 - [x] Rate limit banner with a live countdown.
@@ -19,7 +29,7 @@ Planned and completed work for WhoDisGit. An item is checked only when it is imp
 
 ---
 
-## Foundation (implemented, awaiting review)
+## Foundation (implemented and released in 1.2.0)
 
 ### A. Architecture and correctness
 
@@ -61,5 +71,7 @@ Planned and completed work for WhoDisGit. An item is checked only when it is imp
 | I. Repository health | Explainable checks with evidence and an "unknown" state. |
 | J. Network intelligence | Accurate terminology in the interface, graph view and watchlists. |
 | K. Reports and growth | HTML reports, profile cards, versioned export formats, and page metadata. |
+
+F, J and K are split between this roadmap and [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md). F's remaining scope shipped as U1 to U3, J's terminology and figure work moved to U3 and U4, and K's page metadata moved to U2. Reports and watchlists remain planned. The fit table in DESIGN_ROADMAP.md records the full mapping.
 
 Each milestone starts only after the previous one has been reviewed.

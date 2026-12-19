@@ -2,7 +2,7 @@
   "name": "whodisgit",
   "private": true,
   "version": "1.3.0",
-  "description": "GitHub unfollowers detector and profile analytics dashboard built with React, TypeScript, and Tailwind CSS",
+  "description": "Privacy-first GitHub relationship and repository explorer that runs in your browser",
   "type": "module",
   "scripts": {
     "dev": "vite",

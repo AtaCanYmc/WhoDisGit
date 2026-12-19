@@ -79,7 +79,8 @@ connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-a
 - CI runs `npm audit --audit-level=high`.
 - Unit tests cover URL safety, credential stripping, token redaction, CSV formula neutralization, Markdown escaping and snapshot validation.
 - Playwright tests run against the production build and fail on page errors, CSP violations or requests to unexpected hosts. They also check that a token in a URL is removed and never sent to the host or stored.
-- `SECURITY.md` lists CodeQL among vulnerability controls. The repository contains no CodeQL workflow file in `.github/workflows`, so this wiki cannot verify how CodeQL is enabled from repository files alone.
+- CodeQL default setup is enabled in repository settings and reports on pull requests. No CodeQL workflow file is stored in `.github/workflows`; the configuration lives in repository settings.
+- Workflow actions are pinned to full commit SHAs with readable version comments, and workflow permissions are restricted to the minimum each workflow needs.
 
 ## Threat model and residual risk
 

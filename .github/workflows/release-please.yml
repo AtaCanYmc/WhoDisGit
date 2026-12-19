@@ -7,14 +7,18 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pull-requests: write
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
+      # A token other than GITHUB_TOKEN is required so the release pull request
+      # triggers the pull_request CI workflow. GITHUB_TOKEN-authored PR runs
+      # end as action_required with no jobs.
       - name: Run Release Please
-        uses: googleapis/release-please-action@v5
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5
         id: release
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
@@ -23,7 +27,7 @@ jobs:
 
       - name: Checkout Repository
         if: ${{ steps.release.outputs.release_created }}
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Update Floating Major Version Tag
         if: ${{ steps.release.outputs.release_created }}

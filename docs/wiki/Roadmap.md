@@ -17,7 +17,7 @@ From `CHANGELOG.md` and the Releases page:
 
 ## Foundation A to D
 
-`ROADMAP.md` lists the foundation as implemented and awaiting review, while `DESIGN_ROADMAP.md` records that the foundation was merged and released as 1.2.0. Both canonical documents agree on the code state:
+`ROADMAP.md` and `DESIGN_ROADMAP.md` both record the foundation as implemented and released in 1.2.0:
 
 | Milestone | Items | State |
 | :--- | :--- | :--- |

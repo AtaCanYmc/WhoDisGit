@@ -10,16 +10,16 @@ Versions, changelog entries and tags are produced by Release Please from Convent
 | Tag | `whodisgit-v1.3.0`, pointing to release merge `a85e137` |
 | Tag published | 2026-12-19T00:00:34Z |
 | Changelog entry date | 2026-12-18 |
-| Verified HEAD commit | `c0119eab68a766275f7c37b6716bb195255d5b74` |
+| Verified repository state | `main` at the repository excellence changes after 1.3.0 |
 | Manifest version | `.release-please-manifest.json` is `1.3.0` |
 | Previous tag | `whodisgit-v1.2.0` |
 
-Between the 1.3.0 tag commit `a85e137` and HEAD `c0119ea`, the only differences are documentation, README and SVG diagram files. No application source file changed. The wiki therefore cites HEAD `c0119ea` as the verified repository state for version 1.3.0.
+Between the 1.3.0 tag commit `a85e137` and the repository excellence changes, the differences are documentation, repository metadata, workflows and SVG diagram files. No application source file changed, so the wiki describes version 1.3.0 behavior.
 
 ## How a release happens
 
 1. A change lands on `main` as a Conventional Commit. Release Please parses the type and scope to decide the version bump.
-2. The Release Please workflow runs on push to `main` with `contents: write` and `pull-requests: write`. It uses `RELEASE_PLEASE_TOKEN` when that secret is configured, otherwise the repository `GITHUB_TOKEN`.
+2. The Release Please workflow runs on push to `main` with `contents: write`, `issues: write` and `pull-requests: write`. It uses `RELEASE_PLEASE_TOKEN` when that secret is configured, otherwise the repository `GITHUB_TOKEN`. Configure a fine-grained personal access token limited to the repository with `Contents`, `Issues` and `Pull requests` read and write plus automatic `Metadata` read as `RELEASE_PLEASE_TOKEN`. Pull requests created with `GITHUB_TOKEN` produce `pull_request` workflow runs in the `action_required` state with no jobs, so their CI never runs.
 3. Release Please opens or updates a release pull request that updates `CHANGELOG.md` and the files listed in `release-please-config.json`.
 4. When a maintainer merges that release pull request, Release Please creates the version tag and the GitHub release. The changelog is the release notes source.
 5. In the same workflow run, if a release was created, the workflow checks out the repository and force-updates the floating major tag `v1` to point at the new release tag.
@@ -60,7 +60,7 @@ Only certain Conventional Commit types appear as changelog sections or affect ve
 ## Notes and limitations
 
 - The GitHub release body and `CHANGELOG.md` are generated from commit messages, so vague commit messages produce a vague changelog.
-- Release Please needs a token with permission to create pull requests and tags. If `GITHUB_TOKEN` is used, pull requests created by Actions may not trigger other workflows automatically.
+- Release Please needs a token with permission to create pull requests and tags. If `GITHUB_TOKEN` is used, pull requests created by Actions do not trigger other workflows; their `pull_request` runs finish as `action_required` with no jobs. Use a fine-grained `RELEASE_PLEASE_TOKEN` secret for automated release PR checks.
 - The floating major tag update uses `git push --force` on the tag `v1`, which is expected for a moving major alias. It is not a force push to a branch.
 - The wiki is a separate repository and is not versioned or deployed by Release Please.
 
