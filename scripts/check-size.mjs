@@ -7,6 +7,8 @@ const DIR = 'dist/assets';
 const LIMITS = [
   { name: 'JavaScript, first view', pattern: /^index-.*\.js$/, limit: 105 },
   { name: 'JavaScript, results', pattern: /^ResultView-.*\.js$/, limit: 15 },
+  { name: 'JavaScript, identity card', pattern: /^CardDialog-.*\.js$/, limit: 12 },
+  { name: 'Fonts inside of saved cards', pattern: /^cardFonts-.*\.js$/, limit: 90 },
   { name: 'CSS', pattern: /\.css$/, limit: 12 },
   { name: 'Fonts', pattern: /\.woff2$/, limit: 95 },
 ];

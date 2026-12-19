@@ -17,8 +17,8 @@ A milestone starts only after the previous one is approved. It is complete only 
 | U6. Mobile and browsers | Approved 2026-12-19, device checks open | WebKit and Firefox tests, phone and landscape layouts, touch selection, language checks. Real phones, VoiceOver and TalkBack are still open |
 | U7. Production hardening | Approved 2026-12-19, screen reader open | Lighthouse and bundle limits in CI, visual comparison, 200 percent text, shipped license texts, removed prototypes, account list with its own scroll area on desktop |
 | U8. Launch preparation | Approved 2026-12-19, not published | Images, recording, case study, video plan and drafts for award entries in `docs/launch/`. Nothing was submitted |
-| Final polish | In review | Labels that keep clear of each other, both outlines for equal lists, larger text on large screens, start page with open options |
-| U9. Spectral Identity Card | Proposed, not started | [Three compositions, export measurements, plan and criteria](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/IDENTITY_CARD.md) |
+| Final polish | Merged 2026-12-19, device checks open | Labels that keep clear of each other, both outlines for equal lists, larger text on large screens, start page with open options |
+| U9. Spectral Identity Card | Built, in review | [Content, privacy, export, criteria and results](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/IDENTITY_CARD.md) |
 
 ## U4 open items
 

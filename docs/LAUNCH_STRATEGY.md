@@ -53,8 +53,8 @@ Do not start broad promotion until each gate is resolved or explicitly accepted 
 
 Proposed scope, for the owner to accept. A beta is an invitation to test, not an announcement.
 
-- **Included:** analysis of public profiles, the four views, exports, one earlier analysis to compare with, demo, five languages, two themes.
-- **Not included:** identity card, history with more than two points, comparison of two profiles.
+- **Included:** analysis of public profiles, the four views, exports, identity card, one earlier analysis to compare with, demo, five languages, two themes.
+- **Not included:** history with more than two points, comparison of two profiles.
 - **Say openly:** not tested with a screen reader or on real phones, translations not reviewed by native speakers, 60 requests per hour without a token. The full list is in [Known Limitations](wiki/Known-Limitations.md).
 - **Before inviting people:** the [checklist for devices and screen readers](design/ACCESSIBILITY.md#checklist-for-the-owner), tasks 1 to 4 of the [usability test](design/IDENTITY_CARD.md#usability-test), and renewed [images](launch/MEDIA.md).
 - **Feedback:** GitHub issues and discussions. No telemetry.
@@ -207,7 +207,7 @@ Do not ask for upvotes in exchange for anything, coordinate voting groups, use a
 
 ## 9. Shareable Spectral Identity Cards
 
-This is a proposed feature, not shipped behavior. Compositions, privacy rules, plan, acceptance criteria and a usability test are in [Identity card](design/IDENTITY_CARD.md).
+Built after 1.4.0 and not released yet. Content, privacy rules, results and a usability test are in [Identity card](design/IDENTITY_CARD.md).
 
 For the launch: use cards of the demo profile only, or of people who agreed. No automatic posting, referral links, "share to unlock" or follower competitions. Do not show cards of made-up people as community activity.
 

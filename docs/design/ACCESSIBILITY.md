@@ -137,6 +137,7 @@ About 40 minutes. Use the live site and the demo profile. Write down the device,
 - [ ] Scroll the account list quickly. No empty rows stay behind.
 - [ ] Turn the phone. Nothing is under the camera or the home bar.
 - [ ] Set the largest text size of the system, and go through all four views
+- [ ] Create a card in each format and save it as PNG. The picture has the right fonts and opens in Photos or Files.
 
 **VoiceOver on iPhone or Mac, TalkBack or NVDA**
 
@@ -148,6 +149,7 @@ About 40 minutes. Use the live site and the demo profile. Write down the device,
 - [ ] The settings keep the focus inside, and closing returns to the button
 - [ ] An unknown username is announced as an error
 - [ ] Incomplete data is read as "Unknown", not as zero
+- [ ] The preview of the card is read once, with all its values, and saving is announced
 
 **Windows contrast theme, if available**
 

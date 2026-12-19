@@ -1,12 +1,19 @@
-import type React from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { isComplete } from '../domain/dataset';
 import type { Language, TranslationSchema } from '../i18n/translations';
 import type { Analysis } from '../services/github/analyzeProfile';
+import { Button } from '../shared/components/Button';
+import type { ThemeMode } from '../types/github';
+import { LoadErrorBoundary } from './LoadErrorBoundary';
 import type { Route, View } from './route';
 import { routeHash, VIEWS } from './route';
 
+const CardDialog = lazy(() => import('../features/card/CardDialog').then((module) => ({ default: module.CardDialog })));
+
 interface ProfileHeadingProps {
   analysis: Analysis;
+  isDemo: boolean;
+  theme: ThemeMode;
   route: Exclude<Route, { kind: 'home' }>;
   headingRef: React.Ref<HTMLHeadingElement>;
   lang: Language;
@@ -21,7 +28,8 @@ export const viewLabels = (t: TranslationSchema): Record<View, string> => ({
 });
 
 /** Who was analyzed, how far the data can be trusted, and the views of it. */
-export const ProfileHeading: React.FC<ProfileHeadingProps> = ({ analysis, route, headingRef, lang, t }) => {
+export const ProfileHeading: React.FC<ProfileHeadingProps> = ({ analysis, isDemo, theme, route, headingRef, lang, t }) => {
+  const [isCardOpen, setIsCardOpen] = useState(false);
   const { profile, followers, following, repos } = analysis;
   const labels = viewLabels(t);
   const collectedAt = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(followers.collectedAt));
@@ -40,11 +48,21 @@ export const ProfileHeading: React.FC<ProfileHeadingProps> = ({ analysis, route,
             </p>
           </div>
         </div>
-        <p className="text-small wide:text-right">
-          <span className="block font-semibold">{[followers, following, repos].every(isComplete) ? t.stateComplete : t.partialTitle}</span>
-          <span className="text-muted">{t.collectedAt(collectedAt)}</span>
-        </p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:w-full max-sm:justify-between">
+          <p className="text-small wide:text-right">
+            <span className="block font-semibold">{[followers, following, repos].every(isComplete) ? t.stateComplete : t.partialTitle}</span>
+            <span className="text-muted">{t.collectedAt(collectedAt)}</span>
+          </p>
+          <Button onClick={() => setIsCardOpen(true)}>{t.cardOpen}</Button>
+        </div>
       </div>
+      {isCardOpen && (
+        <LoadErrorBoundary t={t}>
+          <Suspense>
+            <CardDialog analysis={analysis} isDemo={isDemo} theme={theme} onClose={() => setIsCardOpen(false)} lang={lang} t={t} />
+          </Suspense>
+        </LoadErrorBoundary>
+      )}
       <nav aria-label={t.viewsLabel} className="border-b border-line">
         <ul className="-mb-px flex flex-wrap gap-x-7 max-sm:justify-between max-sm:gap-x-2 max-sm:text-small max-[22.49rem]:text-note">
           {VIEWS.map((view) => (

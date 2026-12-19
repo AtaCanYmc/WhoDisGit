@@ -77,6 +77,7 @@ The screenshots show the fictional demo profile.
 - **Reliable API use**: Follows pagination links, respects rate limits, retries temporary failures, and can be cancelled.
 - **Long lists**: Only the rows near the screen are rendered. Tested with 10,000 accounts.
 - **Exports**: CSV, JSON, Markdown and NDJSON, protected against spreadsheet formula injection.
+- **Identity card**: A picture of a profile as PNG or SVG, made in your browser. You choose what it shows.
 - **Local data control**: Export, import or delete everything the app has stored.
 - **Accessible**: Keyboard operation, announced list sizes, and automated axe checks in every view. Tests with screen readers are [still open](docs/design/ACCESSIBILITY.md).
 - **Five languages and two themes**: Turkish, English, Spanish, German and French, in dark and light.

@@ -143,6 +143,8 @@ Best practices was 96 because the file server has no favicon. The desktop layout
 | INP | 200 ms, field data needed |
 | JavaScript for the first view | 105 KB gzip (brief: 180 KB) |
 | JavaScript for the results | 15 KB gzip |
+| JavaScript for the identity card, loaded when opened | 12 KB gzip |
+| Fonts inside of saved cards, loaded when saving | 90 KB gzip |
 | CSS | 12 KB gzip |
 | Fonts for the first view | 95 KB |
 
