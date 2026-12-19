@@ -14,7 +14,11 @@ At the top of every result view the heading shows the analyzed account's avatar,
 
 ## Profile facts
 
-The Profile view shows these rows when values exist:
+The Profile view starts with followers, followed accounts, repositories, total stars and total forks. Each links to the view with the details, and the time of the data is below. Totals from an incomplete repository list are lower bounds.
+
+With a [saved observation](Snapshot-and-Changes.md#observation-history), each count also shows how it changed since the baseline, or since the oldest observation when none is pinned. A change that cannot be known is left out. Growth over time is in the Changes view.
+
+Below that, the Profile view shows these rows when values exist:
 
 | Field | Source | Notes |
 | :--- | :--- | :--- |
@@ -23,9 +27,6 @@ The Profile view shows these rows when values exist:
 | Location | `location` | Hidden when empty |
 | Company | `company` | Hidden when empty |
 | Website | `blog` | Rendered only when it passes the safe URL check; displayed without the protocol |
-| Followers | `followers` | Profile counter, formatted for the locale |
-| Following | `following` | Profile counter |
-| Repositories | `public_repos` | Profile counter |
 | Sources | Derived from loaded repositories | Count of repositories that are not forks, marked as lower bound if the repository list is partial |
 | Primary language | Derived from loaded repositories | Language with the most repositories among loaded items, unknown if repositories are partial because another language could be ahead |
 | Gists | `public_gists` | Shows unknown if the field is absent |
