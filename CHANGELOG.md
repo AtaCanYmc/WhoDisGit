@@ -5,6 +5,21 @@ All notable changes to the WhoDisGit project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.3.0...whodisgit-v1.4.0) (2026-12-19)
+
+
+### Features
+
+* **docs:** replace mermaid diagrams with SVG images for architecture and deployment ([9bed216](https://github.com/AtaCanYmc/WhoDisGit/commit/9bed2166cdec1ca37bb57f15fa5d3d5eb92c9288))
+* **ui:** add motion, phone layouts, quality limits and launch material ([c0aa727](https://github.com/AtaCanYmc/WhoDisGit/commit/c0aa7271c7715dee432709d42419424da5c3972e))
+* **ui:** keep the account list short on desktop and enforce quality limits ([3fa8aef](https://github.com/AtaCanYmc/WhoDisGit/commit/3fa8aef2e082f9c418fc2f30d134f9ecead850bb))
+* **ui:** make every change easy to follow ([23b2a4d](https://github.com/AtaCanYmc/WhoDisGit/commit/23b2a4d93c1d92188386d97d4f5bc2ad88d5f825))
+
+
+### Bug Fixes
+
+* **ui:** keep content clear of the camera on phones on their side ([36c7c26](https://github.com/AtaCanYmc/WhoDisGit/commit/36c7c262249884c8189b1620cdf7b74d06ccafc7))
+
 ## [1.3.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.2.0...whodisgit-v1.3.0) (2026-12-18)
 
 
