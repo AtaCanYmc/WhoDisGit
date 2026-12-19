@@ -7,19 +7,14 @@ export type DatasetWarning =
 export interface Dataset<T> {
   items: T[];
   status: 'complete' | 'partial';
+  reachedEnd: boolean;
+  confidence: 'verified' | 'unconfirmed' | 'partial';
   fetchedCount: number;
   /** Count reported by the profile endpoint, or null when unknown. */
   expectedCount: number | null;
   collectedAt: string;
   warnings: DatasetWarning[];
 }
-
-/**
- * GitHub's profile counters can differ slightly from the lists (suspended or
- * just-changed accounts), so a small shortfall is reported but tolerated.
- * This is a heuristic, not a GitHub guarantee.
- */
-export const COUNT_TOLERANCE = 0.05;
 
 interface DatasetInput<T> {
   items: T[];
@@ -33,16 +28,17 @@ interface DatasetInput<T> {
 export function createDataset<T>({ items, reachedEnd, expectedCount, collectedAt, warnings = [] }: DatasetInput<T>): Dataset<T> {
   const fetchedCount = items.length;
   const allWarnings = [...warnings];
-  let complete = reachedEnd;
 
   if (reachedEnd && expectedCount !== null && fetchedCount !== expectedCount) {
     allWarnings.push({ kind: 'count_mismatch', expected: expectedCount, fetched: fetchedCount });
-    if (expectedCount - fetchedCount > Math.ceil(expectedCount * COUNT_TOLERANCE)) complete = false;
   }
 
+  const confidence = !reachedEnd ? 'partial' : expectedCount === fetchedCount && allWarnings.length === 0 ? 'verified' : 'unconfirmed';
   return {
     items,
-    status: complete ? 'complete' : 'partial',
+    reachedEnd,
+    confidence,
+    status: confidence === 'verified' ? 'complete' : 'partial',
     fetchedCount,
     expectedCount,
     collectedAt,
@@ -50,4 +46,4 @@ export function createDataset<T>({ items, reachedEnd, expectedCount, collectedAt
   };
 }
 
-export const isComplete = (dataset: Dataset<unknown>): boolean => dataset.status === 'complete';
+export const isComplete = (dataset: Dataset<unknown>): boolean => dataset.confidence === 'verified';

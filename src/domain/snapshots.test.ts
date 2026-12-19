@@ -7,9 +7,9 @@ import {
 } from './snapshots';
 
 const now = '2026-01-01T00:00:00.000Z';
-const dataset = (items = makeUsers(1, 2), reachedEnd = true) => createDataset({ items, reachedEnd, expectedCount: null, collectedAt: now });
+const dataset = (items = makeUsers(1, 2), reachedEnd = true) => createDataset({ items, reachedEnd, expectedCount: items.length, collectedAt: now });
 const snapshot = (overrides: Partial<NetworkSnapshot> = {}): NetworkSnapshot => ({
-  version: 2, userId: 9, login: 'octo', capturedAt: now, completeness: 'complete', followers: [{ id: 1, login: 'user1' }], following: [], ...overrides,
+  version: 2, userId: 9, login: 'octo', capturedAt: now, completeness: 'complete', verifiedCounts: true, followers: [{ id: 1, login: 'user1' }], following: [], ...overrides,
 });
 
 describe('createSnapshot', () => {
@@ -35,6 +35,14 @@ describe('diffSnapshot', () => {
   it('refuses to diff against a partial list', () => {
     expect(diffSnapshot(snapshot(), dataset([], false))).toBeNull();
   });
+  it('flags old v2 baselines even when previously marked complete', () => {
+    expect(diffSnapshot(snapshot({ verifiedCounts: undefined }), dataset())?.baselineVerified).toBe(false);
+  });
+  it('blocks snapshots and changes with a counter mismatch', () => {
+    const mismatch = createDataset({ items: [makeUser(1)], reachedEnd: true, expectedCount: 2, collectedAt: now });
+    expect(createSnapshot(makeUser(9), mismatch, dataset())).toBeNull();
+    expect(diffSnapshot(snapshot(), mismatch)).toBeNull();
+  });
   it('flags baselines of unknown completeness', () => {
     expect(diffSnapshot(snapshot({ completeness: 'unknown' }), dataset())?.baselineVerified).toBe(false);
   });
@@ -43,7 +51,7 @@ describe('diffSnapshot', () => {
 describe('legacy migration', () => {
   const legacy = { timestamp: now, username: 'octo', followers: [makeUser(1)], following: [{ login: 'no-id' }] };
   it('converts a 1.x baseline and marks its completeness unknown', () => {
-    expect(migrateLegacySnapshot(legacy)).toEqual(snapshot({ userId: null, completeness: 'unknown', following: [{ id: 0, login: 'no-id' }] }));
+    expect(migrateLegacySnapshot(legacy)).toEqual(snapshot({ userId: null, completeness: 'unknown', verifiedCounts: undefined, following: [{ id: 0, login: 'no-id' }] }));
   });
   it.each([null, 'text', [], {}, { ...legacy, followers: 'x' }, { ...legacy, timestamp: 'yesterday' }])('rejects %j', (value) => {
     expect(migrateLegacySnapshot(value)).toBeNull();

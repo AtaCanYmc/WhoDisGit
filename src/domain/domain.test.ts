@@ -17,16 +17,16 @@ describe('createDataset', () => {
   it('is partial when pagination stopped early', () => {
     expect(partial([1]).status).toBe('partial');
   });
-  it('tolerates but reports a small shortfall', () => {
+  it('reports a small shortfall as unconfirmed', () => {
     const dataset = createDataset({ items: makeUsers(1, 96), reachedEnd: true, expectedCount: 100, collectedAt: now });
-    expect(dataset.status).toBe('complete');
+    expect(dataset).toMatchObject({ status: 'partial', confidence: 'unconfirmed', reachedEnd: true });
     expect(dataset.warnings).toEqual([{ kind: 'count_mismatch', expected: 100, fetched: 96 }]);
   });
   it('treats a large shortfall as partial even if the last page was reached', () => {
     expect(createDataset({ items: makeUsers(1, 90), reachedEnd: true, expectedCount: 100, collectedAt: now }).status).toBe('partial');
   });
-  it('accepts more items than expected, since accounts grow during a run', () => {
-    expect(createDataset({ items: [1, 2], reachedEnd: true, expectedCount: 1, collectedAt: now }).status).toBe('complete');
+  it('does not confirm excess items because accounts change during a run', () => {
+    expect(createDataset({ items: [1, 2], reachedEnd: true, expectedCount: 1, collectedAt: now }).status).toBe('partial');
   });
 });
 
@@ -52,6 +52,13 @@ describe('computeRelationships', () => {
     expect(logins(result.fans)).toEqual(['user1']);
     expect(logins(result.mutuals)).toEqual(['user2']);
     expect(result.mutualsComplete).toBe(true);
+  });
+  it('withholds absences when a completed page sequence disagrees with the counter', () => {
+    const mismatched = createDataset({ items: [a], reachedEnd: true, expectedCount: 2, collectedAt: now });
+    const result = computeRelationships(mismatched, complete([a, b]));
+    expect(result.notFollowingBack).toBeNull();
+    expect(result.mutuals).toEqual([a]);
+    expect(result.mutualsComplete).toBe(false);
   });
   it('handles an empty profile', () => {
     expect(computeRelationships(complete([]), complete([]))).toEqual({ notFollowingBack: [], fans: [], mutuals: [], mutualsComplete: true });

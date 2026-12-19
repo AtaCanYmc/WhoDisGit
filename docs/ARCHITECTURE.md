@@ -41,7 +41,7 @@ The result views are one separate file, `ResultView`, requested together with th
 
 ## Data completeness
 
-A `Dataset` is `complete` only if pagination reached the last page and the item count is close to the count on the profile. GitHub's counter can differ slightly, for example because of suspended accounts, so a shortfall of up to 5% is accepted and reported as a warning. That tolerance is a heuristic.
+A `Dataset` is verified and `complete` when pagination reached the last page, the deduplicated count agrees with the profile counter, and there are no warnings. Any discrepancy is unconfirmed and represented as partial for relationship and aggregate claims. Even agreement is evidence of coverage within the observation window, since GitHub lists can change during pagination. Raw data exposes `reachedEnd` and `confidence`.
 
 | Result | Needs | Otherwise |
 | :--- | :--- | :--- |

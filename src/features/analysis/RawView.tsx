@@ -8,8 +8,10 @@ import { useCopy } from '../../shared/hooks/useCopy';
 import { errorText } from './errorText';
 import type { AnalysisState } from './useAnalysis';
 
-const describe = ({ status, fetchedCount, expectedCount, collectedAt, warnings }: Dataset<unknown>) => ({
+const describe = ({ status, reachedEnd, confidence, fetchedCount, expectedCount, collectedAt, warnings }: Dataset<unknown>) => ({
   status,
+  reachedEnd,
+  confidence,
   fetchedCount,
   expectedCount,
   collectedAt,
