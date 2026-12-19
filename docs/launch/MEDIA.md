@@ -2,7 +2,7 @@
 
 # Launch Media
 
-All files show fictional data and the real interface. They were made on 2026-12-19 from the build after milestone U7. The live site still runs version 1.3.0, so **publish them only after the next release is live**, and compare them with it first.
+All files show fictional data and the real interface. They show release 1.4.0 and were made on 2026-12-19. After a later release, make them again.
 
 To make them again, after `npm run build`:
 

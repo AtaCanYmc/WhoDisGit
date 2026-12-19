@@ -1,6 +1,6 @@
 # Design Roadmap
 
-The canonical design plan is [DESIGN_ROADMAP.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/DESIGN_ROADMAP.md). It covers the Spectral Atlas identity and links each milestone to evidence under `docs/design/`. This page summarizes status as of version 1.3.0, commit `c0119ea`, verified on 2026-12-19.
+The canonical design plan is [DESIGN_ROADMAP.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/DESIGN_ROADMAP.md). It covers the Spectral Atlas identity and links each milestone to evidence under `docs/design/`. This page summarizes status as of version 1.4.0, commit `81dd32b`, verified on 2026-12-19.
 
 A milestone starts only after the previous one is approved. It is complete only with linked evidence. Work time in the canonical plan is a rough estimate for uninterrupted agent work, and excludes reviews, real-device tests and tests with people.
 
@@ -16,7 +16,7 @@ A milestone starts only after the previous one is approved. It is complete only 
 | U5. Motion and interaction | Approved 2026-12-19 | Motion tokens, page change with View Transitions, zoom movement, reviewed loading, error and cancelled states, no command palette |
 | U6. Mobile and browsers | Approved 2026-12-19, device checks open | WebKit and Firefox tests, phone and landscape layouts, touch selection, language checks. Real phones, VoiceOver and TalkBack are still open |
 | U7. Production hardening | Approved 2026-12-19, screen reader open | Lighthouse and bundle limits in CI, visual comparison, 200 percent text, shipped license texts, removed prototypes, account list with its own scroll area on desktop |
-| U8. Launch preparation | Ready for review, not published | Images, recording, case study, video plan and drafts for award entries in `docs/launch/`. Nothing was submitted |
+| U8. Launch preparation | Approved 2026-12-19, not published | Images, recording, case study, video plan and drafts for award entries in `docs/launch/`. Nothing was submitted |
 
 ## U4 open items
 

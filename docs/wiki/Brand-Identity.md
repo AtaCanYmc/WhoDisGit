@@ -1,6 +1,6 @@
 # Brand Identity
 
-Status: approved and implemented in version 1.3.0. Canonical source: [docs/design/BRAND_GUIDELINES.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/BRAND_GUIDELINES.md). The current social banner is `public/social.png` and is used on the [Home](Home.md) page.
+Status: approved and in the app since version 1.3.0. Canonical source: [docs/design/BRAND_GUIDELINES.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/BRAND_GUIDELINES.md). The current social banner is `public/social.png` and is used on the [Home](Home.md) page.
 
 ## Symbol
 

@@ -38,7 +38,7 @@ Yes. Open Settings and choose **Delete all local data**. This removes every `who
 
 ## Why does Lighthouse accessibility score 100 if accessibility work is still open?
 
-Automated checks cover only part of accessibility. Axe reports no issues in the 83 captured states for version 1.3.0, but screen readers, real phones, Safari, Firefox, Windows contrast themes, 200 percent zoom and testing with people with disabilities remain open. Lighthouse 100 does not equal WCAG conformance. See [Accessibility](Accessibility.md).
+Automated checks cover only part of accessibility. Axe reports no issues in the 85 captured states for version 1.4.0, but screen readers, real phones, Windows contrast themes and testing with people with disabilities remain open. Lighthouse 100 does not equal WCAG conformance. See [Accessibility](Accessibility.md).
 
 ## Is this affiliated with GitHub?
 

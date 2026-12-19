@@ -10,6 +10,7 @@ From `CHANGELOG.md` and the Releases page:
 
 | Version | Date | Highlights |
 | :--- | :--- | :--- |
+| 1.4.0 | 2026-12-19 | Motion, layouts for phones, shorter account list on wide screens, text at 200 percent, quality limits in CI |
 | 1.3.0 | 2026-12-18 (tag 2026-12-19) | Spectral Atlas interface: landing page, demo profile, workspace with addressable views, conjunction figure linked to account lists |
 | 1.2.0 | 2026-12-18 | Foundation rebuild for correct, private and tested analysis; unknown user fixes |
 | 1.1.0 | 2026-11-20 | Rate limit countdown, local snapshot comparison, Markdown and NDJSON exports, repository filters, export metadata and security fixes |
@@ -29,7 +30,7 @@ From `CHANGELOG.md` and the Releases page:
 
 ## Planned milestones
 
-These are not implemented in version 1.3.0 and are not claimed as shipped:
+These are not implemented in version 1.4.0 and are not claimed as shipped:
 
 | Milestone | Scope | Notes from the design roadmap fit |
 | :--- | :--- | :--- |

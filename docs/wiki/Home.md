@@ -6,9 +6,9 @@
 
 | Live app | Interactive demo | Source | Releases |
 | :--- | :--- | :--- | :--- |
-| [atacanymc.com.tr/WhoDisGit](https://atacanymc.com.tr/WhoDisGit/) | [Open the demo profile](https://atacanymc.com.tr/WhoDisGit/#demo/network) | [AtaCanYmc/WhoDisGit](https://github.com/AtaCanYmc/WhoDisGit) | [whodisgit-v1.3.0](https://github.com/AtaCanYmc/WhoDisGit/releases/tag/whodisgit-v1.3.0) |
+| [atacanymc.com.tr/WhoDisGit](https://atacanymc.com.tr/WhoDisGit/) | [Open the demo profile](https://atacanymc.com.tr/WhoDisGit/#demo/network) | [AtaCanYmc/WhoDisGit](https://github.com/AtaCanYmc/WhoDisGit) | [whodisgit-v1.4.0](https://github.com/AtaCanYmc/WhoDisGit/releases/tag/whodisgit-v1.4.0) |
 
-Current release: **1.3.0** (verified against commit `c0119ea` on 2026-12-19).
+Current release: **1.4.0** (verified against commit `81dd32b` on 2026-12-19).
 
 ## What it does
 
@@ -38,7 +38,7 @@ For installation, local development and every view, start with [Getting Started]
 
 ## Spectral Atlas
 
-Version 1.3.0 introduced the Spectral Atlas identity: two themes, **Observatory** (carbon, bronze, parchment, copper and patina) and **Atlas** (warm paper, deep ink, vermilion and ocean ink), one variable type family, and a conjunction symbol that is also the product figure.
+Version 1.3.0 introduced the Spectral Atlas identity: two themes, **Observatory** (carbon, bronze, parchment, copper and patina) and **Atlas** (warm paper, deep ink, vermilion and ocean ink), one variable type family, and a conjunction symbol that is also the product figure. Version 1.4.0 added motion, layouts for phones and a shorter account list on wide screens.
 
 The figure is not decorative. Disc area matches follower and following counts, overlap area matches mutual follows, and each mark stands for one account. Shape repeats color so the figure still works without color vision, and the account list remains the accessible version of the same information.
 
@@ -46,9 +46,9 @@ The figure is not decorative. Disc area matches follower and following counts, o
 
 ![WhoDisGit workspace network view with the conjunction figure beside the account list](assets/demo-network-dark.webp)
 
-## Screenshots from version 1.3.0
+## Screenshots
 
-All screenshots on this wiki were captured on 2026-12-19 from the production build at commit `c0119ea`, using the fictional fixture or demo profile. No real GitHub account data appears in them. See [Screenshots and evidence](#screenshots-and-evidence) below.
+All screenshots on this wiki were captured on 2026-12-19 from the production build of version 1.4.0, using the fictional fixture or demo profile. No real GitHub account data appears in them. See [Screenshots and evidence](#screenshots-and-evidence) below.
 
 ![Repository explorer showing fictional repositories, star bars and filters](assets/repositories-dark.webp)
 
@@ -94,8 +94,8 @@ Contributions follow Conventional Commits, layer rules enforced by ESLint, tests
 
 ## Screenshots and evidence
 
-The screenshots on this wiki were generated in a studio setting from the local production build served by `vite preview`, using `docs/design/tools/fixture.mjs` and the fictional demo profile in `src/features/demo/demoProfile.ts`. The live production site was separately checked for version 1.3.0, CSP, the demo route, zero external requests on the demo and no page errors. The contribution chart was not loaded during captures.
+The screenshots on this wiki were generated in a studio setting from the local production build served by `vite preview`, using `docs/design/tools/capture-launch.mjs`, `docs/design/tools/fixture.mjs` and the fictional demo profile in `src/features/demo/demoProfile.ts`. The live production site was separately checked for version 1.4.0, CSP, the demo route, zero external requests on the demo and no page errors. The contribution chart was not loaded during captures.
 
 The social banner is `public/social.png` from the repository. The legacy pre-Spectral Atlas `assets/banner.svg` was removed from the repository.
 
-Wiki content verified on 2026-12-19 against version 1.3.0.
+Wiki content verified on 2026-12-19 against version 1.4.0.

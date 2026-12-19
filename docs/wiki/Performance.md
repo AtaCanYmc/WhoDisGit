@@ -2,9 +2,9 @@
 
 Performance evidence for WhoDisGit comes from lab measurements recorded in [docs/design/PERFORMANCE_BUDGET.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/PERFORMANCE_BUDGET.md). There is no field data from real visitors, and no measurement on a real phone yet. Treat the numbers below as laboratory values, not as a promise for every device.
 
-## Lighthouse after U4 (version 1.3.0)
+## Lighthouse (version 1.4.0)
 
-Method from the budget document: Lighthouse 13.9.0 and headless Chromium 161 on an Apple M5 Pro, Node.js 26.15, production build served by `vite preview` on port 4180, three runs each with default throttling. Measurements cover the landing page and the demo workspace only.
+Method from the budget document: Lighthouse 13.9.0 and headless Chromium 161 on an Apple M5 Pro, Node.js 26.15, production build served by `vite preview` on port 4180, one run each with default throttling, repeated twice when a limit is missed. Measurements cover the landing page and the demo workspace only.
 
 | Audit | Mobile | Desktop |
 | :--- | ---: | ---: |
@@ -12,23 +12,26 @@ Method from the budget document: Lighthouse 13.9.0 and headless Chromium 161 on 
 | Accessibility | 100 | 100 |
 | Best practices | 100 | 100 |
 | SEO | 92 | 92 |
-| Largest Contentful Paint | 0.90 s | 0.24 s |
+| Largest Contentful Paint, start page | 0.93 s | 0.25 s |
+| Largest Contentful Paint, demo | 0.90 s | 0.37 s |
 | Cumulative Layout Shift | 0 | 0 |
+
+One CI run measured a layout shift of 0.133 in the demo on a simulated phone, above the limit of 0.1. Other runs measured 0. On a slow processor the footer was painted before the demo. This is fixed after 1.4.0.
 
 Lighthouse accessibility 100 is an automated score, not WCAG conformance. See [Accessibility](Accessibility.md).
 
 SEO scores 92 against an acceptance target of 95. The only failing audit is `robots-txt`: Lighthouse fetches that file under the page policy, and `connect-src https://api.github.com` blocks it. The same build without the policy scored 100. Search engines are not affected because they request the file themselves, and `https://atacanymc.com.tr/robots.txt` is valid. Adding `'self'` to `connect-src` would raise the score but loosen the rule that the app talks only to the GitHub API.
 
-## Bundle sizes after U4
+## Bundle sizes (version 1.4.0)
 
-| Asset | Raw | Gzip |
+| Asset | Size | Limit |
 | :--- | ---: | ---: |
-| First view JavaScript | 277.7 KB | 92.6 KB |
-| Result chunk JavaScript | 27.9 KB | 9.6 KB |
-| CSS | 35.3 KB | 7.8 KB |
-| Self-hosted fonts | 84 KB | compressed by server |
+| First view JavaScript, gzip | 93.5 KB | 105 KB |
+| Result chunk JavaScript, gzip | 10.3 KB | 15 KB |
+| CSS, gzip | 8.5 KB | 12 KB |
+| Self-hosted fonts | 84.1 KB | 95 KB |
 
-The result view is a separate chunk requested in parallel with analysis data, so the landing and first paint do not carry it. The budget is 105 KB gzip for first-view JavaScript and 95 KB for fonts. Current 1.3.0 output stays below both.
+The result view is a separate chunk requested in parallel with analysis data, so the landing and first paint do not carry it. The budget is 105 KB gzip for first-view JavaScript and 95 KB for fonts. The output of 1.4.0 stays below both.
 
 The design budget also sets these limits: Performance 95, Accessibility 100, Best practices 95, SEO 92, LCP 2.5 s, CLS 0.1, INP 200 ms (requires field data), first-view JavaScript 105 KB gzip, results 15 KB, CSS 12 KB and fonts 95 KB. CI enforces them since U7, except INP.
 

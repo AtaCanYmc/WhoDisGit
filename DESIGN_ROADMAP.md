@@ -14,7 +14,7 @@ A milestone starts only after the previous one is approved. It is complete only 
 | [U5. Motion and interaction](#u5-motion-and-interaction) | Approved 2026-12-19 | 10 to 25 min |
 | [U6. Mobile and browsers](#u6-mobile-and-browsers) | Approved 2026-12-19, device checks open | 15 to 30 min |
 | [U7. Production hardening](#u7-production-hardening) | Approved 2026-12-19, screen reader open | 10 to 25 min |
-| [U8. Launch preparation](#u8-launch-preparation) | Ready for review, not published | 10 to 25 min |
+| [U8. Launch preparation](#u8-launch-preparation) | Approved 2026-12-19, not published | 10 to 25 min |
 
 Work time means Claude Code working without interruption, estimated from U0. It is a rough guess. Reviews, tests on real devices and screen-reader tests by people come on top.
 
@@ -224,9 +224,9 @@ How the work lands:
   - [x] Case study and motion recording
   - [x] Video plan and drafts for award entries
 - **Acceptance:** everything shows the released product and no real people.
-- **Testing:** claims were compared with the repository documents and the U7 measurements. Compare them with the live site after the next release.
+- **Testing:** claims were compared with the repository documents and the U7 measurements. The app code of release 1.4.0 is the build shown in the material, and the live site was checked after the release.
 - **Visual evidence:** [media](docs/launch/MEDIA.md), [case study](docs/launch/CASE_STUDY.md), [drafts for award entries](docs/launch/AWARD_ENTRIES.md).
 - **Performance:** images stay out of the app bundle.
 - **Accessibility:** alternative texts and captions.
 - **Risks:** an award cannot be planned. Entry fees and submissions need separate approval.
-- **Status:** ready for review on 2026-12-19. The material shows the build after U7, which is not released yet. Nothing was published or submitted.
+- **Status:** approved on 2026-12-19. The material shows release 1.4.0. Nothing was published or submitted.

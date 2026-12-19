@@ -1,6 +1,6 @@
 # Design System
 
-Status: in the app since version 1.3.0 (U1 through U4). `src/index.css` is the source for every value the app uses. Canonical repository document: [docs/design/DESIGN_SYSTEM.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DESIGN_SYSTEM.md).
+Status: in the app since version 1.3.0, extended in 1.4.0. `src/index.css` is the source for every value the app uses. Canonical repository document: [docs/design/DESIGN_SYSTEM.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DESIGN_SYSTEM.md).
 
 ## Tokens and theme roles
 

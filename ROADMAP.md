@@ -8,6 +8,12 @@ Planned and completed work for WhoDisGit. An item is checked only when it is imp
 
 Full release notes are in [CHANGELOG.md](CHANGELOG.md).
 
+### [1.4.0] - 2026-12-19
+
+- [x] Motion that explains changes, layouts for phones, tests in three browser engines.
+- [x] Account list with its own scroll area on wide screens, and text at 200%.
+- [x] Limits for bundle size and Lighthouse results in CI, and shipped license texts.
+
 ### [1.3.0] - 2026-12-18
 
 - [x] Spectral Atlas interface with landing page, demo profile, workspace and the conjunction figure linked to account lists.

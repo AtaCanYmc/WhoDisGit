@@ -1,6 +1,6 @@
 # Security
 
-WhoDisGit is a read-only static site with no backend. This page describes the controls verified in the repository at version 1.3.0, the data boundary and the known limits. It does not claim that the product is completely secure. The canonical policy is [SECURITY.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/SECURITY.md), with supporting evidence in [docs/ENGINEERING_AUDIT.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/ENGINEERING_AUDIT.md).
+WhoDisGit is a read-only static site with no backend. This page describes the controls verified in the repository at version 1.4.0, the data boundary and the known limits. It does not claim that the product is completely secure. The canonical policy is [SECURITY.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/SECURITY.md), with supporting evidence in [docs/ENGINEERING_AUDIT.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/ENGINEERING_AUDIT.md).
 
 ## Reporting a vulnerability
 
@@ -10,7 +10,7 @@ Report vulnerabilities privately. Do not open a public issue for a potential vul
 2. Include reproduction steps, affected browser or runtime and potential impact.
 3. The policy states that maintainers acknowledge receipt within 48 hours and provide remediation timelines before public disclosure.
 
-Security updates apply to the latest release line only. At version 1.3.0, only 1.3.0 is supported; versions below 1.0 are marked deprecated.
+Security updates apply to the latest release line only. At version 1.4.0, only 1.4.0 is supported; versions below 1.0 are marked deprecated.
 
 ## Data boundary
 

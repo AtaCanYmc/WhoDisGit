@@ -6,7 +6,7 @@ Drafts only. Nothing was submitted or paid. An award cannot be planned, and entr
 
 ## Before submitting
 
-- [ ] The next release is live, and images and texts were compared with it
+- [x] Release 1.4.0 is live, and images and texts were compared with it
 - [ ] Tested on a real iPhone and a real Android phone
 - [ ] Tested with VoiceOver, or the gap is stated
 - [ ] Trademark search for the symbol

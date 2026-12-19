@@ -31,7 +31,7 @@ npm run preview
 
 | Topic | Answer |
 | :--- | :--- |
-| Current version | 1.3.0 |
+| Current version | 1.4.0 |
 | Token storage | In memory only, sent only to `https://api.github.com` |
 | Stored locally | Theme and language choice, remembered username, up to five recent logins, one snapshot per GitHub user ID |
 | List exports | CSV, JSON, Markdown, NDJSON |

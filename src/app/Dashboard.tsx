@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnalysisProgressPanel } from '../features/analysis/AnalysisProgressPanel';
 import { CompletenessNotice } from '../features/analysis/CompletenessNotice';
 import { errorText } from '../features/analysis/errorText';
@@ -76,7 +76,8 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
     [run],
   );
 
-  useEffect(() => {
+  // Before the first paint. Otherwise an empty page shows the footer for a moment, and the footer jumps.
+  useLayoutEffect(() => {
     if (initialRoute.kind === 'profile') load(initialRoute.login, '');
     if (initialRoute.kind === 'demo') showDemo(demoAnalysis, demoDiff);
   }, [initialRoute, load, showDemo]);

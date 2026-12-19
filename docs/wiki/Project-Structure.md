@@ -1,6 +1,6 @@
 # Project Structure
 
-This page maps the repository as it exists at version 1.3.0. For layer rules see [Architecture](Architecture.md). For local commands see [Local Development](Local-Development.md).
+This page maps the repository as it exists at version 1.4.0. For layer rules see [Architecture](Architecture.md). For local commands see [Local Development](Local-Development.md).
 
 ## Top level
 
@@ -158,7 +158,7 @@ src/
 `public/` contains:
 
 - `theme-init.js` for the pre-paint theme choice.
-- `manifest.json` with name, version 1.3.0, theme colors and icons.
+- `manifest.json` with name, the current version, theme colors and icons.
 - App icons in PNG and SVG, including maskable variants, favicon and Apple touch icon.
 - `social.png`, the current 1200 by 630 social banner used on the wiki Home page.
 

@@ -5,7 +5,7 @@ WhoDisGit is a static build hosted on GitHub Pages. Every push to `main` or `mas
 ## Live site
 
 - URL: `https://atacanymc.com.tr/WhoDisGit/`
-- Verified on 2026-12-19: HTTP 200, `<meta name="version" content="1.3.0">`, built asset hashes matching a local production build of commit `c0119ea`, Turkish as the default language, CSP meta tag present.
+- Verified on 2026-12-19: HTTP 200, `<meta name="version" content="1.4.0">`, asset names matching a local production build of commit `81dd32b`, Turkish as the default language, CSP meta tag present.
 - The demo route `#demo/network` opened the fictional demo profile with the demo notice, zero external requests and no page or console errors.
 - The contribution chart was not loaded during the check.
 

@@ -12,16 +12,18 @@ Snapshot from 2026-12-19:
 
 | Item | Value |
 | :--- | :--- |
-| Latest release | `whodisgit-v1.3.0` |
-| Release published | 2026-12-19T00:00:34Z |
-| Manifest version | `1.3.0` |
-| Open release pull request | #57, `chore(main): release whodisgit 1.4.0` |
-| Release pull request head | `357b7df`, based on `c0119ea`; merge state `CONFLICTING` / `DIRTY` |
-| Repository secrets | None configured at revalidation; workflow falls back to `GITHUB_TOKEN` |
-| Release pull request CI | Run `50416817093` passed only the old `TypeCheck & Build Verification` and `Browser Tests` checks, not the Node 22, 24 and 26 matrix |
-| Main CI | Run `50424926889` at `c0b7caa` passed `TypeCheck & Build (Node 22)`, `TypeCheck & Build (Node 24)`, `TypeCheck & Build (Node 26)` and `Browser Tests` |
+| Latest release | `whodisgit-v1.4.0` |
+| Release published | 2026-12-19T15:31:57Z |
+| Manifest version | `1.4.0` |
+| Release pull request | #66, merged as `81dd32b`. The earlier #57 was closed. |
+| Repository secrets | `RELEASE_PLEASE_TOKEN` is configured |
+| Release pull request CI | The full CI ran. Type check, build and browser tests passed. `Lighthouse` and `Visual changes` failed, see below. |
+| Main CI | Run `50505329790` at `81dd32b` passed, including `Lighthouse` |
 
-See finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md). PR #57 conflicts with `main` in `package.json` and `public/manifest.json` because it predates the metadata changes in `c0b7caa`, and Release Please skipped updating it because its release-note body was unchanged. `release-please-config.json` now sets `always-update: true` so the next Release Please run refreshes the pull request from current `main` without hand-editing generated version files. Configuring a fine-grained `RELEASE_PLEASE_TOKEN` secret is still required so the refreshed pull request triggers CI, and both actions require owner approval.
+Finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md) is resolved. Two checks failed on the release pull request:
+
+- **Visual changes:** the settings dialog shows the version, so this check failed on every release pull request. The test now ignores the version.
+- **Lighthouse:** the demo on a simulated phone had a layout shift of 0.133, with a limit of 0.1. On a slow processor the footer was painted before the demo. Fixed after `1.4.0`: the demo starts before the first paint.
 
 ## Version and tag format
 

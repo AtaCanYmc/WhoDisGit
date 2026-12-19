@@ -1,6 +1,6 @@
 # Troubleshooting
 
-This page matches error messages and states in version 1.3.0 to likely causes. UI text is translated into all five languages, so the wording below is the English equivalent.
+This page matches error messages and states in version 1.4.0 to likely causes. UI text is translated into all five languages, so the wording below is the English equivalent.
 
 ## Rate limit reached
 
