@@ -7,7 +7,7 @@ const reactImports = [{ group: ['react', 'react-dom', 'react-dom/*'], message: '
 const uiImports = [{ group: ['**/features/*', '**/app/*', '**/shared/components/*', '**/shared/hooks/*'], message: 'Lower layers must not import UI code.' }];
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results', 'brag-output/work/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
