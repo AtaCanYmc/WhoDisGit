@@ -49,7 +49,7 @@ All three merge methods are enabled: merge commit, squash and rebase. Squash is 
 
 ## Review and branch enforcement
 
-The repository contains a ruleset named `main` (ID `22861846`). At audit time it is disabled and no classic branch protection rule exists. The [Repository Audit](REPOSITORY_AUDIT.md) records the evidence.
+The repository contains a ruleset named `main` (ID `22861846`). At revalidation it is active with the legacy configuration: a `RepositoryRole` bypass actor, one required approval, no required status checks and no conversation resolution. The [Repository Audit](REPOSITORY_AUDIT.md) records the evidence.
 
 The prepared active ruleset replaces the disabled configuration with these controls:
 
@@ -71,7 +71,7 @@ The prepared active ruleset replaces the disabled configuration with these contr
 
 `bypass_actors` is empty, so there is no standing bypass. If an emergency direct change is needed, the owner must disable the ruleset in repository settings, make the change, re-enable the ruleset immediately and record the reason in the next maintenance review. Disabling the ruleset removes all branch protection until restored, so it must stay a break-glass action. Protect the owner account with strong authentication and review repository audit log events for ruleset changes.
 
-The ruleset and its `gh api` command are recorded in [Repository Audit](REPOSITORY_AUDIT.md#prepared-main-ruleset). Apply it after the repository excellence pull request is merged so the required check names exist on `main`.
+The ruleset and its `gh api` command are recorded in [Repository Audit](REPOSITORY_AUDIT.md#prepared-main-ruleset). The required check names already exist on `main`; apply the replacement only after owner approval.
 
 Expected gates before merge:
 
@@ -82,7 +82,7 @@ Expected gates before merge:
 | CodeQL | No unresolved blocking alert |
 | Security checks reported by GitHub | Reviewed before merge |
 
-Pull requests created by Release Please need extra attention. GitHub starts `pull_request` workflow runs created from a `GITHUB_TOKEN` pull request in an approval-required state with no jobs. Configure a fine-grained `RELEASE_PLEASE_TOKEN` secret so release pull request checks run normally. See finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md). Do not treat a missing CI result as a pass.
+Pull requests created by Release Please need extra attention. `always-update: true` makes Release Please refresh an existing release pull request from current `main` even when its release notes are unchanged, which prevents stale branches and version-file conflicts without manual version edits. GitHub starts `pull_request` workflow runs created from a `GITHUB_TOKEN` pull request in an approval-required state with no jobs, so configure a fine-grained `RELEASE_PLEASE_TOKEN` secret so release pull request checks run normally. See finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md). Do not treat a missing CI result or old check result on a stale branch as a pass.
 
 ## Actions supply-chain policy
 
@@ -168,3 +168,4 @@ Changes to this document require a pull request and owner approval. When a repos
 | :--- | :--- |
 | 2026-12-19 | Initial governance document, based on repository state at `326a389` |
 | 2026-12-19 | Revalidated after repository excellence changes: prepared active ruleset, SHA-pinned actions, release token guidance, support guide and conduct contact |
+| 2026-12-19 | Revalidated after `c0b7caa`: ruleset observed active with legacy bypass and approval rules, community profile verified at 100 percent, Release Please `always-update` refresh documented |

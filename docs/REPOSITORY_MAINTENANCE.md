@@ -34,7 +34,7 @@ npm run test:e2e
 - Review Dependabot alerts, CodeQL alerts and secret scanning alerts. Rotate any exposed credential first, then clean history or logs as needed. Follow [Security Policy](../SECURITY.md).
 - Keep Node.js support aligned across `package.json` engines, README prerequisites, CI, `CONTRIBUTING.md` and the wiki. The CI matrix covers every declared Node line: 22, 24 and 26.
 - Keep workflow actions pinned to full commit SHAs with readable version comments. Dependabot updates the pins. Enable the repository SHA-pinning setting if the owner accepts it, and keep Dependabot compatibility because Dependabot can update SHA pins.
-- Release Please pull requests need `RELEASE_PLEASE_TOKEN` configured with fine-grained `Contents`, `Issues` and `Pull requests` write access. Without it, GitHub starts their `pull_request` runs in `action_required` with no jobs.
+- Release Please pull requests need `RELEASE_PLEASE_TOKEN` configured with fine-grained `Contents`, `Issues` and `Pull requests` write access. Without it, GitHub starts their `pull_request` runs in `action_required` with no jobs. `always-update: true` keeps an existing release pull request refreshed from current `main` even when release notes are unchanged.
 - Dependency review and cross-browser Playwright projects were evaluated and are not enabled now. `npm audit`, Dependabot and CodeQL cover dependency checks; adding Firefox or WebKit expands product test scope and CI time. Revisit cross-browser coverage with the design roadmap.
 - Do not add analytics, telemetry or third-party network calls for maintenance convenience. The data boundary is documented in [SECURITY.md](../SECURITY.md).
 
@@ -45,7 +45,7 @@ npm run test:e2e
 - Label `good first issue` only for a real, scoped task with acceptance criteria, relevant files and a maintainer available to review. Do not create filler issues or label architectural work as beginner-friendly.
 - Close duplicates and superseded Dependabot branches with a short reason. Do not leave automated pull requests open indefinitely.
 - Require `npm run ci` and relevant browser tests for code changes. Confirm five-locale strings, light and dark theme behavior, documentation updates and no network access in tests.
-- Do not merge a release pull request with missing CI results. See finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md).
+- Do not merge a release pull request with missing CI results, old check names on a stale branch, or unresolved conflicts. Refresh it through Release Please and confirm the current matrix passes. See finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md).
 - Credit external contributors in release notes or pull request discussion when their work lands.
 
 ## Discussion and community maintenance
@@ -89,16 +89,16 @@ Run `gh api` read-only checks during the monthly or quarterly review. Update [Re
 | :--- | :--- |
 | Repository description and homepage | Describe the browser-based, read-only GitHub relationship and repository explorer; homepage points to the live app |
 | Topics | Keep the 20 relevant topics accurate; remove unrelated or stale topics |
-| Social preview and README image | `public/social.png` is the current social image; confirm the repository social preview matches after changes |
+| Social preview and README image | `public/social.png` is the current social image; repository `og:image` verified identical on 2026-12-19. Recheck after changing the image |
 | Manifest and package metadata | Current Spectral Atlas and relationship-explorer wording; keep the Release Please version field intact |
 | Open Graph and social fields | Keep title, description, image and alt text accurate; social previews stay English by design |
-| Branch ruleset | Apply the prepared active ruleset from [Repository Audit](REPOSITORY_AUDIT.md#prepared-main-ruleset) after merge |
+| Branch ruleset | Current ruleset is active with legacy bypass and one-approval rules; apply the prepared replacement from [Repository Audit](REPOSITORY_AUDIT.md#prepared-main-ruleset) after owner approval |
 | Merge settings | All three merge methods enabled; enable `delete_branch_on_merge` after approval |
 | Actions permissions | Actions are pinned to full commit SHAs; optionally enable the repository SHA-pinning requirement |
 | Security features | Keep Dependabot security updates, CodeQL, secret scanning and push protection enabled; private vulnerability reporting enabled |
 | Collaborators and teams | Only `AtaCanYmc` has access. Review quarterly and after any access request |
-| Secrets | `RELEASE_PLEASE_TOKEN` required for release PR CI. Review names and owners quarterly without printing values |
-| Community profile | Verify 100 percent after merge; the API reports legacy template fields as `null` for issue forms while the forms remain valid |
+| Secrets | `RELEASE_PLEASE_TOKEN` required for release PR CI; none configured at revalidation. Review names and owners quarterly without printing values |
+| Community profile | Verified 100 percent at `c0b7caa` with `.github/PULL_REQUEST_TEMPLATE.md` detected; the API still reports legacy template fields as `null` while the files remain valid |
 | Code of conduct | `atacanymc@gmail.com` is the reporting contact; confirm the mailbox is monitored |
 | Discussions categories | Apply the approved category structure and pin the welcome thread |
 

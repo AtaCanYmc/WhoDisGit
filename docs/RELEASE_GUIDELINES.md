@@ -16,11 +16,12 @@ Snapshot from 2026-12-19:
 | Release published | 2026-12-19T00:00:34Z |
 | Manifest version | `1.3.0` |
 | Open release pull request | #57, `chore(main): release whodisgit 1.4.0` |
-| Release pull request head | `357b7df` |
-| Repository secrets | None configured at audit time; workflow falls back to `GITHUB_TOKEN` |
-| Release pull request CI | Run `50416817093` stopped in `action_required` with no jobs; local verification passed on `357b7df` |
+| Release pull request head | `357b7df`, based on `c0119ea`; merge state `CONFLICTING` / `DIRTY` |
+| Repository secrets | None configured at revalidation; workflow falls back to `GITHUB_TOKEN` |
+| Release pull request CI | Run `50416817093` passed only the old `TypeCheck & Build Verification` and `Browser Tests` checks, not the Node 22, 24 and 26 matrix |
+| Main CI | Run `50424926889` at `c0b7caa` passed `TypeCheck & Build (Node 22)`, `TypeCheck & Build (Node 24)`, `TypeCheck & Build (Node 26)` and `Browser Tests` |
 
-See finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md). The root cause is `GITHUB_TOKEN` creating the release pull request; configuring a fine-grained `RELEASE_PLEASE_TOKEN` secret is prepared and requires owner action.
+See finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md). PR #57 conflicts with `main` in `package.json` and `public/manifest.json` because it predates the metadata changes in `c0b7caa`, and Release Please skipped updating it because its release-note body was unchanged. `release-please-config.json` now sets `always-update: true` so the next Release Please run refreshes the pull request from current `main` without hand-editing generated version files. Configuring a fine-grained `RELEASE_PLEASE_TOKEN` secret is still required so the refreshed pull request triggers CI, and both actions require owner approval.
 
 ## Version and tag format
 
@@ -41,6 +42,7 @@ See finding A2 in the [Repository Audit](REPOSITORY_AUDIT.md). The root cause is
 | Changelog path | `CHANGELOG.md` |
 | Tag format | Include `v` prefix |
 | Pre-major flags | `bump-minor-pre-major` and `bump-patch-pre-major` enabled |
+| Existing pull request updates | `always-update: true`, so an open release pull request is refreshed even when the release notes are unchanged |
 | Extra versioned files | `package-lock.json`, `public/manifest.json` at `$.version`, `src/version.ts`, `index.html`, `README.md` and `SECURITY.md` |
 
 `.release-please-manifest.json` records the current released version for the root package. `package.json` and `CHANGELOG.md` are updated by the Node release strategy and configuration.
@@ -61,7 +63,7 @@ If a version marker is accidentally removed, restore it in a normal pull request
 
 1. A change lands on `main` as a Conventional Commit or a pull request with a Conventional Commit title.
 2. The `Release Please` workflow runs on push to `main` with `contents: write`, `issues: write` and `pull-requests: write`. It uses `secrets.RELEASE_PLEASE_TOKEN` when configured and otherwise falls back to `GITHUB_TOKEN`.
-3. Release Please opens or updates a release pull request targeting `main`. The pull request updates `CHANGELOG.md` and the versioned files.
+3. Release Please opens or updates a release pull request targeting `main`. With `always-update: true`, a push to `main` refreshes an existing release pull request from current `main` even when the release notes are unchanged, rebuilding the branch from regenerated updates instead of leaving a stale or conflicting branch. The pull request updates `CHANGELOG.md` and the versioned files.
 4. The maintainer reviews the release pull request, checks that CI and browser tests have completed, and reviews the generated changelog and version files.
 5. Merging the release pull request pushes to `main`. Release Please creates the version tag and GitHub release from the merged changelog.
 6. In the same workflow run, when a release was created, the workflow checks out the repository and force-updates the floating major tag, for example `v1`, to the new release tag.
@@ -73,7 +75,8 @@ When `GITHUB_TOKEN` creates the release pull request, GitHub places its `pull_re
 
 Before merging a Release Please pull request, confirm all of these items:
 
-- [ ] CI has passed for the release pull request on Node 22, 24 and 26, including type check, lint, coverage tests, build, high-severity audit and relative documentation links.
+- [ ] The pull request branch is conflict-free and current with `main`. If `main` moved after the release pull request was created, let Release Please refresh it; do not edit generated version files by hand.
+- [ ] CI has passed for the release pull request on `TypeCheck & Build (Node 22)`, `TypeCheck & Build (Node 24)` and `TypeCheck & Build (Node 26)`, including type check, lint, coverage tests, build, high-severity audit and relative documentation links.
 - [ ] Browser tests passed in the `Browser Tests` CI job or locally with `npm run test:e2e`.
 - [ ] CodeQL and any reported security checks have no unresolved blocking issue.
 - [ ] The version number matches the intended SemVer bump and the current `.release-please-manifest.json` state.
@@ -159,6 +162,7 @@ If the Pages workflow fails, inspect the failed job and re-run it from GitHub Ac
 | Symptom | Check | Correct action |
 | :--- | :--- | :--- |
 | Release pull request CI shows `action_required` with no jobs | Token used by the workflow and whether `RELEASE_PLEASE_TOKEN` is configured | Configure the fine-grained `RELEASE_PLEASE_TOKEN` secret, re-trigger the pull request run, and do not merge without green checks |
+| Release pull request conflicts with `main` in versioned files after `main` changes descriptions or metadata | Whether `always-update` is enabled and the Release Please run log | Keep `always-update: true`, let Release Please refresh the pull request from current `main`, then confirm new CI checks pass; do not hand-edit version files |
 | No release pull request appears after a feature or fix | Commit type on `main`, workflow run log, token permissions | Fix the commit message through a follow-up change if needed, then re-run the workflow; do not tag manually |
 | Release pull request has the wrong version | Conventional Commit types and breaking change footers since the last tag | Correct commit history through normal review or amend the release configuration; do not hand-edit generated versions |
 | Tag or GitHub release missing after merging the release pull request | Release Please workflow log and token permissions | Re-run the workflow after fixing the cause; do not create a duplicate manual release |
