@@ -6,6 +6,6 @@ export const ProgressBar: React.FC<{ percent: number; label?: string }> = ({ per
     {...(label ? { role: 'progressbar', 'aria-label': label, 'aria-valuenow': Math.round(percent), 'aria-valuemin': 0, 'aria-valuemax': 100 } : { 'aria-hidden': true })}
     className="h-1.5 w-full overflow-hidden rounded-xs border border-line-strong"
   >
-    <div data-fill className="h-full bg-ink transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${percent}%` }} />
+    <div data-fill className="h-full origin-left bg-ink transition-transform" style={{ transform: `scaleX(${percent / 100})` }} />
   </div>
 );

@@ -12,15 +12,15 @@ A milestone starts only after the previous one is approved. It is complete only 
 | U1. Brand and design system | Approved 2026-12-19 | Theme tokens, self-hosted fonts, symbol, icons, components, dark and light themes, system theme |
 | U2. Landing page | Approved 2026-12-19 | New start page, fictional demo profile, localized page metadata and English social image |
 | U3. Workspace | Approved 2026-12-19 | App shell, hash-addressable Network, Changes, Repositories and Profile views, account browser, settings dialog |
-| U4. Developer Constellation | Ready for review | Production conjunction figure with linked lists, selection, preview, zoom, pan and comparison sequence |
-| U5. Motion and interaction | Not started | Apply motion tokens, try View Transitions, review loading, error, empty and cancelled states, confirm or drop command palette |
+| U4. Developer Constellation | Approved 2026-12-19 | Production conjunction figure with linked lists, selection, preview, zoom, pan and comparison sequence |
+| U5. Motion and interaction | Approved 2026-12-19 | Motion tokens, page change with View Transitions, zoom movement, reviewed loading, error and cancelled states, no command palette |
 | U6. Mobile and browsers | Not started | WebKit and Firefox tests, phone layouts, touch selection, language checks, real devices, VoiceOver and TalkBack |
 | U7. Production hardening | Not started | Lighthouse and bundle limits in CI, visual comparison tests, screen-reader review, dependency and license review, prototype cleanup |
 | U8. Launch preparation | Not started | Final screenshots, social images, case study, recordings and drafts for award entries. No submission is planned or made |
 
 ## U4 open items
 
-U4 has one unchecked task: measure on a real mid-range phone and switch to canvas only if needed. Performance was measured with a slowed CPU in headless Chromium, which gave no reason for canvas, but a real phone was not measured. The performance goal in the roadmap is not confirmed on a real phone.
+U4 has one unchecked task, which moves to U6: measure on a real mid-range phone and switch to canvas only if needed. Performance was measured with a slowed CPU in headless Chromium, which gave no reason for canvas, but a real phone was not measured. The performance goal in the roadmap is not confirmed on a real phone.
 
 U4 also depends on the decision to take the graph view from engineering milestone J.
 
@@ -42,7 +42,7 @@ From the canonical roadmap and design documents:
 
 ## Where evidence lives
 
-- `docs/design/evidence/`: captures for baseline, U1 to U4, range tests, forced colors, comparison stills and recordings.
+- `docs/design/evidence/`: captures for baseline, U1 to U5, range tests, forced colors, comparison stills and recordings.
 - `docs/design/prototypes/`: isolated design prototypes and explorations. They are not part of the app build and are not shipped features.
 - `docs/design/tools/`: capture, contrast, font subsetting and social image scripts, plus the deterministic fixture used for screenshots.
 - Design documents: [Art direction](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/ART_DIRECTION.md), [Brand guidelines](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/BRAND_GUIDELINES.md), [Design system](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DESIGN_SYSTEM.md), [Motion spec](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/MOTION_SPEC.md), [Data visualization](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DATA_VISUALIZATION.md), [Accessibility](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/ACCESSIBILITY.md), [Performance budget](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/PERFORMANCE_BUDGET.md), [Visual QA](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/VISUAL_QA.md), [Decisions](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DECISIONS.md).

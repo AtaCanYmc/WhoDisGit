@@ -39,6 +39,7 @@ export async function serveFakeGithub(page, mode = 'ok') {
     };
     if (url.hostname === 'avatars.githubusercontent.com') return route.fulfill({ contentType: 'image/svg+xml', body: avatar(Number(url.pathname.split('/').pop())) });
     if (url.hostname !== 'api.github.com') return route.abort();
+    if (mode === 'broken') return route.fulfill({ headers, body: 'not JSON' });
     if (mode === 'limited') return route.fulfill({ status: 403, headers, json: { message: 'API rate limit exceeded' } });
     const [, , name, list] = url.pathname.split('/');
     if (name !== OWNER) return route.fulfill({ status: 404, headers, json: { message: 'Not Found' } });

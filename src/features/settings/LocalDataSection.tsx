@@ -73,7 +73,7 @@ export const LocalDataSection: React.FC<{ onDeleted: () => void; t: TranslationS
                 deleteAllLocalData();
                 setSnapshotCount(0);
                 setConfirming(false);
-                setMessage(null);
+                show((texts) => texts.localDataDeleted);
                 onDeleted();
               }}
             >

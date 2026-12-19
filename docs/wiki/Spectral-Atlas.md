@@ -37,9 +37,9 @@ Version 1.3.0 contains design roadmap milestones U0 through U4:
 | U1 Brand and design system | Approved 2026-12-19 | Tokens, fonts, symbol, icons, components, both themes and system theme |
 | U2 Landing page | Approved 2026-12-19 | Start page, demo profile, metadata and social image |
 | U3 Workspace | Approved 2026-12-19 | App shell, addressable views, account browser, repositories, profile and settings |
-| U4 Developer Constellation | Ready for review | Production figure, selection, preview, zoom, pan and comparison sequence |
+| U4 Developer Constellation | Approved 2026-12-19 | Production figure, selection, preview, zoom, pan and comparison sequence |
 
-U5 Motion and interaction, U6 Mobile and browsers, U7 Production hardening and U8 Launch preparation are not started. The authoritative milestone state lives in [DESIGN_ROADMAP.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/DESIGN_ROADMAP.md); this wiki summarizes it and does not maintain a parallel plan.
+U5 Motion and interaction is ready for review and not part of 1.3.0. U6 Mobile and browsers, U7 Production hardening and U8 Launch preparation are not started. The authoritative milestone state lives in [DESIGN_ROADMAP.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/DESIGN_ROADMAP.md); this wiki summarizes it and does not maintain a parallel plan.
 
 Open items from the design work:
 

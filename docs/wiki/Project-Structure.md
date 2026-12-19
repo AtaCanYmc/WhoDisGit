@@ -162,7 +162,7 @@ Repository `assets/` contains README screenshots and architecture diagram SVGs. 
 
 ## Design artifacts
 
-- `docs/design/evidence/` holds baseline, U1 to U4 screenshots, recordings, range tests and comparisons used as milestone evidence.
+- `docs/design/evidence/` holds baseline, U1 to U5 screenshots, recordings, range tests and comparisons used as milestone evidence.
 - `docs/design/prototypes/` holds isolated HTML, CSS and JS prototypes for design exploration. They are not part of the application build and are ignored by ESLint.
 - `docs/design/tools/` holds capture, contrast, font subsetting and social image scripts. `fixture.mjs` provides the deterministic fictional profile used for screenshots.
 

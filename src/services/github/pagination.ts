@@ -48,6 +48,8 @@ export async function fetchAllPages<T extends { id: number }>(
   const read = async (url: string, page: number): Promise<ApiResponse> => {
     const response = await client.get(url, { signal: siblings.signal, onWait });
     pages.set(page, parseList(response.data, parseItem));
+    // Before the first report, or one page of one would look finished.
+    if (page === 1) totalPages = Math.max(1, pageNumber(response.links.last));
     onPage?.({ done: pages.size, total: Math.max(totalPages, pages.size) });
     return response;
   };
@@ -56,7 +58,6 @@ export async function fetchAllPages<T extends { id: number }>(
     if (signal?.aborted) siblings.abort();
     const separator = path.includes('?') ? '&' : '?';
     const first = await read(`${path}${separator}per_page=${PAGE_SIZE}&page=1`, 1);
-    totalPages = Math.max(1, pageNumber(first.links.last));
     let tail = first;
 
     if (first.links.last && totalPages > 1) {

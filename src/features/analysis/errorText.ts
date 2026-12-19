@@ -21,6 +21,6 @@ export function errorText(error: AnalysisError, username: string, t: Translation
     case 'network':
       return { title: t.errNetworkTitle, message: t.errNetworkMsg };
     default:
-      return { title: t.errGenericTitle, message: t.errGenericMsg(error.status ?? undefined) };
+      return { title: t.errGenericTitle, message: t.errGenericMsg(error.status && error.status >= 400 ? error.status : undefined) };
   }
 }

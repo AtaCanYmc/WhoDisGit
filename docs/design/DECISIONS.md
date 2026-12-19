@@ -31,5 +31,9 @@ Proposed and approved by the owner on 2026-12-19.
 | 23 | Marks slide with their disc and meet in place | Both discs already have each shared account at its final spot, so CSS can move two groups. It works for any number of accounts. | Pairing marks and moving each one, as in the prototype, limited to 1,500 |
 | 24 | Above 10,000 accounts one mark stands for several, and marks cannot be selected | Single marks would be smaller than a pixel on phones. The list still has every account. | Canvas or WebGL |
 | 25 | Page scrolling is never taken over for zooming | Zoom has buttons, and they appear only when marks are crowded | Zooming with the mouse wheel |
+| 26 | Between start page and workspace only the username field and the name of the app move | Browsers ignore presses on everything that is part of a view transition. Fading the whole page made every link dead for about 430 ms. | Cross-fade of the page, and a button that travels with the field |
+| 27 | No transition from the loading figure to the result | The discs do not line up, so it added a ghost image, and the result had to wait for a snapshot of the page | Moving the figure as one part |
+| 28 | Views change at once | The tab shows where you are, and the content is what people came for | Fading or sliding the content |
+| 29 | Still no command palette (confirms 10) | There are four views, each one press away, one search field and one settings button. The app has no usage data that would show a need, and collects none. | A palette for five destinations |
 
 The trademark search for the symbol is still open and needed before launch.

@@ -77,6 +77,21 @@ With the token options open, or with recent searches, the form is taller and cov
 | A disc with seven accounts had no room for a curved label | Straight label beside it |
 | The figure showed only one relation in color at the start, because its group was selected | All relations show until someone chooses a group |
 
+## Critique log for U5
+
+| Seen | Change |
+| :--- | :--- |
+| In the page fade, two headlines were readable on top of each other | The page changes at once, and only the username field and the name of the app move |
+| Links did not react during the page fade (found with real presses) | Same change. A browser test presses a point in the middle of the transition. |
+| The traveling "Start Analysis" button covered text and showed its label twice | It stays in place |
+| The progress bar started near 70%, then fell back to 40% (found in the recording) | The number of pages is known before the first report |
+| Lists without enough quota looked as if they were loading | They are left out of the progress |
+| The loading figure jumped when a line of text was added or removed | Room for three lines |
+| Zooming jumped, so the place was easy to lose | The view moves there |
+| "Show in figure" could mark an account outside of a zoomed figure | The view moves to it |
+| Errors had no next step | "Retry Now" for errors that can pass |
+| "failed to respond (HTTP 200)" | The status is shown only if it is an error |
+
 ## Open points
 
 - The name of a selected account can cover part of a disc label.

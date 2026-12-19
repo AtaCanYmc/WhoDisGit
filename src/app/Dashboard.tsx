@@ -5,14 +5,15 @@ import { errorText } from '../features/analysis/errorText';
 import { savedQuota } from '../features/analysis/quota';
 import { RateLimitBanner } from '../features/analysis/RateLimitBanner';
 import { RawView } from '../features/analysis/RawView';
-import { useAnalysis } from '../features/analysis/useAnalysis';
+import { useAnalysis, type AnalysisError, type AnalysisState } from '../features/analysis/useAnalysis';
 import { demoAnalysis, demoDiff } from '../features/demo/demoProfile';
 import { Landing } from '../features/landing/Landing';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import { usePreferences } from '../features/settings/usePreferences';
-import { translations } from '../i18n/translations';
+import { translations, type TranslationSchema } from '../i18n/translations';
 import { Button } from '../shared/components/Button';
 import { Notice } from '../shared/components/Notice';
+import { transitionPage } from '../shared/motion';
 import { addRecentSearch, loadRecentSearches, loadUsername, removeRecentSearch, saveUsername } from '../storage/preferences';
 import { APP_VERSION } from '../version';
 import { LoadErrorBoundary } from './LoadErrorBoundary';
@@ -29,6 +30,17 @@ export type StartupNotice = 'credential_link' | 'legacy_token';
 const SOURCE_URL = 'https://github.com/AtaCanYmc/WhoDisGit';
 
 const isSameLogin = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+
+/** Errors that can pass without a change by the user. */
+const RETRYABLE: AnalysisError['kind'][] = ['network', 'server', 'http', 'invalid_response', 'unexpected'];
+
+/** One message per step, not per page. Errors are announced by their own message. */
+function announcement(state: AnalysisState, t: TranslationSchema): string {
+  if (state.status === 'success') return state.isDemo ? '' : t.analysisReady(state.username);
+  if (state.status !== 'loading') return '';
+  const { progress } = state;
+  return progress.stage === 'lists' && progress.waitingMs ? t.waitingForLimit(Math.ceil(progress.waitingMs / 1000)) : t.analysisStarted(state.username);
+}
 
 export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ startupNotices = [] }) => {
   const { theme, themeChoice, setThemeChoice, lang, setLang } = usePreferences();
@@ -93,20 +105,26 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
   const analyze = (nextToken = token): void => {
     const login = username.trim().replace(/^@/, '');
     const isRepeat = route.kind === 'profile' && isSameLogin(route.login, login);
-    if (login) go({ kind: 'profile', login, view: isRepeat ? route.view : 'network' });
-    if (!remember) saveUsername(null);
-    mainRef.current?.focus({ preventScroll: true });
-    load(login, nextToken, remember);
+    const start = (): void => {
+      if (login) go({ kind: 'profile', login, view: isRepeat ? route.view : 'network' });
+      if (!remember) saveUsername(null);
+      mainRef.current?.focus({ preventScroll: true });
+      load(login, nextToken, remember);
+    };
+    if (isHome) transitionPage(start);
+    else start();
   };
 
-  const openDemo = (): void => {
-    showDemo(demoAnalysis, demoDiff);
-    go({ kind: 'demo', view: 'network' });
-  };
-  const goHome = (): void => {
-    cancel();
-    go({ kind: 'home' });
-  };
+  const openDemo = (): void =>
+    transitionPage(() => {
+      showDemo(demoAnalysis, demoDiff);
+      go({ kind: 'demo', view: 'network' });
+    });
+  const goHome = (): void =>
+    transitionPage(() => {
+      cancel();
+      go({ kind: 'home' });
+    });
 
   const applyToken = (nextToken: string): void => {
     setToken(nextToken);
@@ -181,11 +199,15 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
   ));
 
   const rateLimitBanner = resetAt !== null && (
-    <RateLimitBanner key={resetAt} resetTimestamp={resetAt} saved={analysis && savedQuota(analysis)} onRetry={() => analyze()} onApplyPat={applyToken} lang={lang} t={t} />
+    <RateLimitBanner isBlocking={analysis === null} key={resetAt} resetTimestamp={resetAt} saved={analysis && savedQuota(analysis)} onRetry={() => analyze()} onApplyPat={applyToken} lang={lang} t={t} />
   );
 
   return (
     <>
+      {/* Always in the document, because screen readers miss a status that appears together with its text. */}
+      <p role="status" className="sr-only">
+        {announcement(state, t)}
+      </p>
       {isHome ? (
         <Landing {...fields} lang={lang} onOpenDemo={openDemo} onOpenSettings={() => setIsSettingsOpen(true)}>
           {notices.length > 0 && noticeList}
@@ -213,6 +235,11 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
             {state.status === 'error' && resetAt === null && (
               <Notice tone="bad" role="alert" title={errorText(state.error, state.username, t).title}>
                 <p>{errorText(state.error, state.username, t).message}</p>
+                {RETRYABLE.includes(state.error.kind) && (
+                  <Button onClick={() => analyze()} className="mt-2">
+                    {t.rateLimitRetryBtn}
+                  </Button>
+                )}
               </Notice>
             )}
 

@@ -24,6 +24,7 @@ const SHOTS = [
   ...[1440, 390].flatMap((width) => ['dark', 'light'].map((theme) => ({ name: `selected-${width}-${theme}`, width, theme, user: OWNER, locate: true }))),
   { name: 'partial-repositories', width: 1440, theme: 'dark', user: OWNER, mode: 'partial', view: 'repositories' },
   { name: 'not-found', width: 1440, theme: 'dark', user: 'nobody-here' },
+  ...['dark', 'light'].map((theme) => ({ name: `broken-390-${theme}`, width: 390, theme, user: OWNER, mode: 'broken' })),
   { name: 'raw', width: 1440, theme: 'dark', user: OWNER, query: '&raw=1' },
   { name: 'first-analysis', width: 1440, theme: 'dark', user: OWNER, view: 'changes' },
   { name: 'options', width: 1440, theme: 'dark', user: OWNER, options: true },

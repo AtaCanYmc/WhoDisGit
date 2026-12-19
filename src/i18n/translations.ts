@@ -12,7 +12,11 @@ export interface TranslationSchema {
   rememberInfoTooltip: string;
   analyzeBtn: string;
   analyzingBtn: string;
+  analysisStarted: (login: string) => string;
+  analysisReady: (login: string) => string;
   fetchingProfile: string;
+  copiedUsername: (login: string) => string;
+  localDataDeleted: string;
   fetchingFollowers: (page: number, total: number) => string;
   fetchingFollowing: (page: number, total: number) => string;
   calculatingStars: string;
@@ -255,7 +259,11 @@ export const translations: Record<Language, TranslationSchema> = {
     rememberInfoTooltip: 'Yalnızca kullanıcı adı bu tarayıcıda saklanır. Token hiçbir zaman saklanmaz, sayfa kapanınca silinir.',
     analyzeBtn: 'Analizi Başlat',
     analyzingBtn: 'Analiz Ediliyor...',
+    analysisStarted: (login) => `${login} analiz ediliyor.`,
+    analysisReady: (login) => `${login} analizi hazır.`,
     fetchingProfile: 'GitHub profili sorgulanıyor...',
+    copiedUsername: (login) => `${login} kopyalandı.`,
+    localDataDeleted: 'Yerel veriler silindi.',
     fetchingFollowers: (page, total) => `Takipçiler çekiliyor... (Sayfa ${page} / ${total})`,
     fetchingFollowing: (page, total) => `Takip Edilenler çekiliyor... (Sayfa ${page} / ${total})`,
     calculatingStars: 'Kamuya açık repoların yıldız sayıları hesaplanıyor...',
@@ -476,7 +484,11 @@ export const translations: Record<Language, TranslationSchema> = {
     rememberInfoTooltip: 'Only the username is stored in this browser. The token is never stored and is gone when you close the page.',
     analyzeBtn: 'Start Analysis',
     analyzingBtn: 'Analyzing...',
+    analysisStarted: (login) => `Analyzing ${login}.`,
+    analysisReady: (login) => `The analysis of ${login} is ready.`,
     fetchingProfile: 'Fetching GitHub profile...',
+    copiedUsername: (login) => `Copied ${login}.`,
+    localDataDeleted: 'Local data deleted.',
     fetchingFollowers: (page, total) => `Fetching followers... (Page ${page} / ${total})`,
     fetchingFollowing: (page, total) => `Fetching following... (Page ${page} / ${total})`,
     calculatingStars: 'Calculating total stargazers across public repos...',
@@ -697,7 +709,11 @@ export const translations: Record<Language, TranslationSchema> = {
     rememberInfoTooltip: 'Solo el nombre de usuario se guarda en este navegador. El token nunca se guarda y desaparece al cerrar la página.',
     analyzeBtn: 'Iniciar análisis',
     analyzingBtn: 'Analizando...',
+    analysisStarted: (login) => `Analizando ${login}.`,
+    analysisReady: (login) => `El análisis de ${login} está listo.`,
     fetchingProfile: 'Consultando perfil de GitHub...',
+    copiedUsername: (login) => `${login} copiado.`,
+    localDataDeleted: 'Datos locales eliminados.',
     fetchingFollowers: (page, total) => `Obteniendo seguidores... (Página ${page} / ${total})`,
     fetchingFollowing: (page, total) => `Obteniendo seguidos... (Página ${page} / ${total})`,
     calculatingStars: 'Calculando estrellas totales en repositorios públicos...',
@@ -918,7 +934,11 @@ export const translations: Record<Language, TranslationSchema> = {
     rememberInfoTooltip: 'Nur der Benutzername wird in diesem Browser gespeichert. Das Token wird nie gespeichert und verschwindet beim Schließen der Seite.',
     analyzeBtn: 'Analyse starten',
     analyzingBtn: 'Analysiere...',
+    analysisStarted: (login) => `${login} wird analysiert.`,
+    analysisReady: (login) => `Die Analyse von ${login} ist fertig.`,
     fetchingProfile: 'GitHub-Profil wird abgefragt...',
+    copiedUsername: (login) => `${login} kopiert.`,
+    localDataDeleted: 'Lokale Daten gelöscht.',
     fetchingFollowers: (page, total) => `Follower werden geladen... (Seite ${page} / ${total})`,
     fetchingFollowing: (page, total) => `Gefolgte werden geladen... (Seite ${page} / ${total})`,
     calculatingStars: 'Gesamtanzahl der Sterne in öffentlichen Repositories wird berechnet...',
@@ -1139,7 +1159,11 @@ export const translations: Record<Language, TranslationSchema> = {
     rememberInfoTooltip: 'Seul le nom d’utilisateur est stocké dans ce navigateur. Le jeton n’est jamais stocké et disparaît à la fermeture de la page.',
     analyzeBtn: 'Lancer l\'analyse',
     analyzingBtn: 'Analyse en cours...',
+    analysisStarted: (login) => `Analyse de ${login} en cours.`,
+    analysisReady: (login) => `L’analyse de ${login} est prête.`,
     fetchingProfile: 'Récupération du profil GitHub...',
+    copiedUsername: (login) => `${login} copié.`,
+    localDataDeleted: 'Données locales supprimées.',
     fetchingFollowers: (page, total) => `Chargement des abonnés... (Page ${page} / ${total})`,
     fetchingFollowing: (page, total) => `Chargement des abonnements... (Page ${page} / ${total})`,
     calculatingStars: 'Calcul du nombre total d\'étoiles des dépôts publics...',

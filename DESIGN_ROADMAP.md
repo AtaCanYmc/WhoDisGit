@@ -10,8 +10,8 @@ A milestone starts only after the previous one is approved. It is complete only 
 | [U1. Brand and design system](#u1-brand-and-design-system) | Approved 2026-12-19 | 15 to 30 min |
 | [U2. Landing page](#u2-landing-page) | Approved 2026-12-19 | 10 to 25 min |
 | [U3. Workspace](#u3-workspace) | Approved 2026-12-19 | 25 to 45 min |
-| [U4. Developer Constellation](#u4-developer-constellation) | Ready for review | 15 to 30 min |
-| [U5. Motion and interaction](#u5-motion-and-interaction) | Not started | 10 to 25 min |
+| [U4. Developer Constellation](#u4-developer-constellation) | Approved 2026-12-19 | 15 to 30 min |
+| [U5. Motion and interaction](#u5-motion-and-interaction) | Approved 2026-12-19 | 10 to 25 min |
 | [U6. Mobile and browsers](#u6-mobile-and-browsers) | Not started | 15 to 30 min |
 | [U7. Production hardening](#u7-production-hardening) | Not started | 10 to 25 min |
 | [U8. Launch preparation](#u8-launch-preparation) | Not started | 10 to 25 min |
@@ -152,7 +152,7 @@ How the work lands:
 - **Performance:** under 16 ms per frame with 1,500 marks on a mid-range phone.
 - **Accessibility:** the index gives the same information. Reduced motion shows the final state.
 - **Risks:** people may read meaning into positions. The legend must explain the figure.
-- **Status:** ready for review. The performance goal is not confirmed on a real phone.
+- **Status:** approved on 2026-12-19 and merged. The open measurement on a real phone moves to U6.
 
 ## U5. Motion and interaction
 
@@ -160,17 +160,17 @@ How the work lands:
 - **Scope:** states, view changes, loading, error and empty states.
 - **Dependencies:** U4.
 - **Tasks:**
-  - [ ] Apply motion tokens to all components
-  - [ ] Try View Transitions between landing page and workspace
-  - [ ] Review loading, error, empty and cancelled states
-  - [ ] Confirm or drop the command palette with usage reasons
+  - [x] Apply motion tokens to all components
+  - [x] Try View Transitions between landing page and workspace. Kept for the username field and the name of the app only.
+  - [x] Review loading, error, empty and cancelled states
+  - [x] Confirm or drop the command palette with usage reasons. Dropped, see decision 29.
 - **Acceptance:** nothing moves while idle, no interaction waits for an animation, reduced motion covers everything.
 - **Testing:** browser tests with reduced motion and interrupted animations.
-- **Visual evidence:** recordings of the main sequences.
+- **Visual evidence:** [recording](docs/design/evidence/u5-motion.webm) from start page to result and back, [page change](docs/design/evidence/u5-page-change.webp), [states](docs/design/evidence/u5-states.webp).
 - **Performance:** no long tasks above 50 ms caused by motion.
 - **Accessibility:** announcements do not repeat or interrupt.
 - **Risks:** too much motion. Remove before adding.
-- **Status:** not started.
+- **Status:** approved on 2026-12-19.
 
 ## U6. Mobile and browsers
 

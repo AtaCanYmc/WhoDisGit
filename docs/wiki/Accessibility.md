@@ -27,6 +27,7 @@ The account list is the accessible version of the figure, not a fallback. On pho
 | After U1 | Axe in 31 states, no issues. Lighthouse accessibility 100. No sideways scrolling from 320 to 2560 px. Smallest target 24 px or more. Color pairs tested in CI. Forced colors in Chromium emulation |
 | After U2 | Axe in 53 states, no issues. Lighthouse accessibility 100 for landing. No text wider than its box at 320 px in five languages. Focus moves after opening or leaving the demo. Figure has a text description with three counts |
 | After U3 | Axe in 79 states, no issues, also in every view and Settings, two themes and two screen sizes. Lighthouse accessibility 100 for landing and demo. No sideways scrolling at 320 px in four views and five languages. Focus after analysis moves to the profile heading `h1`. Long lists report position and list size. Repository table uses real headers and `aria-sort`; phone layout keeps table roles. Forced colors checked |
+| After U5 (not yet released) | Axe in 85 states, no issues. No motion at all with reduced motion, tested. One status message at the start and one at the end of an analysis. Copied names and deleted data are announced |
 | After U4 | Axe in 83 states, no issues. Figure, selection, pan, reduced motion and forced colors as above |
 
 The automated test in `e2e/app.spec.ts` runs axe against WCAG 2.1 A and AA and also fails on page errors, CSP violations and unexpected network hosts. It loads the production build.

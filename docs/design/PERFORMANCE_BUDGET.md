@@ -73,6 +73,19 @@ Scrolling a list of 10,000 accounts at 1440 px, time between frames in headless 
 
 At most 96 rows are in the document. These runs used embedded avatars. With a separate, simulated request for each avatar, the extreme flick dropped to 29 ms per frame, and 111 ms on the slowed CPU, while normal scrolling stayed at 60 frames per second. Real avatars from GitHub were not measured.
 
+## After U5
+
+Lighthouse for the landing page and the demo: 100, 100, 100 and 92, no layout shift, Largest Contentful Paint 0.90 s on mobile and at most 0.37 s on desktop, one run each. JavaScript is 279.3 KB (93.2 KB gzip) for the first view and 29.1 KB (10.0 KB gzip) for the results. CSS is 35.5 KB (8.0 KB gzip).
+
+No task above 50 ms occurred during motion. Time between frames at 390 by 844 px with 1,500 marks in headless Chromium, median, 95% and slowest:
+
+| Motion | Full CPU | Slowed 4 times | Slowed 6 times |
+| :--- | ---: | ---: | ---: |
+| Zoom in | 16.6, 17.7, 17.7 ms | 16.9, 18.8, 18.8 ms | 16.5, 18.6, 18.6 ms |
+| Workspace to start page | 16.6, 18.7, 20.1 ms | 16.6, 18.5, 51.5 ms | 16.7, 18.9, 67.1 ms |
+
+The slowest frame of the page change is the snapshot that the browser takes. Without the transition it was 18 ms and 23 ms on the slowed CPU.
+
 ## After U4
 
 Lighthouse is unchanged for the landing page and the demo: 100, 100, 100 and 92, no layout shift, Largest Contentful Paint 0.90 s on mobile and 0.24 s on desktop. JavaScript is 277.7 KB (92.6 KB gzip) for the first view and 27.9 KB (9.6 KB gzip) for the results. CSS is 35.3 KB (7.8 KB gzip).
@@ -127,7 +140,7 @@ Sizes are bundled, minified and gzipped, without React.
 | Sigma.js 4.1, Graphology 0.26 | 113 KB | MIT | No. |
 | Three.js 0.187 | 130 KB | MIT | No. |
 
-The proposal needs no new runtime dependency. Review this if U5 shows a need for shared-element transitions that View Transitions cannot cover.
+The proposal needs no new runtime dependency. U5 confirmed this: View Transitions cover the page change.
 
 ## Repeat the measurement
 

@@ -35,7 +35,9 @@ export const AnalysisProgressPanel: React.FC<Props> = ({ username, progress, onC
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <h1 className="type-headline text-title wrap-anywhere">{username}</h1>
-          <div role="status" className="text-small tabular-nums">
+          {/* Not announced, because it changes with every page. Dashboard announces the start and the end.
+              Room for three lines, so that the figure below does not move. */}
+          <div className="min-h-18 text-small tabular-nums">
             {lines.map((line) => (
               <p key={line}>{line}</p>
             ))}

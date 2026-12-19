@@ -4,6 +4,19 @@
 
 Target: WCAG 2.2 AA. Automated results find only part of all problems and do not prove conformance.
 
+## App after U5
+
+| Check | Result |
+| :--- | :--- |
+| Axe, same rules, 85 captured states | No issues |
+| Reduced motion | No transition, animation or page transition runs in a full pass through the app, tested |
+| Analysis | One status message at the start and one at the end, tested. Before, every loaded page was announced. |
+| Rate limit | Interrupts only when there is no result. The countdown is silent. |
+| Selected account, copied name, deleted data | Announced. The last two were silent before. |
+| Screen reader | Not tested with a real one |
+
+Status messages are now always in the document, because screen readers can miss one that appears together with its text.
+
 ## App after U4
 
 | Check | Result |

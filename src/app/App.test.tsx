@@ -155,6 +155,41 @@ describe('analysis', () => {
   });
 });
 
+describe('messages', () => {
+  const announced = (): string => screen.getAllByRole('status')[0].textContent!;
+
+  it('announces the start and the end of an analysis, but not every page', async () => {
+    serve({ ...octo, followers: makeUsers(1, 450) });
+    render(<App />);
+    const heard = new Set<string>();
+    const observer = new MutationObserver(() => heard.add(announced()));
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    await analyze('octo');
+    await waitFor(() => expect(announced()).toBe(t.analysisReady('octo')));
+    observer.disconnect();
+    expect([...heard].filter(Boolean)).toEqual([t.analysisStarted('octo'), t.analysisReady('octo')]);
+  });
+
+  it('offers another try after an error that can pass', async () => {
+    server.use(http.get(`${API}/users/octo`, () => HttpResponse.text('not JSON')));
+    render(<App />);
+    const user = await analyze('octo');
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.errGenericTitle);
+    server.resetHandlers();
+    serve(octo);
+    await user.click(screen.getByRole('button', { name: t.rateLimitRetryBtn }));
+    expect(await screen.findByRole('list', { name: t.tabUnfollowers })).toBeInTheDocument();
+  });
+
+  it('does not offer another try for an unknown user', async () => {
+    server.use(http.get(`${API}/users/ghost`, () => new HttpResponse(null, { status: 404 })));
+    render(<App />);
+    await analyze('ghost');
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.errUserNotFoundTitle);
+    expect(screen.queryByRole('button', { name: t.rateLimitRetryBtn })).not.toBeInTheDocument();
+  });
+});
+
 describe('controls', () => {
   it('exports the visible rows with the right name and type', async () => {
     const blobs: Blob[] = [];
@@ -275,7 +310,8 @@ describe('incomplete data', () => {
     expect(screen.getAllByText(t.partialTitle).length).toBeGreaterThan(0);
     expect(tab(t.tabUnfollowers)).toHaveTextContent(t.unknown);
     // Requests were left, so the page must not claim that the limit is used up.
-    expect(screen.getByRole('alert')).toHaveTextContent(t.quotaSavedText('1,002', '58'));
+    expect(screen.getByText(t.quotaSavedText('1,002', '58'))).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument(); // Nothing that interrupts, because there is a result.
     expect(screen.queryByText(t.rateLimitCountdownTitle)).not.toBeInTheDocument();
     await openView(userEvent.setup(), t.viewChanges);
     expect(screen.getByText(t.snapshotSkippedPartial)).toBeInTheDocument();

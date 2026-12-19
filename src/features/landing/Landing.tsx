@@ -44,7 +44,7 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
   return (
     <>
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-4 px-[clamp(1rem,4vw,4rem)] pt-6">
-        <p className="type-wide flex items-center gap-3 text-heading font-semibold">
+        <p className="type-wide flex items-center gap-3 text-heading font-semibold [view-transition-name:brand]">
           <BrandSymbol className="size-9 shrink-0 max-[359px]:hidden" />
           WhoDisGit
         </p>
@@ -92,7 +92,7 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
                   placeholder={t.usernamePlaceholder}
                   value={username}
                   onChange={(event) => onUsernameChange(event.target.value)}
-                  className={fieldClass}
+                  className={`${fieldClass} [view-transition-name:username]`}
                   required
                 />
               </div>

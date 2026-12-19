@@ -99,6 +99,10 @@ export const AccountBrowser: React.FC<AccountBrowserProps> = ({ title, groups, l
           {users && t.accountsShown(formatNumber(visible.length, lang), formatCount(users.length, lang, selected.isComplete))}
         </p>
 
+        <p role="status" className="sr-only">
+          {copied && t.copiedUsername(copied)}
+        </p>
+
         {visible.length === 0 ? (
           <EmptyState
             title={users ? t.noUsersTitle : t.partialTitle}
