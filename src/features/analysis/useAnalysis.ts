@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { analyzeProfile, type Analysis, type AnalysisProgress } from '../../services/github/analyzeProfile';
 import { createGithubClient, type GithubClient } from '../../services/github/client';
+import { getRepositoryDetails, type LoadRepositoryDetails } from '../../services/github/repositoryDetails';
 import { GithubApiError } from '../../services/github/errors';
 import type { SnapshotDiff } from '../../domain/snapshots';
 import { compareWithBaseline, storeAsBaseline, type HistoryState } from '../history/compareWithBaseline';
@@ -20,6 +21,7 @@ export interface AnalysisController {
   /** Shows prepared data. Sends no request and stores nothing. */
   showDemo: (analysis: Analysis, diff: SnapshotDiff) => void;
   saveBaseline: () => void;
+  loadRepositoryDetails: LoadRepositoryDetails;
 }
 
 /** Runs one analysis at a time. Starting or cancelling aborts the previous one, so a stale result is never shown. */
@@ -81,5 +83,16 @@ export function useAnalysis(): AnalysisController {
     setState({ ...state, history: { ...state.history, baseline: storeAsBaseline(state.analysis) } });
   }, [state]);
 
-  return { state, run, cancel, showDemo, saveBaseline };
+  const loadRepositoryDetails = useCallback<LoadRepositoryDetails>((repository, signal) => {
+    const client = clientRef.current?.client;
+    const session = current.current?.signal;
+    if (state.status !== 'success' || state.isDemo || !client || !session || session.aborted) {
+      return Promise.reject(new DOMException('The analysis is no longer active.', 'AbortError'));
+    }
+    const selected = state.analysis.repos.items.find(({ id }) => id === repository.id);
+    if (!selected) return Promise.reject(new GithubApiError('invalid_response'));
+    return getRepositoryDetails(client, state.analysis.profile.login, selected, AbortSignal.any([signal, session]));
+  }, [state]);
+
+  return { state, run, cancel, showDemo, saveBaseline, loadRepositoryDetails };
 }

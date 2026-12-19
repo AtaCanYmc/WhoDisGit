@@ -12,6 +12,7 @@ All requests are `GET` requests to `https://api.github.com`, made by `src/servic
 | `/users/{login}/followers` | Followers |
 | `/users/{login}/following` | Followed accounts |
 | `/users/{login}/repos?type=owner&sort=updated` | Public repositories |
+| `/repos/{owner}/{repo}` | Explicit single-repository details (default branch, last push and current counts) |
 
 Lists use `per_page=100`. An expected count of zero costs no request.
 

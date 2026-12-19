@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { availableYears, computeRepoMetrics, filterAndSortRepos } from '../../domain/analytics';
 import { isComplete, type Dataset } from '../../domain/dataset';
+import type { LoadRepositoryDetails } from '../../services/github/repositoryDetails';
+import { RepositoryDetailsDialog } from './RepositoryDetailsDialog';
 import type { Language, TranslationSchema } from '../../i18n/translations';
 import { Button } from '../../shared/components/Button';
 import { EmptyState } from '../../shared/components/EmptyState';
@@ -18,16 +20,18 @@ const FIRST_ROWS = 100;
 interface RepositoriesViewProps {
   repos: Dataset<GithubRepo>;
   login: string;
+  loadDetails?: LoadRepositoryDetails;
   lang: Language;
   t: TranslationSchema;
 }
 
-export const RepositoriesView: React.FC<RepositoriesViewProps> = ({ repos, login, lang, t }) => {
+export const RepositoriesView: React.FC<RepositoriesViewProps> = ({ repos, login, loadDetails, lang, t }) => {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<RepoSortOption>('stars');
   const [minStars, setMinStars] = useState(0);
   const [createdYear, setCreatedYear] = useState('all');
   const [showAll, setShowAll] = useState(false);
+  const [selected, setSelected] = useState<GithubRepo | null>(null);
 
   const { items } = repos;
   const exact = isComplete(repos);
@@ -103,11 +107,12 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({ repos, login
               </Button>
             </EmptyState>
           ) : (
-            <RepositoryTable repos={showAll ? visible : visible.slice(0, FIRST_ROWS)} mostStars={mostStars} sortBy={sortBy} lang={lang} t={t} />
+            <RepositoryTable repos={showAll ? visible : visible.slice(0, FIRST_ROWS)} onDetails={loadDetails ? setSelected : undefined} mostStars={mostStars} sortBy={sortBy} lang={lang} t={t} />
           )}
           {!showAll && visible.length > FIRST_ROWS && <Button onClick={() => setShowAll(true)}>{t.showAllRepos(formatNumber(visible.length, lang))}</Button>}
         </div>
       )}
+      {selected && loadDetails && <RepositoryDetailsDialog repository={selected} loadDetails={loadDetails} onClose={() => setSelected(null)} lang={lang} t={t} />}
     </div>
   );
 };
@@ -118,6 +123,7 @@ const numberClass = `${cellClass} type-data sm:text-right`;
 
 interface RepositoryTableProps {
   repos: GithubRepo[];
+  onDetails?: (repository: GithubRepo) => void;
   mostStars: number;
   sortBy: RepoSortOption;
   lang: Language;
@@ -125,7 +131,7 @@ interface RepositoryTableProps {
 }
 
 /** On phones each row becomes a block. The roles are written out because some browsers drop them with the table layout. */
-const RepositoryTable: React.FC<RepositoryTableProps> = ({ repos, mostStars, sortBy, lang, t }) => {
+const RepositoryTable: React.FC<RepositoryTableProps> = ({ repos, onDetails, mostStars, sortBy, lang, t }) => {
   const date = new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric', timeZone: 'UTC' });
   const formatDate = (value: string | undefined): string => (Number.isNaN(Date.parse(value ?? '')) ? t.unknown : date.format(new Date(value!)));
   const columns: { label: string; sort?: RepoSortOption; isNumber?: boolean }[] = [
@@ -168,6 +174,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({ repos, mostStars, sor
                 )}
                 {repo.archived && <span className="ml-3 text-small text-warn">{t.archivedBadge}</span>}
                 {repo.fork && <span className="ml-3 text-small text-muted">{t.forkBadge}</span>}
+                {onDetails && <Button variant="quiet" className="ml-2" aria-label={`${t.repoDetails}: ${repo.name}`} onClick={() => onDetails(repo)}>{t.repoDetails}</Button>}
                 {repo.description && <span className="mt-0.5 block text-small text-muted">{repo.description}</span>}
               </td>
               <td role="cell" className={`${cellClass} text-small`}>
