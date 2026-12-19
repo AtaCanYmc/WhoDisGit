@@ -10,6 +10,8 @@ All network calls to GitHub are `GET` requests sent by `src/services/github` to 
 | `/users/{login}/followers` | Accounts following the profile | `profile.followers` |
 | `/users/{login}/following` | Accounts followed by the profile | `profile.following` |
 | `/users/{login}/repos?type=owner&sort=updated` | Public repositories owned by the profile | `profile.public_repos` |
+| `/repos/{owner}/{repo}` | Details of one repository, after a click | None |
+| `/repos/{owner}/{repo}/readme`, `/repos/{owner}/{repo}/license` | README and license of that repository, after a further click | None |
 
 The username is URI-encoded. Lists request `per_page=100` and start at `page=1`. A list with expected count zero costs no request.
 
