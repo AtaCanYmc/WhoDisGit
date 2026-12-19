@@ -15,8 +15,8 @@ A milestone starts only after the previous one is approved. It is complete only 
 | [U6. Mobile and browsers](#u6-mobile-and-browsers) | Approved 2026-12-19, device checks open | 15 to 30 min |
 | [U7. Production hardening](#u7-production-hardening) | Approved 2026-12-19, screen reader open | 10 to 25 min |
 | [U8. Launch preparation](#u8-launch-preparation) | Approved 2026-12-19, not published | 10 to 25 min |
-| [Final polish](#final-polish) | In review | 25 min |
-| [U9. Spectral Identity Card](#u9-spectral-identity-card) | Proposed, not started | 20 to 40 min |
+| [Final polish](#final-polish) | Merged 2026-12-19, device checks open | 25 min |
+| [U9. Spectral Identity Card](#u9-spectral-identity-card) | Built, in review | 20 to 40 min |
 
 Work time means Claude Code working without interruption, estimated from U0. It is a rough guess. Reviews, tests on real devices and screen-reader tests by people come on top.
 
@@ -33,7 +33,7 @@ Work time means Claude Code working without interruption, estimated from U0. It 
 | [Accessibility](docs/design/ACCESSIBILITY.md) | Results and gaps |
 | [Performance budget](docs/design/PERFORMANCE_BUDGET.md) | Measurements, limits, dependencies |
 | [Visual QA](docs/design/VISUAL_QA.md) | Capture method and critique log |
-| [Identity card](docs/design/IDENTITY_CARD.md) | Proposal for U9: compositions, export, plan, criteria |
+| [Identity card](docs/design/IDENTITY_CARD.md) | Compositions, content, privacy, export, criteria, usability test |
 | [Decisions](docs/design/DECISIONS.md) | Choices and open questions |
 
 The prototypes of U0 were removed in U7, because the app replaced them. They remain in the Git history, for example in commit `36c7c26`, and as images in `docs/design/evidence/`.
@@ -246,12 +246,20 @@ How the work lands:
   - [x] Browser tests that depended on the speed of the computer
   - [ ] Checks on real devices and with a screen reader, by the owner: [checklist](docs/design/ACCESSIBILITY.md#checklist-for-the-owner)
 - **Visual evidence:** [before and after](docs/design/evidence/final-polish.webp), [critique log](docs/design/VISUAL_QA.md#critique-log-for-the-final-polish).
-- **Status:** in review.
+- **Status:** merged on 2026-12-19 with pull request 70.
 
 ## U9. Spectral Identity Card
 
 - **Objective:** an image of a profile that people want to share, and that is true.
-- **Dependencies:** final polish, and the owner's choice of a composition.
-- **Scope, plan, criteria and usability test:** [Identity card](docs/design/IDENTITY_CARD.md).
+- **Dependencies:** final polish. The owner chose "Bearing" on 2026-12-19.
+- **Tasks:**
+  - [x] Card in three formats and both themes, with incomplete data
+  - [x] Saving as PNG and SVG in the browser
+  - [x] Dialog with choices and text summary in five languages
+  - [x] Tests and size limits
+  - [ ] Saving on a real iPhone and Android phone
+  - [ ] Usability test
+- **Scope, criteria and results:** [Identity card](docs/design/IDENTITY_CARD.md).
+- **Visual evidence:** [cards](docs/design/evidence/u9-cards.webp), [dialog](docs/design/evidence/u9-dialog.webp).
 - **Risks:** fonts and file saving in Safari on a real iPhone. Cards of other people's profiles.
-- **Status:** proposed. Not started.
+- **Status:** built, in review.

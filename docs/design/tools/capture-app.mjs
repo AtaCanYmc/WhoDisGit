@@ -32,6 +32,8 @@ const SHOTS = [
   { name: 'empty-search', width: 1440, theme: 'dark', user: OWNER, search: 'zzzz' },
   { name: 'settings-1440', width: 1440, theme: 'dark', settings: true },
   { name: 'settings-390', width: 390, theme: 'light', settings: true },
+  { name: 'card-1440-dark', width: 1440, theme: 'dark', user: OWNER, card: true },
+  { name: 'card-390-light-de', width: 390, theme: 'light', lang: 'de', user: OWNER, card: true },
 ];
 
 const browser = await chromium.launch();
@@ -65,10 +67,11 @@ async function capture(shot) {
   if (shot.options) await page.locator('button[aria-controls=analysis-options]').click();
   if (shot.settings) await page.locator('header button').last().click();
   if (shot.demo) await page.getByRole('button', { name: 'Open the demo profile' }).first().click();
+  if (shot.card) { await page.locator('header ~ * button', { hasText: /Create card|Karte erstellen/ }).first().click(); await page.locator('dialog svg[viewBox^="0 0 1200"]').waitFor(); }
   if (shot.locate) await page.getByRole('button', { name: /^Show in figure/ }).nth(3).click();
   if (shot.search) await page.locator('main input[type=search]').fill(shot.search);
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `${out}/${name}.png`, fullPage: !shot.settings });
+  await page.screenshot({ path: `${out}/${name}.png`, fullPage: !shot.settings && !shot.card });
   const metrics = await page.evaluate(() => {
     const targets = [...document.querySelectorAll('a[href],button,input,select')].filter((el) => el.offsetParent !== null);
     const sizes = targets.map((el) => el.getBoundingClientRect()).map(({ width: w, height: h }) => Math.min(w, h));

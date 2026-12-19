@@ -148,7 +148,7 @@ src/
 | `storage` | Safe `localStorage` wrappers, preference keys, snapshot persistence and legacy migration | React, network, UI text |
 | `shared/components` | Generic accessible controls, dialog, notices, export buttons, virtual list, conjunction marks | Feature-specific state |
 | `shared/security` | Safe external URL validation, credential query stripping, token masking | React, network |
-| `shared/export` | Column definitions, four serializers, download helper | React, network |
+| `shared/export` | Column definitions, four serializers, download helper, drawing and saving of the identity card | React, network |
 | `features` | One capability per folder with its UI and hooks | Direct browser globals or raw API access |
 | `i18n` | Five-locale typed dictionary and interpolation | Storage or network |
 | `test` | Fake GitHub API handlers with Link and quota headers | Production code |

@@ -49,6 +49,7 @@ This page separates verified limits of version 1.4.0 from planned work. For futu
 
 ## Figure and visualization limits
 
+- **Identity card:** saving was tested in three browser engines, not on real phones. Names in other scripts use a font of the system, so an SVG file can look different on another computer.
 - **Positions carry no meaning:** marks are deterministic but their position inside a region does not encode a rank or relationship. No grid is shown because it would invite reading meaning into positions.
 - **Above 10,000 accounts:** one mark represents several accounts and individual marks cannot be selected; the account list still contains every account and remains the accessible alternative.
 - **Marks are not a graph:** there are no links between other accounts because GitHub data does not provide them.

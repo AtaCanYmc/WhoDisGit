@@ -4,6 +4,18 @@ Every account list and the repository table can be exported in four formats. Exp
 
 Implementation: `src/shared/export/columns.ts`, `src/shared/export/formats.ts`, `src/shared/export/download.ts`.
 
+## Identity card
+
+"Create card" in the profile heading makes a picture of the profile, after release 1.4.0. It has three formats (1,200 by 630, 1,080 by 1,080 and 1,080 by 1,350 px), both themes, and can be saved as PNG at double size or as SVG.
+
+- You choose what it shows: name, username, follow relations, repositories, stars, year of joining and profile picture. The picture is off at first. Name or username always stays.
+- It shows counts only, never names of other accounts and never a token.
+- Relations that an incomplete list cannot prove are "Unknown", and a notice says which list is incomplete.
+- Nothing is uploaded. The profile picture is read from GitHub again only when you switch it on.
+- The dialog also has the card as text to copy.
+
+File name: `whodisgit-card-{login}-{format}.png` or `.svg`. Details: [Identity card](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/IDENTITY_CARD.md).
+
 ## Formats
 
 | Format | MIME type | Shape |

@@ -44,5 +44,8 @@ Proposed and approved by the owner on 2026-12-19.
 | 36 | From 1,920 px the root text size grows | One rule scales text, spacing and targets together, and respects the text size of the browser | Larger sizes for single styles, which need an exception in every component |
 | 37 | Equal lists share one outline in two colors | The areas stay exact | Moving or shrinking one disc, which would show a difference that does not exist |
 | 38 | Tests of movement set the clock themselves | The number of frames depends on the computer. The old test failed in 11 of 100 runs under load. | Fewer expected steps, or repeating failed tests |
+| 39 | The card is the composition "Bearing" | The figure carries the numbers, so it needs no legend and is not decoration | Plate, Eclipse |
+| 40 | Card fonts are a file of their own instead of read from the site | The security policy stays as it is | Allowing `connect-src 'self'`, which saves 85 KB for those who save a card |
+| 41 | Labels on the card are neutral | Other people read it. "You follow only" would mean the reader. | The labels of the Network view |
 
 The trademark search for the symbol is still open and needed before launch.
