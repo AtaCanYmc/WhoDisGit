@@ -264,6 +264,10 @@ How the work lands:
 - **Risks:** fonts and file saving in Safari on a real iPhone. Cards of other people's profiles.
 - **Status:** built, in review.
 
+## P0 regression review
+
+Against the starting checkout (29c51f7), the full five-project Playwright matrix passed 274 tests with 11 conditional skips; the new repository detail dialog passed in all five projects after its contrast correction. All 30 demo/start/settings visual comparisons passed. The real-device, screen-reader and five-participant card usability checks remain open.
+
 ## U10–U16. Intelligence platform design
 
 This extension follows the [product milestones](ROADMAP.md) and [feature catalog](FEATURE_LIST.md). The earlier U0–U9 results and open device checks remain valid. See [architecture](ARCHITECTURE.md), [feasibility](TECHNICAL_FEASIBILITY.md) and [implementation plan](IMPLEMENTATION_PLAN.md). All new work below is planned. Preserve Spectral Atlas typography (Archivo/Geist Mono), semantic theme tokens, restrained geometry, chart colors, progressive motion, and reusable Field, Dialog, Notice, EmptyState and VirtualList. Avoid new visual identity work.
