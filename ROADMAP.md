@@ -93,16 +93,16 @@ Audit evidence: `src/domain/dataset.ts`, `src/services/github/schema.ts`, `src/d
 
 ## Implementation progress
 
-- [x] P0 PR01 — strict count confidence, verified absence claims and conservative baseline comparison (356 tests and CI passed).
-- [x] P0 PR02 — optional data and export accuracy (359 tests and CI passed).
-- [x] P0 PR03 — shared session quota and retry accounting.
-- [x] P0 PR04 — lazy repository details with shared quota and accessible cancellation.
-- [ ] P0 PR05 — automated browser and visual checks passed; manual real-device, screen reader and identity card usability review remains open.
-- [x] P0 PR06 — native history database and atomic transaction tests.
-- [x] P0 PR07 — versioned history export/import and baseline migration.
-- [x] P0 PR08 — explicit local capture, portable history, capacity limits and deletion across stores (412 tests and CI passed).
+- [x] [P0 PR01](https://github.com/AtaCanYmc/WhoDisGit/pull/72) — strict count confidence, verified absence claims and conservative baseline comparison (356 tests and CI passed).
+- [x] [P0 PR02](https://github.com/AtaCanYmc/WhoDisGit/pull/73) — optional data and export accuracy (359 tests and CI passed).
+- [x] [P0 PR03](https://github.com/AtaCanYmc/WhoDisGit/pull/74) — shared session quota and retry accounting.
+- [x] [P0 PR04](https://github.com/AtaCanYmc/WhoDisGit/pull/75) — lazy repository details with shared quota and accessible cancellation.
+- [ ] [P0 PR05](https://github.com/AtaCanYmc/WhoDisGit/pull/76) — automated browser and visual checks passed; manual real-device, screen reader and identity card usability review remains open.
+- [x] [P0 PR06](https://github.com/AtaCanYmc/WhoDisGit/pull/77) — native history database and atomic transaction tests.
+- [x] [P0 PR07](https://github.com/AtaCanYmc/WhoDisGit/pull/78) — versioned history export/import and baseline migration.
+- [x] [P0 PR08](https://github.com/AtaCanYmc/WhoDisGit/pull/79) — explicit local capture, portable history, capacity limits and deletion across stores (412 tests and CI passed).
 
-All P0 implementation tasks are complete on the review branch rebased onto 1.5.0. PR05 manual verification remains open. The next implementation feature is PR09 (P1 history management).
+All P0 implementation tasks are complete on the review branch rebased onto 1.5.0. PR05 manual verification remains open. The next implementation feature is PR09 (P1 history management). The linked P0 PRs are stacked drafts; review in order and retarget downstream work to main as its prerequisites merge.
 
 ## Prioritized milestones
 
