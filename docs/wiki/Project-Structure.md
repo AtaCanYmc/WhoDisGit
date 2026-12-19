@@ -105,7 +105,7 @@ src/
 │   ├── profile/{ProfileView.tsx,ContributionChart.tsx}
 │   ├── repositories/RepositoriesView.tsx
 │   └── settings/{SettingsModal.tsx,LocalDataSection.tsx,usePreferences.ts}
-├── i18n/translations.ts and tests
+├── i18n/translations.ts, locales/{tr,en,es,de,fr}.ts and tests
 ├── services/github/
 │   ├── analyzeProfile.ts
 │   ├── budget.ts

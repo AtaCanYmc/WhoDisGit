@@ -22,18 +22,19 @@ Lighthouse accessibility 100 is an automated score, not WCAG conformance. See [A
 
 SEO scores 92 against an acceptance target of 95. The only failing audit is `robots-txt`: Lighthouse fetches that file under the page policy, and `connect-src https://api.github.com` blocks it. The same build without the policy scored 100. Search engines are not affected because they request the file themselves, and `https://atacanymc.com.tr/robots.txt` is valid. Adding `'self'` to `connect-src` would raise the score but loosen the rule that the app talks only to the GitHub API.
 
-## Bundle sizes (version 1.4.0)
+## Bundle sizes (version 1.4.0, scripts and languages after 1.5.0)
 
 | Asset | Size | Limit |
 | :--- | ---: | ---: |
-| First view JavaScript, gzip | 93.5 KB | 105 KB |
+| First view JavaScript with Turkish, gzip | 82.7 KB | 98 KB |
+| Each other language, gzip | 5.6 to 6.4 KB | 28 KB for all four |
 | Result chunk JavaScript, gzip | 10.3 KB | 15 KB |
 | CSS, gzip | 8.5 KB | 12 KB |
 | Self-hosted fonts | 84.1 KB | 95 KB |
 
-The result view is a separate chunk requested in parallel with analysis data, so the landing and first paint do not carry it. The budget is 105 KB gzip for first-view JavaScript and 95 KB for fonts. The output of 1.4.0 stays below both.
+The result view is a separate chunk requested in parallel with analysis data, so the landing and first paint do not carry it. The budget is 98 KB gzip for first-view JavaScript and 95 KB for fonts. Since the texts of one language load at a time, the output stays well below the first.
 
-The design budget also sets these limits: Performance 95, Accessibility 100, Best practices 95, SEO 92, LCP 2.5 s, CLS 0.1, INP 200 ms (requires field data), first-view JavaScript 105 KB gzip, results 15 KB, CSS 12 KB and fonts 95 KB. CI enforces them since U7, except INP.
+The design budget also sets these limits: Performance 95, Accessibility 100, Best practices 95, SEO 92, LCP 2.5 s, CLS 0.1, INP 200 ms (requires field data), first-view JavaScript 98 KB gzip, results 15 KB, CSS 12 KB and fonts 95 KB. CI enforces them since U7, except INP.
 
 ## List virtualization
 

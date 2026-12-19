@@ -34,7 +34,7 @@ Allowed types include `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`
 2. **Layers:** `domain`, `services`, `storage`, `shared/security` and `shared/export` must not import React. `app`, `features` and shared components must not call `fetch` or `localStorage` directly. ESLint enforces these rules in `eslint.config.js`.
 3. **Completeness:** a partial dataset can never prove a relationship, create a snapshot or be compared with one. Missing data is shown as unknown, never zero.
 4. **Identity:** match accounts by numeric GitHub ID, with login fallback only when an ID is missing.
-5. **Translations:** every user-facing string must exist in all five locales (`tr`, `en`, `es`, `de`, `fr`) in `src/i18n/translations.ts`, with Turkish as the default.
+5. **Translations:** every user-facing string must exist in all five locales (`tr`, `en`, `es`, `de`, `fr`) in `src/i18n/locales/`, with Turkish as the default.
 6. **Styling:** use semantic roles from `src/index.css` such as `bg-surface`, `text-muted` and `text-small`. Raw Tailwind palette classes fail `src/theme.test.ts`.
 7. **Privacy:** never store tokens, put them in URLs or logs, or send data to third parties. API calls go only to `https://api.github.com`. The contribution chart from `ghchart.rshah.org` is the single third-party image and needs explicit consent.
 8. **Exports and links:** use `exportRows` for exports and `toSafeExternalUrl` for external links.
