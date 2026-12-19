@@ -1,5 +1,5 @@
 // Deterministic, fictional data for design screenshots. No entry refers to a real GitHub account.
-import '../prototypes/data.js';
+import './demo-data.js';
 
 const { owner, login, repos: REPOS } = globalThis.DEMO;
 export const OWNER = owner;

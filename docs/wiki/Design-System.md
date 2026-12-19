@@ -36,7 +36,7 @@ Type roles:
 | Small | 15 px | 1.5 |
 | Note | 13 px | 1.45 |
 
-Nothing is smaller than 13 pixels except optional grid letters in design prototypes. The app does not include the prototype grid.
+Nothing is smaller than 13 pixels.
 
 Utility classes in `src/index.css`:
 
@@ -73,7 +73,7 @@ Reusable components live in `src/shared/components`:
 
 Components include default, hover, focus, pressed, selected, disabled, loading and error states where they apply. Native `dialog`, `popover` and `select` are preferred over custom implementations.
 
-Not planned: a command palette (about five destinations) and Storybook (the foundations prototype and browser tests cover states). See decisions 10 and 18 in `docs/design/DECISIONS.md`.
+Not planned: a command palette (about five destinations) and Storybook (browser tests and the visual comparison cover states). See decisions 10 and 18 in `docs/design/DECISIONS.md`.
 
 ## Integration details
 
@@ -87,7 +87,7 @@ Not planned: a command palette (about five destinations) and Storybook (the foun
 
 - `src/theme.test.ts` checks contrast pairs for WCAG 2.2 AA and rejects raw palette classes and hex values.
 - Browser tests run axe across views, themes and screen sizes.
-- Evidence images and prototypes live in the repository under `docs/design/evidence/` and `docs/design/prototypes/`. Prototypes are isolated design files and not part of the app; do not present them as implemented features.
+- Evidence images live in the repository under `docs/design/evidence/`. The U0 prototypes remain in the Git history.
 
 ## Related pages
 

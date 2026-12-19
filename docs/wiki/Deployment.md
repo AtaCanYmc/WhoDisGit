@@ -42,7 +42,8 @@ The deploy workflow builds and publishes on each push. It does not run the test 
 `.github/workflows/ci.yml` runs on push to `main` or `master`, pull requests and manual dispatch, with `contents: read`:
 
 - `lint-and-build` job: `npm ci`, `npm run type-check`, `npm run lint`, `npm run test:coverage`, `npm run build`, `npm audit --audit-level=high`, and a Python check for broken relative links in Markdown files.
-- `e2e` job: installs Chromium and runs `npm run test:e2e` against a fresh production preview on port 4179.
+- `lighthouse` and `visual` jobs: limits for the build, and screenshots compared with the target branch on pull requests.
+- `e2e` job: installs Chromium, WebKit or Firefox and runs `npm run test:e2e` against a fresh production preview on port 4179.
 
 See [Testing](Testing.md) and [Development Workflow](Development-Workflow.md).
 

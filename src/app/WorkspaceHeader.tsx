@@ -20,7 +20,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ loading, onGoH
     <header className="border-b border-line">
       <div className={`${edgeClass} flex flex-wrap items-center lying:flex-nowrap justify-between gap-x-6 gap-y-3 py-3`}>
         <button type="button" onClick={onGoHome} title={t.home} className="type-wide flex min-h-10 items-center [view-transition-name:brand] gap-3 text-heading font-semibold whitespace-nowrap">
-          <BrandSymbol className="size-8 shrink-0 max-[359px]:hidden" />
+          <BrandSymbol className="size-8 shrink-0 max-[22.49rem]:hidden" />
           WhoDisGit
         </button>
         <form

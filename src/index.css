@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 /* A phone on its side: two columns, because there is no height for one. */
-@custom-variant lying (@media (height < 500px) and (640px <= width < 1100px));
+@custom-variant lying (@media (height < 500px) and (40rem <= width < 68.75rem));
 
 @font-face {
   font-family: Archivo;
@@ -97,7 +97,7 @@
   --hero: clamp(3rem, 0.5rem + 6.2vw, 8rem);
 }
 
-@media (width < 1100px) {
+@media (width < 68.75rem) {
   :root,
   :root:lang(tr),
   :root:lang(es) {
@@ -111,7 +111,7 @@
 }
 
 /* Half of a phone on its side. */
-@media (height < 500px) and (640px <= width < 1100px) {
+@media (height < 500px) and (40rem <= width < 68.75rem) {
   :root,
   :root:lang(tr),
   :root:lang(es),
@@ -170,7 +170,7 @@
   --text-hero: var(--hero);
   --text-hero--line-height: 0.88;
 
-  --breakpoint-wide: 1100px;
+  --breakpoint-wide: 68.75rem;
 
   --default-transition-duration: var(--standard);
   --default-transition-timing-function: var(--curve);

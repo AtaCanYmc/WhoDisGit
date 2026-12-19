@@ -73,6 +73,17 @@ Scrolling a list of 10,000 accounts at 1440 px, time between frames in headless 
 
 At most 96 rows are in the document. These runs used embedded avatars. With a separate, simulated request for each avatar, the extreme flick dropped to 29 ms per frame, and 111 ms on the slowed CPU, while normal scrolling stayed at 60 frames per second. Real avatars from GitHub were not measured.
 
+## After U7
+
+`npm run check:size` and `npm run check:lighthouse` enforce the limits in CI. The size check is also part of `npm run ci` and so of every commit. One slow Lighthouse run is repeated twice, and the median counts.
+
+| Page | Performance | Accessibility | Best practices | SEO | Largest Contentful Paint |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Start page, mobile and desktop | 100 | 100 | 100 | 92 | 0.91 s, 0.24 s |
+| Demo, mobile and desktop | 100 | 100 | 100 | 92 | 0.90 s, 0.37 s |
+
+Gzipped sizes: first view 93.4 KB JavaScript, results 10.2 KB, CSS 8.5 KB, fonts 84.1 KB.
+
 ## After U6
 
 Lighthouse for the landing page: 100, 100, 100 and 92, no layout shift, Largest Contentful Paint 0.92 s on mobile and at most 0.37 s on desktop, slowest of three runs each. JavaScript is 280.0 KB (93.4 KB gzip) for the first view and 29.3 KB (10.1 KB gzip) for the results. CSS is 37.3 KB (8.3 KB gzip).
@@ -124,14 +135,30 @@ Best practices was 96 because the file server has no favicon. The desktop layout
 
 | Metric | Limit |
 | :--- | ---: |
-| Performance, Accessibility, Best practices, SEO | 95, 98, 95, 95 |
+| Performance, Accessibility, Best practices, SEO | 95, 100, 95, 92 |
 | Largest Contentful Paint | 2.5 s |
 | Cumulative Layout Shift | 0.1 |
 | INP | 200 ms, field data needed |
-| JavaScript for the first view | 130 KB gzip (brief: 180 KB) |
+| JavaScript for the first view | 105 KB gzip (brief: 180 KB) |
+| JavaScript for the results | 15 KB gzip |
+| CSS | 12 KB gzip |
 | Fonts for the first view | 95 KB |
 
+The limit for SEO is 92 instead of 95, because the security policy blocks Lighthouse's own request for `robots.txt`. Search engines are not affected. U7 lowered the JavaScript limit from 130 KB, so that a heavy addition is noticed.
+
 The whole app stays below the JavaScript limit. The result views load separately since U3.
+
+## Dependency and license review
+
+Reviewed on 2026-12-19. `npm audit` finds no known vulnerabilities.
+
+| Shipped | License | Text shipped |
+| :--- | :--- | :--- |
+| react, react-dom, scheduler | MIT | Since U7 |
+| lucide-react | ISC, some icons MIT | Since U7 |
+| Archivo, Geist Mono | OFL 1.1 | Since U7, before only in the repository |
+
+The build writes `licenses.txt` from the packages that are really in the bundle, and fails if a package has no license text. The footer links to it. React 19, Vite 8 and `@vitejs/plugin-react` 6 are available. They are major updates and not part of this milestone.
 
 ## Dependencies
 

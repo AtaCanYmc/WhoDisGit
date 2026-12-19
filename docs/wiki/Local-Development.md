@@ -38,7 +38,7 @@ npm run dev
 | `npm run test:watch` | Vitest watch mode |
 | `npm run test:coverage` | Vitest with v8 coverage and thresholds |
 | `npm run test:e2e` | Playwright against a fresh production build on port 4179 |
-| `npm run ci` | `type-check`, `lint`, `test:coverage`, `build`; also the Husky pre-commit hook |
+| `npm run ci` | `type-check`, `lint`, `test:coverage`, `build`, `check:size`; also the Husky pre-commit hook |
 | `npm run deploy` | `predeploy` builds, then `gh-pages -d dist` publishes manually |
 | `make <target>` | Shortcuts such as `make dev`, `make ci`, `make preview`, `make deploy` |
 

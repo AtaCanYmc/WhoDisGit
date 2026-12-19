@@ -163,9 +163,28 @@ test('scrolls a long list with few elements and reaches its end', async ({ page 
   const list = page.getByRole('list', { name: t.tabFollowers });
   await expect(list.getByRole('listitem').first()).toHaveAttribute('aria-setsize', '1200');
   expect(await list.getByRole('listitem').count()).toBeLessThan(150);
+  // On wide screens the list has its own scroll area, on others it scrolls with the page.
+  const area = list.locator('..');
+  await area.evaluate((element) => { element.scrollTop = element.scrollHeight; });
   await page.evaluate(() => document.documentElement.scrollTo(0, document.documentElement.scrollHeight));
-  await expect(list.getByText('user999', { exact: true })).toBeVisible();
+  await expect(list.getByText('user999', { exact: true })).toBeInViewport();
   expect(await list.getByRole('listitem').count()).toBeLessThan(150);
+});
+
+test('keeps the page short on wide screens, however long the list is', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, '/#/octo/network');
+  await page.getByRole('button', { name: new RegExp(`^${t.tabFollowers}`) }).click();
+  const list = page.getByRole('list', { name: t.tabFollowers });
+  await expect(list.getByRole('listitem').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2 * 900);
+
+  const area = list.locator('..');
+  await area.evaluate((element) => { element.scrollIntoView({ block: 'center' }); element.scrollTop = 30_000; });
+  await expect(list.locator('[aria-posinset="540"]')).toBeInViewport();
+  await page.getByPlaceholder(t.searchPlaceholder).fill('user');
+  await expect.poll(() => area.evaluate((element) => element.scrollTop)).toBe(0);
+  await expect(list.getByRole('listitem').first()).toBeInViewport();
 });
 
 /** In Safari the Tab key alone skips buttons and links, unless a setting is changed. */
@@ -558,4 +577,10 @@ test('shows the whole name of a selected account on a phone on its side', async 
   const name = page.locator('p.font-mono[title]').first();
   await expect(name).toBeVisible();
   expect(await name.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+});
+
+test('ships the license texts of third-party code and fonts', async ({ page }) => {
+  await open(page);
+  await page.getByRole('link', { name: t.licenses }).click();
+  for (const name of ['react ', 'react-dom ', 'lucide-react ', 'Archivo, font', 'Geist Mono, font']) await expect(page.locator('body')).toContainText(name);
 });

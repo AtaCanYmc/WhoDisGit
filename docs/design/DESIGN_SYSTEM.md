@@ -2,7 +2,7 @@
 
 # Design System
 
-Status: in the app since U1. `src/index.css` is the source for every value the app uses. `prototypes/tokens.css` also holds values for later milestones, such as relation and data colors. Copy them when a screen needs them.
+Status: in the app since U1. `src/index.css` is the source for every value the app uses. Colors for later charts are listed in [Data visualization](DATA_VISUALIZATION.md).
 
 ## Typography
 
@@ -54,11 +54,7 @@ Values changed from the brief, and why:
 | Dark muted text | `#9D9187` | `#A99D92` | Passed at 4.66. Raised for small text. |
 | Input borders | `#3B322B`, `#CDC3B0` | `#857668`, `#7C715B` | Below 1.6. Controls need 3. The brief's values stay for dividers. |
 
-Vermilion `#BD4C32` stays for data marks, which need 3:1. All pairs pass WCAG 2.2 AA on all three surfaces. `src/theme.test.ts` checks the app's colors in CI and rejects raw palette classes. Check the prototype values with:
-
-```bash
-node docs/design/tools/contrast.mjs
-```
+Vermilion `#BD4C32` stays for data marks, which need 3:1. All pairs pass WCAG 2.2 AA on all three surfaces. `src/theme.test.ts` checks the app's colors in CI and rejects raw palette classes.
 
 Color rules:
 
@@ -84,7 +80,7 @@ Menu, tooltip, table, skeleton and legend are built with the first screen that n
 Each needs default, hover, focus, pressed, selected, disabled, loading and error states where they apply. Drawers, popovers and toasts are added when a screen needs one. Use native `dialog`, `popover` and `select` before writing code for them.
 
 - **Command palette:** not planned. The app has about five destinations.
-- **Storybook:** not planned. `prototypes/foundations.html` shows the styles, and one test page can cover the states.
+- **Storybook:** not planned. The visual comparison covers the views.
 
 ## Integration
 

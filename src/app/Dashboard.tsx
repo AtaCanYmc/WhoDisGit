@@ -267,9 +267,13 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
           WhoDisGit v{APP_VERSION} &copy; {new Date().getFullYear()}. {t.footerRights}
         </p>
         <p>{t.footerPrivacy}</p>
-        <p>
+        <p className="flex flex-wrap gap-x-5">
           <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center underline underline-offset-4 hover:no-underline">
             {t.sourceCode}
+          </a>
+          {/* Written by the build, see vite.config.ts. */}
+          <a href="licenses.txt" className="inline-flex min-h-6 items-center underline underline-offset-4 hover:no-underline">
+            {t.licenses}
           </a>
         </p>
         </div>

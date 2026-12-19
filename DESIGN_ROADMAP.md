@@ -13,7 +13,7 @@ A milestone starts only after the previous one is approved. It is complete only 
 | [U4. Developer Constellation](#u4-developer-constellation) | Approved 2026-12-19 | 15 to 30 min |
 | [U5. Motion and interaction](#u5-motion-and-interaction) | Approved 2026-12-19 | 10 to 25 min |
 | [U6. Mobile and browsers](#u6-mobile-and-browsers) | Approved 2026-12-19, device checks open | 15 to 30 min |
-| [U7. Production hardening](#u7-production-hardening) | Not started | 10 to 25 min |
+| [U7. Production hardening](#u7-production-hardening) | Approved 2026-12-19, screen reader open | 10 to 25 min |
 | [U8. Launch preparation](#u8-launch-preparation) | Not started | 10 to 25 min |
 
 Work time means Claude Code working without interruption, estimated from U0. It is a rough guess. Reviews, tests on real devices and screen-reader tests by people come on top.
@@ -33,7 +33,7 @@ Work time means Claude Code working without interruption, estimated from U0. It 
 | [Visual QA](docs/design/VISUAL_QA.md) | Capture method and critique log |
 | [Decisions](docs/design/DECISIONS.md) | Choices and open questions |
 
-Prototypes open directly in a browser: `docs/design/prototypes/landing.html`, `dashboard.html`, `foundations.html` and three explorations. Add `?theme=light`, `?state=partial`, `?select=20` or `?merge=1` to see states.
+The prototypes of U0 were removed in U7, because the app replaced them. They remain in the Git history, for example in commit `36c7c26`, and as images in `docs/design/evidence/`.
 
 ## Fit with the engineering roadmap
 
@@ -63,7 +63,7 @@ How the work lands:
 - **Dependencies:** none.
 - **Tasks:** done, as listed in the documents above.
 - **Acceptance:** every deliverable exists, prototypes have no axe issues, colors pass AA, the owner decides.
-- **Testing:** `capture-app.mjs`, `capture-prototypes.mjs`, `contrast.mjs`, Lighthouse.
+- **Testing:** `capture-app.mjs`, scripts for prototypes and contrast that were removed in U7, Lighthouse.
 - **Visual evidence:** `docs/design/evidence/`.
 - **Performance:** baseline recorded, no effect on the app.
 - **Accessibility:** baseline recorded. Screen readers not tested.
@@ -198,18 +198,20 @@ How the work lands:
 - **Scope:** budgets, regression tests, audits.
 - **Dependencies:** U6.
 - **Tasks:**
-  - [ ] Lighthouse limits and bundle limits in CI
-  - [ ] Visual comparison tests with demo data
-  - [ ] Full accessibility review with a screen reader
-  - [ ] Dependency and license review, with font licenses shipped
-  - [ ] Final critique and cleanup of prototypes
+  - [x] Lighthouse limits and bundle limits in CI
+  - [x] Visual comparison tests with demo data
+  - [x] Accessibility review without a screen reader: 200% text, text spacing, targets, keyboard, axe
+  - [ ] Accessibility review with a screen reader (owner)
+  - [x] Dependency and license review, with font licenses shipped
+  - [x] Final critique and cleanup of prototypes
+  - [x] Shorter pages on desktop: the account list has its own scroll area (asked for by the owner)
 - **Acceptance:** all budgets met or explained, no critical axe issue, checklist complete.
 - **Testing:** full CI, e2e and manual checklist.
-- **Visual evidence:** final captures next to the U0 baseline.
+- **Visual evidence:** [before and after](docs/design/evidence/u7-before-after.webp), U0 baseline next to the current app.
 - **Performance:** limits from the [Performance budget](docs/design/PERFORMANCE_BUDGET.md).
 - **Accessibility:** WCAG 2.2 AA review, with open issues listed.
-- **Risks:** image comparison is fragile between systems. Run it on one only.
-- **Status:** not started.
+- **Risks:** image comparison is fragile between systems. Both versions are therefore rendered on the same computer. The new CI jobs have not run on GitHub yet.
+- **Status:** approved on 2026-12-19. The test with a screen reader stays open.
 
 ## U8. Launch preparation
 

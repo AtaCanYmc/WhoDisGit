@@ -193,6 +193,7 @@ export interface TranslationSchema {
   closingTitle: string;
   closingAction: string;
   sourceCode: string;
+  licenses: string;
 
   // Workspace
   viewsLabel: string;
@@ -422,6 +423,7 @@ export const translations: Record<Language, TranslationSchema> = {
     closingTitle: 'Bu kimin gökyüzü?',
     closingAction: 'Kullanıcı adı girin',
     sourceCode: 'GitHub\'da kaynak kodu',
+    licenses: 'Üçüncü taraf lisansları',
 
     viewsLabel: 'Görünümler',
     viewNetwork: 'Ağ',
@@ -647,6 +649,7 @@ export const translations: Record<Language, TranslationSchema> = {
     closingTitle: 'Whose sky is it?',
     closingAction: 'Enter a username',
     sourceCode: 'Source code on GitHub',
+    licenses: 'Third-party licenses',
 
     viewsLabel: 'Views',
     viewNetwork: 'Network',
@@ -872,6 +875,7 @@ export const translations: Record<Language, TranslationSchema> = {
     closingTitle: '¿De quién es este cielo?',
     closingAction: 'Escribir un usuario',
     sourceCode: 'Código fuente en GitHub',
+    licenses: 'Licencias de terceros',
 
     viewsLabel: 'Vistas',
     viewNetwork: 'Red',
@@ -1097,6 +1101,7 @@ export const translations: Record<Language, TranslationSchema> = {
     closingTitle: 'Wessen Himmel ist das?',
     closingAction: 'Benutzernamen eingeben',
     sourceCode: 'Quellcode auf GitHub',
+    licenses: 'Lizenzen Dritter',
 
     viewsLabel: 'Ansichten',
     viewNetwork: 'Netzwerk',
@@ -1322,6 +1327,7 @@ export const translations: Record<Language, TranslationSchema> = {
     closingTitle: 'À qui est ce ciel ?',
     closingAction: 'Saisir un nom d’utilisateur',
     sourceCode: 'Code source sur GitHub',
+    licenses: 'Licences tierces',
 
     viewsLabel: 'Vues',
     viewNetwork: 'Réseau',

@@ -11,6 +11,9 @@ WhoDisGit uses Vitest for unit and integration tests and Playwright for browser 
 | `npx vitest run -t "rename"` | Tests whose name matches |
 | `npm run test:coverage` | Tests with v8 coverage thresholds |
 | `npm run test:e2e` | Playwright against a fresh production build |
+| `npm run test:visual` | Screenshots compared with `origin/main` or another version |
+| `npm run check:size` | Size limits of the build |
+| `npm run check:lighthouse` | Lighthouse limits of the build |
 | `npx playwright test -g "focus"` | Browser tests matching a name |
 
 Browser tests need three browsers installed once: `npx playwright install chromium webkit firefox`.
@@ -80,10 +83,11 @@ The `lint-and-build` job in `.github/workflows/ci.yml` runs on Node 24:
 3. `npm run lint`
 4. `npm run test:coverage`
 5. `npm run build`
-6. `npm audit --audit-level=high`
-7. Python script validating relative Markdown links across `*.md`
+6. `npm run check:size`
+7. `npm audit --audit-level=high`
+8. Python script validating relative Markdown links across `*.md`
 
-The separate `e2e` job runs Chromium, WebKit and Firefox in parallel, each with its own browser install. Locally, `npm run ci` runs type-check, lint, coverage and build, and Husky runs it as a pre-commit hook.
+The separate `e2e` job runs Chromium, WebKit and Firefox in parallel, each with its own browser install. The `lighthouse` job checks the start page and the demo. On pull requests the `visual` job builds the target branch and the change on the same machine and compares 30 screenshots. It fails when the look changed, also when that was intended, and uploads the differences. Locally, `npm run ci` runs type-check, lint, coverage, build and the size limits, and Husky runs it as a pre-commit hook.
 
 ## Gaps and manual review
 
@@ -92,7 +96,6 @@ Not covered by automated tests:
 - Real screen readers and people with disabilities.
 - Safari itself. Its engine WebKit is tested, and Safari was checked by hand in the iPhone simulator.
 - Real phones and performance on mid-range hardware.
-- Visual regression comparison; planned for design roadmap U7.
 - The contribution chart third-party content after consent.
 - GitHub API behavior under real production load; tests use MSW fakes.
 

@@ -28,9 +28,9 @@ SEO scores 92 against an acceptance target of 95. The only failing audit is `rob
 | CSS | 35.3 KB | 7.8 KB |
 | Self-hosted fonts | 84 KB | compressed by server |
 
-The result view is a separate chunk requested in parallel with analysis data, so the landing and first paint do not carry it. The budget is 130 KB gzip for first-view JavaScript and 95 KB for fonts. Current 1.3.0 output stays below both.
+The result view is a separate chunk requested in parallel with analysis data, so the landing and first paint do not carry it. The budget is 105 KB gzip for first-view JavaScript and 95 KB for fonts. Current 1.3.0 output stays below both.
 
-The design budget also sets these limits: Performance 95, Accessibility 98, Best practices 95, SEO 95, LCP 2.5 s, CLS 0.1, INP 200 ms (requires field data), first-view JavaScript 130 KB gzip and fonts 95 KB.
+The design budget also sets these limits: Performance 95, Accessibility 100, Best practices 95, SEO 92, LCP 2.5 s, CLS 0.1, INP 200 ms (requires field data), first-view JavaScript 105 KB gzip, results 15 KB, CSS 12 KB and fonts 95 KB. CI enforces them since U7, except INP.
 
 ## List virtualization
 

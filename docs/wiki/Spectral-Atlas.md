@@ -39,7 +39,7 @@ Version 1.3.0 contains design roadmap milestones U0 through U4:
 | U3 Workspace | Approved 2026-12-19 | App shell, addressable views, account browser, repositories, profile and settings |
 | U4 Developer Constellation | Approved 2026-12-19 | Production figure, selection, preview, zoom, pan and comparison sequence |
 
-U5 Motion and interaction is approved but not part of 1.3.0. U6 Mobile and browsers is approved, with checks on real phones open. U7 Production hardening and U8 Launch preparation are not started. The authoritative milestone state lives in [DESIGN_ROADMAP.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/DESIGN_ROADMAP.md); this wiki summarizes it and does not maintain a parallel plan.
+U5 Motion and interaction is approved but not part of 1.3.0. U6 Mobile and browsers is approved, with checks on real phones open. U7 Production hardening is ready for review, with the screen-reader test open. U8 Launch preparation is not started. The authoritative milestone state lives in [DESIGN_ROADMAP.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/DESIGN_ROADMAP.md); this wiki summarizes it and does not maintain a parallel plan.
 
 Open items from the design work:
 
@@ -48,8 +48,6 @@ Open items from the design work:
 - Measurement on a real mid-range phone; current performance evidence comes from desktop and slowed-CPU emulation.
 - Testing on real phones and with screen readers.
 - Lighthouse SEO is 92 instead of the 95 acceptance target because the CSP blocks Lighthouse's own `robots.txt` check; search engines are not affected.
-
-One repository status line is out of date: `docs/design/ART_DIRECTION.md` still says the direction is a proposal awaiting approval, while `DESIGN_ROADMAP.md` records U0 as approved on 2026-12-19 and the implementation is in the app. The roadmap and shipped code are authoritative.
 
 ## Design principles
 

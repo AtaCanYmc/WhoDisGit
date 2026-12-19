@@ -46,7 +46,7 @@ export const ProfileHeading: React.FC<ProfileHeadingProps> = ({ analysis, route,
         </p>
       </div>
       <nav aria-label={t.viewsLabel} className="border-b border-line">
-        <ul className="-mb-px flex flex-wrap gap-x-7 max-sm:justify-between max-sm:gap-x-2 max-sm:text-small max-[359px]:text-note">
+        <ul className="-mb-px flex flex-wrap gap-x-7 max-sm:justify-between max-sm:gap-x-2 max-sm:text-small max-[22.49rem]:text-note">
           {VIEWS.map((view) => (
             <li key={view}>
               <a

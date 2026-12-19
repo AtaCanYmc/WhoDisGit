@@ -1,6 +1,7 @@
 // Measures layout in three engines, at many sizes and in five languages. Build first, then:
 //   npx vite preview --port 4180 --strictPort
 //   node docs/design/tools/audit-layout.mjs [engine]
+// The last pass doubles the text size of the browser (WCAG 1.4.4) at widths from 640 px.
 import { chromium, firefox, webkit } from '@playwright/test';
 import { OWNER, serveFakeGithub } from './fixture.mjs';
 
@@ -41,8 +42,8 @@ function measure() {
   return problems;
 }
 
-async function audit(type) {
-  const browser = await type.launch();
+async function audit([type, name, options, sizes = SIZES]) {
+  const browser = await type.launch(options);
   const found = new Map();
   let count = 0;
   await Promise.all(
@@ -56,7 +57,7 @@ async function audit(type) {
         await page.goto(BASE + path);
         await page.locator(path ? 'nav' : 'h1').first().waitFor();
         await page.evaluate(() => document.fonts.ready);
-        for (const [width, height] of SIZES) {
+        for (const [width, height] of sizes) {
           await page.setViewportSize({ width, height });
           await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
           count++;
@@ -70,8 +71,14 @@ async function audit(type) {
     }),
   );
   await browser.close();
-  console.log(`\n${type.name()}: ${count} layouts, ${found.size} kinds of problems`);
+  console.log(`\n${name}: ${count} layouts, ${found.size} kinds of problems`);
   for (const [problem, places] of found) console.log(`  ${problem}  (${places.length}: ${places.slice(0, 3).join(', ')})`);
 }
 
-await Promise.all([chromium, webkit, firefox].filter((type) => !only || type.name() === only).map(audit));
+const passes = [
+  [chromium, 'chromium'],
+  [webkit, 'webkit'],
+  [firefox, 'firefox'],
+  [chromium, 'chromium, 200% text', { args: ['--blink-settings=defaultFontSize=32'] }, SIZES.filter(([width]) => width >= 640)],
+];
+await Promise.all(passes.filter(([type]) => !only || type.name() === only).map(audit));

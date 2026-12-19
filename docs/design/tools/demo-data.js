@@ -1,4 +1,4 @@
-// Deterministic, fictional data. Shared by the prototypes and by tools/fixture.mjs. No entry refers to a real account.
+// Deterministic, fictional data. Used by fixture.mjs. No entry refers to a real account.
 (() => {
   const HEADS = ['orbit', 'lumen', 'cairn', 'ferro', 'quill', 'basalt', 'tidal', 'ember', 'sable', 'nadir', 'umbra', 'cobalt', 'argon', 'fathom', 'lichen', 'onyx'];
   const TAILS = ['wright', 'loop', 'stack', 'field', 'byte', 'works', 'craft', 'lane', 'forge', 'script', 'node', 'mark'];

@@ -22,7 +22,6 @@ WhoDisGit/
 ├── docs/
 │   ├── design/
 │   │   ├── evidence/
-│   │   ├── prototypes/
 │   │   ├── tools/
 │   │   ├── ACCESSIBILITY.md
 │   │   ├── ART_DIRECTION.md
@@ -162,9 +161,8 @@ Repository `assets/` contains README screenshots and architecture diagram SVGs. 
 
 ## Design artifacts
 
-- `docs/design/evidence/` holds baseline, U1 to U6 screenshots, recordings, range tests and comparisons used as milestone evidence.
-- `docs/design/prototypes/` holds isolated HTML, CSS and JS prototypes for design exploration. They are not part of the application build and are ignored by ESLint.
-- `docs/design/tools/` holds capture, contrast, font subsetting and social image scripts. `fixture.mjs` provides the deterministic fictional profile used for screenshots.
+- `docs/design/evidence/` holds baseline, U1 to U7 screenshots, recordings, range tests and comparisons used as milestone evidence.
+- `docs/design/tools/` holds capture, layout audit, font subsetting and social image scripts. `fixture.mjs` provides the deterministic fictional profile used for screenshots.
 
 ## Build and configuration files
 

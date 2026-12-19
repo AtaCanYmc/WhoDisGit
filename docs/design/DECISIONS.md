@@ -38,5 +38,8 @@ Proposed and approved by the owner on 2026-12-19.
 | 30 | A phone on its side gets two columns | There is no height for figure, headline and form below each other | One column that hides the form below the first screen |
 | 31 | Counts are written as "Stars: 1" instead of "1 star" | One text is correct for every number in all languages | Plural rules with two texts per count and language |
 | 32 | Selects have their own arrow | Safari ignores the height of native ones. The list that opens is still the one of the system. | A custom list, which needs its own keyboard and touch handling |
+| 33 | On desktop the account list scrolls in its own area (changes 20) | The page stays short, the figure and the footer stay within reach | Scrolling with the page, which made pages of 67,000 px. Phones keep it, because scroll areas inside a page are awkward there. |
+| 34 | Visual comparison builds both versions on one computer | No reference images in the repository, no differences between systems | Stored images for one system |
+| 35 | The prototypes are removed | The app replaced them. Git history and evidence images keep them. | Maintaining a second copy of the design |
 
 The trademark search for the symbol is still open and needed before launch.

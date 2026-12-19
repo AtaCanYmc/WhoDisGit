@@ -8,12 +8,14 @@ WhoDisGit is a purely client-side React 18 + TypeScript + Tailwind v4 SPA (Vite)
 
 ```bash
 npm run dev            # Vite dev server on http://localhost:3000 (opens a browser)
-npm run ci             # type-check, lint, tests with coverage, build; also the pre-commit hook
+npm run ci             # type-check, lint, tests with coverage, build, size limits; also the pre-commit hook
 npm run lint
 npm test               # unit and integration tests
 npx vitest run src/domain          # one folder or file
 npx vitest run -t "rename"         # tests by name
 npm run test:e2e       # Playwright against a fresh production build
+npm run test:visual    # screenshots compared with origin/main
+npm run check:lighthouse
 ```
 
 Browser tests need `npx playwright install chromium webkit firefox` once. CI also runs `npm audit` and fails on broken relative links in any `*.md` file.

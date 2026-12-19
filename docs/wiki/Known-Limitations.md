@@ -38,7 +38,7 @@ This page separates verified limits of version 1.3.0 from planned work. For futu
 - **Real phones not measured:** performance and touch behavior were measured in headless Chromium, including slowed CPU emulation, not on a real phone. U4 real-device measurement is still open.
 - **Screen readers not tested:** VoiceOver, NVDA and TalkBack have not been tested. Accessibility audits are automated, not a conformance certification.
 - **Forced colors:** tested in Chromium emulation only, not in a real Windows high-contrast theme.
-- **Zoom:** 200 percent text zoom and testing with people with disabilities remain open.
+- **People:** testing with people with disabilities remains open.
 - **Offline:** there is no service worker. The app has a PWA manifest and icons but is not a full offline application; analyses still need GitHub API access.
 - **CSP only in production:** the dev server omits the policy. CSP behavior must be tested against a production build.
 - **Framing protection:** GitHub Pages cannot send custom headers and `frame-ancestors` is ignored in meta tags, so the site cannot prevent being framed.
@@ -68,7 +68,6 @@ This page separates verified limits of version 1.3.0 from planned work. For futu
 
 - **Trademark search open:** the conjunction symbol has not had a trademark search before launch.
 - **No design awards:** WhoDisGit has not received Awwwards or other design recognition. Launch material in U8 is not started and no entry has been submitted.
-- **Design prototypes are not features:** files in `docs/design/prototypes/` are isolated exploration files. Only behavior in `src/` and the production build is shipped.
 - **Social image updates are manual:** `public/social.png` is the current Open Graph image. The GitHub repository social preview is uploaded in repository settings and is not stored in the repository.
 - **Stale art direction status:** `docs/design/ART_DIRECTION.md` still says the direction awaits approval while the roadmap records U0 approved and the code is shipped.
 
