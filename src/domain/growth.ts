@@ -79,3 +79,23 @@ export function growthSeries(observations: readonly HistoryObservation[], metric
   }
   return series;
 }
+
+export interface ChangesSince {
+  capturedAt: string;
+  changes: Record<GrowthMetric, number | null>;
+}
+
+/** Compares with the baseline, or with the oldest observation. Null when none is older than the current one. */
+export function changesSince(current: HistoryObservation, observations: readonly HistoryObservation[], baselineId: string | null): ChangesSince | null {
+  const older = newestFirst(observations).filter(({ capturedAt }) => capturedAt < current.capturedAt);
+  const reference = older.find(({ captureId }) => captureId === baselineId) ?? older.at(-1);
+  if (!reference) return null;
+  const change = (metric: GrowthMetric): number | null => {
+    const [before, after] = [metricValue(reference, metric), metricValue(current, metric)];
+    return before === null || after === null ? null : after - before;
+  };
+  return {
+    capturedAt: reference.capturedAt,
+    changes: { followers: change('followers'), following: change('following'), repositories: change('repositories'), stars: change('stars'), forks: change('forks') },
+  };
+}

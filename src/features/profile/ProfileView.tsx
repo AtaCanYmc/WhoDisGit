@@ -10,6 +10,7 @@ import { formatCount } from '../../shared/format';
 import { toSafeExternalUrl } from '../../shared/security/urls';
 import type { ThemeMode } from '../../types/github';
 import { ContributionChart } from './ContributionChart';
+import { ProfileOverview, type ViewLinks } from './ProfileOverview';
 
 function memberSince(createdAt: string | undefined, lang: Language): string | null {
   const date = new Date(createdAt ?? '');
@@ -19,7 +20,16 @@ function memberSince(createdAt: string | undefined, lang: Language): string | nu
   return years > 0 ? `${formatted} (${new Intl.NumberFormat(lang, { style: 'unit', unit: 'year', unitDisplay: 'long' }).format(years)})` : formatted;
 }
 
-export const ProfileView: React.FC<{ analysis: Analysis; theme: ThemeMode; lang: Language; t: TranslationSchema }> = ({ analysis, theme, lang, t }) => {
+interface ProfileViewProps {
+  analysis: Analysis;
+  isDemo: boolean;
+  links: ViewLinks;
+  theme: ThemeMode;
+  lang: Language;
+  t: TranslationSchema;
+}
+
+export const ProfileView: React.FC<ProfileViewProps> = ({ analysis, isDemo, links, theme, lang, t }) => {
   const { profile, repos } = analysis;
   const metrics = useMemo(() => computeRepoMetrics(repos.items), [repos]);
   const exact = isComplete(repos);
@@ -38,9 +48,6 @@ export const ProfileView: React.FC<{ analysis: Analysis; theme: ThemeMode; lang:
         </a>
       ),
     ],
-    [t.metricFollowers, formatCount(profile.followers, lang)],
-    [t.metricFollowing, formatCount(profile.following, lang)],
-    [t.metricRepos, formatCount(profile.public_repos, lang)],
     [t.metricSources, metrics.sources === null || (!exact && repos.items.length === 0) ? t.unknown : formatCount(metrics.sources, lang, exact)],
     // With missing repositories, another language could be ahead.
     [t.metricPrimaryLang, exact ? metrics.topLanguage?.language : t.unknown],
@@ -51,6 +58,7 @@ export const ProfileView: React.FC<{ analysis: Analysis; theme: ThemeMode; lang:
     <div className="space-y-12">
       <div className="space-y-8">
         {profile.bio && <p className="type-wide max-w-prose text-heading">{profile.bio}</p>}
+        <ProfileOverview analysis={analysis} isDemo={isDemo} links={links} lang={lang} t={t} />
         <dl className="grid gap-x-14 wide:grid-cols-2">
           {facts
             .filter(([, value]) => value)

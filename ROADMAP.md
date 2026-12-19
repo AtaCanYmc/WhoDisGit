@@ -106,8 +106,9 @@ Audit evidence: `src/domain/dataset.ts`, `src/services/github/schema.ts`, `src/d
 - [x] [P1 PR10](https://github.com/AtaCanYmc/WhoDisGit/pull/84) — follower and following changes between saved observations, with a timeline and unknown instead of zero for unverified lists.
 - [x] [P1 PR11](https://github.com/AtaCanYmc/WhoDisGit/pull/85) — net star and fork changes per repository between observations, and repositories that are new, renamed or no longer listed.
 - [x] [P1 PR12](https://github.com/AtaCanYmc/WhoDisGit/pull/86) — comparison of any two observations, and growth by day, week and month with visible gaps.
+- [x] [P1 PR13](https://github.com/AtaCanYmc/WhoDisGit/pull/87) — overview in the Profile view with dated counts and changes since a saved observation.
 
-All P0 implementation tasks are complete on the review branch rebased onto 1.5.0. PR05 manual verification remains open. P1 has started: PR09 closed milestone M1, and PR10 to PR12 close M2. PR13 (M3) follows after M2 has been reviewed. The linked P0 PRs are stacked drafts; review in order and retarget downstream work to main as its prerequisites merge.
+All P0 implementation tasks are complete on the review branch rebased onto 1.5.0. PR05 manual verification remains open. P1 has started: PR09 closed milestone M1, and PR10 to PR12 close M2. The user approved continuing with PR13 to PR20 (M3 to M6) without a review between them. The linked P0 PRs are stacked drafts; review in order and retarget downstream work to main as its prerequisites merge.
 
 ## Prioritized milestones
 

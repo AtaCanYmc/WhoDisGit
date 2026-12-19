@@ -155,6 +155,7 @@ const tr: TranslationSchema = {
   historyCompare: 'Karşılaştır',
   historyCompareFrom: 'Karşılaştırmanın başlangıcı',
   historyCompareTo: 'Karşılaştırmanın sonu',
+  overviewSince: (date) => `${date} tarihli gözleminizle karşılaştırıldı.`,
   growthTitle: 'Büyüme',
   growthExplain: 'Her dönem, içindeki son gözlemi kullanır. Değişiklik yalnızca art arda gelen dönemler arasında hesaplanır. Arada eksik olanlar tahmin edilmez. Tarihler UTC’ye göredir.',
   growthMetric: 'Ölçüm',

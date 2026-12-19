@@ -155,6 +155,7 @@ const es: TranslationSchema = {
   historyCompare: 'Comparar',
   historyCompareFrom: 'Inicio de la comparación',
   historyCompareTo: 'Fin de la comparación',
+  overviewSince: (date) => `Comparado con tu observación del ${date}.`,
   growthTitle: 'Crecimiento',
   growthExplain: 'Cada período usa su última observación. Los cambios solo se calculan entre períodos consecutivos. Los períodos que faltan no se estiman. Las fechas están en UTC.',
   growthMetric: 'Métrica',

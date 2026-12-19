@@ -18,7 +18,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 | [10 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/84) | A02 | Implement verified two-boundary follower and following deltas, observed interval semantics, timeline/list rendering. |
 | [11 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/85) | A03 | Capture and compare per-repository counts/inventory by stable ID, test renamed/deleted repos and partial. |
 | [12 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/86) | A04 | Add date selector, comparable daily/weekly/monthly series, gap/zero-denominator cases; accessible chart table. |
-| 13 | B01 | Extend existing Profile to overview with dated counts, growth links and uncertainty, retain existing route. |
+| [13 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/87) | B01 | Extend existing Profile to overview with dated counts, growth links and uncertainty, retain existing route. |
 | 14 | B02,B03 | Add public checklist/badges and explicit ranking selectors, validate partial and optional fields. |
 | 15 | R02 | Add selected-repo README/license evidence requests, parser boundaries and safe UI; test unavailable/hostile content. |
 | 16 | R01 | Add maintenance/health rubric, configurable stale threshold and evidence detail; pure rubric tests. |
@@ -71,6 +71,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR10 complete locally. Changes view compares the baseline with the newest observation and each observation with the next one, for followers and followed accounts. Unverified lists give unknown. 435 unit/integration tests and 314 browser checks passed. Also fixed a lost keyboard focus after deleting observations (PR09). Choosing any two dates and growth remain PR12 (A04).
 - PR11 complete locally. Repositories are matched by ID between observations: net star and fork changes, new, renamed and no longer listed. 440 unit/integration tests and 314 browser checks passed. The results file is at 14.4 of 15 KB, so PR12 should load the history view separately.
 - PR12 complete locally. Any two observations can be compared. Growth by UTC day, week and month as chart and table, with gaps and without percentages from zero. The history view is a file of its own (6.4 KB), so the results went from 14.4 to 11.5 KB. 448 unit/integration tests and 314 browser checks passed.
+- PR13 complete locally. The Profile view starts with the main counts, their date and links to the details. With a saved observation it shows the change since the baseline, or since the oldest one. 451 unit/integration tests and 314 browser checks passed.
 - Review branch rebased onto released 1.5.0. Final Lighthouse gates passed; 28 of 30 visual comparisons matched, with the two intended Settings differences inspected for desktop and phone.
 
 ## Milestone release checkpoints
