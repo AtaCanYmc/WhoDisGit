@@ -16,7 +16,7 @@ A milestone starts only after the previous one is approved. It is complete only 
 | [U7. Production hardening](#u7-production-hardening) | Approved 2026-12-19, screen reader open | 10 to 25 min |
 | [U8. Launch preparation](#u8-launch-preparation) | Approved 2026-12-19, not published | 10 to 25 min |
 | [Final polish](#final-polish) | Merged 2026-12-19, device checks open | 25 min |
-| [U9. Spectral Identity Card](#u9-spectral-identity-card) | Built, in review | 20 to 40 min |
+| [U9. Spectral Identity Card](#u9-spectral-identity-card) | Released in 1.5.0; manual checks open | 20 to 40 min |
 
 Work time means Claude Code working without interruption, estimated from U0. It is a rough guess. Reviews, tests on real devices and screen-reader tests by people come on top.
 
@@ -262,11 +262,11 @@ How the work lands:
 - **Scope, criteria and results:** [Identity card](docs/design/IDENTITY_CARD.md).
 - **Visual evidence:** [cards](docs/design/evidence/u9-cards.webp), [dialog](docs/design/evidence/u9-dialog.webp).
 - **Risks:** fonts and file saving in Safari on a real iPhone. Cards of other people's profiles.
-- **Status:** built, in review.
+- **Status:** released in 1.5.0; real-device saving and usability checks remain open.
 
 ## P0 regression review
 
-Against the starting checkout (29c51f7), the full five-project Playwright matrix passed 274 tests with 11 conditional skips; the new repository detail dialog passed in all five projects after its contrast correction. All 30 demo/start/settings visual comparisons passed. The real-device, screen-reader and five-participant card usability checks remain open.
+Against the starting checkout (29c51f7), the full five-project Playwright matrix passed 274 tests with 11 conditional skips; the new repository detail dialog passed in all five projects after its contrast correction. All 30 demo/start/settings visual comparisons passed. The real-device, screen-reader and five-participant card usability checks remain open. PR08 adds the explicit observation capture to Changes and history import/export to Settings; native IndexedDB capture, download, restore and deletion pass in all five browser projects. Against released main, 28 of 30 visual comparisons pass. The two Settings differences were inspected and reflect these intended new controls: [desktop evidence](docs/design/evidence/p0-history-settings-desktop.webp) and [phone evidence](docs/design/evidence/p0-history-settings-phone.webp). The visual comparison now recognizes only the exact reviewed Settings source transition, verifies the local-data controls and Close action, and pixel-compares the unchanged Settings sections. All 30 cases pass. With history as the baseline, the original full Settings comparison runs again and all 30 cases pass. Lighthouse performance, accessibility and best practices each scored 100, SEO 92, and CLS 0 on the start page and demo in desktop and mobile modes.
 
 ## U10–U16. Intelligence platform design
 

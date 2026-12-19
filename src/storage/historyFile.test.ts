@@ -2,7 +2,8 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HistoryData, HistoryObservation } from '../domain/history';
-import { MAX_IMPORT_BYTES, type NetworkSnapshot } from '../domain/snapshots';
+import type { NetworkSnapshot } from '../domain/snapshots';
+import { MAX_HISTORY_BYTES } from '../domain/history';
 import { readHistory, writeHistory } from './historyDatabase';
 import { migrateBaselines, parseHistoryFile, serializeHistory } from './historyFile';
 import { saveBaseline } from './snapshotStore';
@@ -11,7 +12,7 @@ const date = '2026-12-19T12:00:00.000Z';
 const collection = { expectedCount: 1, collectedAt: date, reachedEnd: true, confidence: 'verified' as const, warnings: [] };
 const record: HistoryObservation = {
   version: 1, subjectId: 9, login: 'octo', captureId: 'capture-a', capturedAt: date, origin: 'live',
-  profile: { followers: 1, following: 1, publicRepos: 1 },
+  profile: { followers: 1, following: 1, publicRepos: 1, collectedAt: date },
   followers: { items: [{ id: 1, login: 'ann' }], ...collection },
   following: { items: [{ id: 2, login: 'bob' }], ...collection },
   repos: { items: [{ id: 3, name: 'repo', stars: 1, forks: null, language: 'Go', fork: false, archived: null, createdAt: date }], ...collection },
@@ -39,7 +40,7 @@ describe('history file', () => {
     ...[
       { subjectId: 'wrong' }, { version: 3 }, { login: '<script>' }, { origin: 'other' }, { origin: 'legacy' },
       { captureId: '/' }, { capturedAt: 'tomorrow' }, { capturedAt: '2025-01-01T00:00:00.000Z' },
-      { profile: null }, { profile: { followers: 4, following: 1, publicRepos: 1 } },
+      { profile: null }, { profile: { followers: 4, following: 1, publicRepos: 1, collectedAt: date } },
       { followers: { ...record.followers, items: [{ id: -1, login: 'ann' }] } },
       { followers: { ...record.followers, items: [{ id: 1, login: 'ann' }, { id: 1, login: 'other' }] } },
       { followers: { ...record.followers, expectedCount: 2 } }, { followers: { ...record.followers, confidence: 'bogus' } },
@@ -52,8 +53,8 @@ describe('history file', () => {
   });
 
   it('enforces the actual UTF-8 byte limit', () => {
-    expect(parseHistoryFile('x'.repeat(MAX_IMPORT_BYTES + 1))).toEqual({ ok: false, reason: 'too_large' });
-    expect(parseHistoryFile('界'.repeat(MAX_IMPORT_BYTES / 2))).toEqual({ ok: false, reason: 'too_large' });
+    expect(parseHistoryFile('x'.repeat(MAX_HISTORY_BYTES + 1))).toEqual({ ok: false, reason: 'too_large' });
+    expect(parseHistoryFile('界'.repeat(MAX_HISTORY_BYTES / 2))).toEqual({ ok: false, reason: 'too_large' });
   });
 
   it('keeps partial provenance and can merge an imported file idempotently', async () => {

@@ -2,7 +2,7 @@
 
 # Storage Schema
 
-WhoDisGit stores data only in the browser's `localStorage`. All access goes through `src/storage`, which validates what it reads and reports failed writes.
+WhoDisGit stores data only in the browser. Preferences and fixed baselines use localStorage. Explicit observation history uses IndexedDB. All access goes through `src/storage`, with validated file imports and reported write failures.
 
 | Key | Content |
 | :--- | :--- |
@@ -12,6 +12,7 @@ WhoDisGit stores data only in the browser's `localStorage`. All access goes thro
 | `whodisgit_recent` | Up to five recent logins |
 | `whodisgit_snapshot_v2_{userId}` | Snapshot, version 2 |
 | `whodisgit_snapshot_{login}` | Snapshot from release 1.1, read only |
+| `whodisgit_imported_baselines_v2` | Atomic v2 import bundle, takes precedence over matching individual baseline keys |
 
 Tokens are never stored. A token saved by an older release under `whodisgit_pat` is deleted at startup.
 
@@ -50,12 +51,17 @@ Settings can export all version 2 snapshots to one file:
 { "format": "whodisgit-snapshots", "version": 2, "snapshots": [] }
 ```
 
-Imports are limited to 20 MB. Every entry is validated, only known fields are copied, and one invalid entry rejects the whole file. An imported snapshot replaces the baseline of the same account.
+V2 imports are limited to 20 MB. Every entry is validated, only known fields are copied, and one invalid or duplicate entry rejects the whole file. The imported baseline bundle is written in one localStorage operation, so a failed write preserves prior values. Imported entries take precedence over matching individual v2 keys, which remain readable for older releases.
 
-"Delete all local data" removes every key that starts with `whodisgit_`.
+"Delete all local data" removes every key that starts with `whodisgit_` and clears the IndexedDB history stores. Incomplete deletion is reported so the user can retry.
 
 ## Historical observations (storage foundation)
 
 The `whodisgit_history` IndexedDB database uses schema version 1 with an observation store keyed by subject ID and capture ID, and an independent pinned baseline store. Each capture contains normalized identities, repository metrics and dataset confidence. Historical v1 export uses `format: whodisgit-history` and includes observations and baseline references. The existing v2 snapshot format is retained.
 
 Migration preserves original localStorage keys, copies validated v2 baselines and legacy baselines, and uses an isolated `legacy:<login>` subject for baselines without a stable owner ID. Historical repository and profile counters are absent from old network-only snapshots. Only baselines carrying the strict-count marker establish verified coverage. Repeated migration and imports are idempotent; conflicting capture IDs or baseline pins and dangling references reject a transaction completely.
+
+
+Users opt in per capture with **Save observation** in the Changes view. It saves the existing public dataset without additional GitHub calls, including separate source times and partial/unconfirmed coverage. Existing compatible fixed baselines are copied in the same transaction. No demo observations, tokens, avatar URLs, or biographies enter history. The local history export/import is distinct from the v2 snapshot operations in Settings.
+
+History has a 25 MiB portable file cap, 30 observations per subject, and a 5,000-record global ceiling. A capture or import exceeding capacity fails atomically and preserves existing observations and pinned baselines. No automatic eviction runs. Per-profile and per-date management is planned in PR09. The lazy history module is subject to an independent 10 KB gzip bundle cap.

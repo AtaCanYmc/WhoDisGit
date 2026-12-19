@@ -1,4 +1,4 @@
-import type { HistoryBaseline, HistoryData, HistoryObservation } from '../domain/history';
+import { MAX_HISTORY_BYTES, MAX_HISTORY_PER_SUBJECT, MAX_HISTORY_RECORDS, serializeHistory, type HistoryBaseline, type HistoryData, type HistoryObservation } from '../domain/history';
 
 export const HISTORY_DB_NAME = 'whodisgit_history';
 const DB_VERSION = 1;
@@ -27,11 +27,16 @@ function openDatabase(): Promise<IDBDatabase> {
         request.transaction?.abort();
         return;
       }
-      const db = request.result;
-      const observations = db.createObjectStore(OBSERVATIONS, { keyPath: ['subjectId', 'captureId'] });
-      observations.createIndex('subjectId', 'subjectId');
-      observations.createIndex('capturedAt', 'capturedAt');
-      db.createObjectStore(BASELINES, { keyPath: 'subjectId' });
+      try {
+        const db = request.result;
+        const observations = db.createObjectStore(OBSERVATIONS, { keyPath: ['subjectId', 'captureId'] });
+        observations.createIndex('subjectId', 'subjectId');
+        observations.createIndex('capturedAt', 'capturedAt');
+        db.createObjectStore(BASELINES, { keyPath: 'subjectId' });
+      } catch (error) {
+        request.transaction?.abort();
+        reject(error);
+      }
     };
     request.onerror = () => reject(request.error ?? failure());
     request.onsuccess = () => {
@@ -76,7 +81,7 @@ export function readHistory(): Promise<HistoryData> {
 }
 
 /** Repeated capture IDs are idempotent. Conflicting content aborts the entire transaction. */
-export function writeHistory(data: HistoryData): Promise<void> {
+export function writeHistory(data: HistoryData, { keepExistingPins = false } = {}): Promise<void> {
   return transact('readwrite', async (observations, baselines) => {
     for (const record of data.observations) {
       const key = [record.subjectId, record.captureId];
@@ -91,10 +96,20 @@ export function writeHistory(data: HistoryData): Promise<void> {
       const observation = await result(observations.get([baseline.subjectId, baseline.captureId]));
       if (!observation) throw new DOMException('The selected baseline does not exist.', 'ConstraintError');
       const previous = await result(baselines.get(baseline.subjectId)) as HistoryBaseline | undefined;
-      if (previous && previous.captureId !== baseline.captureId) {
+      if (previous && previous.captureId !== baseline.captureId && !keepExistingPins) {
         throw new DOMException('A different baseline is already pinned.', 'ConstraintError');
       }
       if (!previous) await result(baselines.add(baseline));
+    }
+
+    // Keep an export portable within its import limit, with no silent eviction.
+    const [records, refs] = await Promise.all([result(observations.getAll()), result(baselines.getAll())]);
+    const history = { observations: records as HistoryObservation[], baselines: refs as HistoryBaseline[] };
+    const counts = new Map<HistoryObservation['subjectId'], number>();
+    for (const { subjectId } of history.observations) counts.set(subjectId, (counts.get(subjectId) ?? 0) + 1);
+    if (records.length > MAX_HISTORY_RECORDS || [...counts.values()].some((count) => count > MAX_HISTORY_PER_SUBJECT) ||
+      new TextEncoder().encode(serializeHistory(history)).length > MAX_HISTORY_BYTES) {
+      throw new DOMException('History capacity reached.', 'QuotaExceededError');
     }
   });
 }

@@ -68,7 +68,7 @@ For P1, enrich at most five selected repos per explicit action, reserve 5 core c
 | G08 | Local observed history | Minimum sample and uncertainty, avoid actionable claims about people. |
 | G09 | Local summary initially; external provider separate decision | Potential sensitive transfer and prompt injection, no token reuse; no cloud service in initial architecture. |
 
-Estimated history size: for 3,000 identities at approximately 50–100 UTF-8 bytes each plus overhead, a capture holds about 150–300 KB of relationship identities before IndexedDB overhead, or 4.5–9 MB for 30 daily observations. Repository metrics add ~100–200 bytes per repo per observation, actual size depends on serialization and browser. Proposed default opt-in 30 snapshots/account and 25 MB application soft cap; show estimates, preserve pinned baseline, offer export and explicit cleanup, test quota/eviction. Browser quota varies and persistence may be evicted; export provides user-controlled backups.
+Estimated history size: for 3,000 identities at approximately 50–100 UTF-8 bytes each plus overhead, a capture holds about 150–300 KB of relationship identities before IndexedDB overhead, or 4.5–9 MB for 30 daily observations. Repository metrics add ~100–200 bytes per repo per observation, actual size depends on serialization and browser. The initial implementation caps explicit history at 30 observations per subject and 25 MiB portable history data (5,000 records globally). It rejects over-capacity writes without evicting existing or pinned observations. Per-date cleanup and capture browsing are planned for PR09. Browser quota varies and persistence may be evicted; export provides user-controlled backups.
 
 ## Deferred or unsupported
 

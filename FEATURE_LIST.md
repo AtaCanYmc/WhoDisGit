@@ -2,7 +2,7 @@
 
 Audit baseline: commit `29c51f7`, package version 1.4.0 (identity card commits post-release). [Roadmap](ROADMAP.md) orders delivery; [implementation plan](IMPLEMENTATION_PLAN.md) breaks it into PRs; [feasibility](TECHNICAL_FEASIBILITY.md) defines endpoint codes, access, storage and limits. [Architecture](ARCHITECTURE.md) and [design](DESIGN_ROADMAP.md) define shared contracts.
 
-Status reflects the local checkout. I = implemented, P = partial, M = missing, L = previously planned, B = behavior requiring correction. Combinations indicate existing functionality that needs extension. S/M/L/XL are relative engineering sizes (one small PR through several coordinated PRs). Paths below are relative to `src/` unless otherwise noted. Endpoint codes are expanded in the feasibility document; “local” means no incremental API call. Every row includes a release criterion and targeted tests; common quality gates apply to all.
+Status reflects the audit baseline and subsequent P0 implementation updates. I = implemented, P = partial, M = missing, L = previously planned, B = behavior requiring correction. Combinations indicate existing functionality that needs extension. S/M/L/XL are relative engineering sizes (one small PR through several coordinated PRs). Paths below are relative to `src/` unless otherwise noted. Endpoint codes are expanded in the feasibility document; “local” means no incremental API call. Every row includes a release criterion and targeted tests; common quality gates apply to all.
 
 ## Verified baseline
 
@@ -12,12 +12,12 @@ Status reflects the local checkout. I = implemented, P = partial, M = missing, L
 | Rate limit, bounded parallelism, retries, ETags, abort and progress | I | `services/github/client.ts`, `budget.ts`, `features/analysis/useAnalysis.ts` |
 | Relationship lists, mutuals, search, virtualized index, interactive overlap diagram | I | `domain/relationships.ts`, `domain/conjunction.ts`, `features/network/NetworkFigure.tsx`, `features/accounts/AccountBrowser.tsx` |
 | Fixed baseline, new/lost followers, explicit baseline replacement | I | `domain/snapshots.ts`, `features/history/compareWithBaseline.ts`, `storage/snapshotStore.ts` |
-| Local baseline import/export and delete | I/B | `features/settings/LocalDataSection.tsx`; import validates whole file then writes individually, so quota failure can partially apply |
+| Local baseline import/export and delete | I | `features/settings/LocalDataSection.tsx`, `storage/snapshotStore.ts`, `historyDatabase.ts`; v2 import uses one atomic write; history transactions are atomic |
 | Repository list, search, sort, minimum stars, year filter, archive/fork labels | I | `features/repositories/RepositoriesView.tsx`, `domain/analytics.ts` |
 | Profile facts, stars/forks totals, primary language by repository count | I/P | `features/profile/ProfileView.tsx`, `domain/analytics.ts`; no per-language bytes or contribution totals |
 | Contribution image | P | `features/profile/ContributionChart.tsx`; consent-gated third-party image, no numerical dataset |
 | CSV, JSON, Markdown, NDJSON, raw view | I | `shared/export/formats.ts`, `features/analysis/RawView.tsx`; existing row contracts must survive |
-| Spectral identity card PNG/SVG | I (in review) | `features/card/CardDialog.tsx`, `shared/export/card*.ts`, `e2e/card.spec.ts`; real-device saving/usability still open |
+| Spectral identity card PNG/SVG | I (released in 1.5.0) | `features/card/CardDialog.tsx`, `shared/export/card*.ts`, `e2e/card.spec.ts`; real-device saving/usability still open |
 | Hash deep links, demo, themes, translations, accessibility | I/P | `app/route.ts`, `app/ResultView.tsx`, `features/demo/demoProfile.ts`, `i18n/translations.ts`, `index.css`; real screen readers/devices remain open |
 | Static Pages, CI, build budgets | I | `.github/workflows/`, `scripts/check-size.mjs`, `scripts/check-lighthouse.mjs`, `vite.config.ts` |
 
@@ -27,14 +27,14 @@ Status reflects the local checkout. I = implemented, P = partial, M = missing, L
 | --- | --- | --- | --- | --- |
 | F01 Evidence and completeness | I · M | — / U,N,R | domain/dataset, relationships, snapshots; services/github/schema; analysis notices | Separate reached-end, mismatched and verified coverage; no absence claim for mismatch; optional numeric missing stays unknown. Unit fixtures for 1-item shortfalls, excess, missing counters, partial lists, renamed IDs. |
 | F02 Shared quota and lazy enrichment | I · M | F01 / U,N,R,Q | services/github/client,budget,pagination; features/analysis | All requests consume one cancellable per-session budget per resource family; no unbounded fan-out; test reset, 429, abort, concurrent views, cache isolation. |
-| F03 History DB and migration | L · L | F01 / local | storage/snapshotStore, domain/snapshots, settings | Transactional versioned IndexedDB, v2 and unversioned fixtures preserved, idempotent migration, export/delete include both stores; test quota, interrupted upgrade, concurrent tabs and corrupt imports. |
+| F03 History DB and migration | I · L | F01 / local | storage/snapshotStore, domain/snapshots, settings | Transactional versioned IndexedDB, v2 and unversioned fixtures preserved, idempotent migration, export/delete include both stores; test quota, interrupted upgrade, concurrent tabs and corrupt imports. |
 | F04 Regression and accessibility gates | P · M | — / local | app, shared/components, e2e, scripts, i18n | Verify existing routes, exports/cards, network graph and demo; real-device and screen-reader review; test keyboard, 320px, 200% text, all themes/locales and build budgets. |
 
 ## A. Historical analytics
 
 | ID / feature | Status / priority / size | Dependency / API | Affected modules | Acceptance / tests |
 | --- | --- | --- | --- | --- |
-| A01 Multi-snapshot management | L / P1 / L | F03 / U,N,R | storage, domain/snapshots, features/history, settings | Explicit opt-in capture, browse dates, pin baseline, delete by account/date, export/import; test duplicate capture, retention and failure. |
+| A01 Multi-snapshot management | P / P1 / L | F03 / U,N,R | storage, domain/snapshots, features/history, settings | Explicit opt-in capture, browse dates, pin baseline, delete by account/date, export/import; test duplicate capture, retention and failure. |
 | A02 History of followers/following and relationship timeline | P / P1 / M | A01,F01 / N | domain/relationships,snapshots, features/history | Added/removed sets for both directions across verified pairs; interval labels, legacy uncertain; test rename, empty sets, missing days, incomplete boundaries. |
 | A03 Repository metrics and star/fork history | M / P1 / M | A01 / R | domain/analytics, storage, features/history,repositories | Store per-repo counts by ID and track inventory changes, star/fork net changes only across known samples; test deletions, transfers, missing counts. |
 | A04 Daily/weekly/monthly growth and date comparison | L / P1 / M | A02,A03 / local | domain/history (new), features/history | Explicit actual dates, absolute and percent changes, zero denominator unknown, gaps visible, choose any two captures; test UTC boundaries and missing periods. |
