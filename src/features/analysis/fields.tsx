@@ -76,14 +76,14 @@ export const RecentSearches: React.FC<Pick<AnalysisFieldsProps, 'recentSearches'
     <div className="flex flex-wrap items-center gap-2 text-small">
       <span className="text-muted">{t.recentSearches}</span>
       {recentSearches.map((login) => (
-        <span key={login} className="inline-flex items-center rounded-xs border border-line font-mono">
-          <button type="button" onClick={() => onUsernameChange(login)} className="min-h-8 pl-2.5 pointer-coarse:min-h-10 hover:text-accent">
+        <span key={login} className="inline-flex min-w-0 items-center rounded-xs border border-line font-mono">
+          <button type="button" onClick={() => onUsernameChange(login)} title={login} className="min-h-8 max-w-44 truncate pl-2.5 pointer-coarse:min-h-10 hover:text-accent">
             @{login}
           </button>
           <button
             type="button"
             onClick={() => onRemoveRecent(login)}
-            className="inline-flex size-8 pointer-coarse:size-10 items-center justify-center text-muted hover:text-bad"
+            className="inline-flex size-8 shrink-0 pointer-coarse:size-10 items-center justify-center text-muted hover:text-bad"
             aria-label={t.removeRecent(login)}
           >
             <X className="size-4" strokeWidth={1.75} aria-hidden="true" />

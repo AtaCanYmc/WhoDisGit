@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, Maximize, Minus, Plus, X } from 'lucide-react';
-import { layoutApart, layoutConjunction, nearestMark, REGIONS, type ApartPlan, type ConjunctionPlan, type Mark, type Region } from '../../domain/conjunction';
+import { layoutApart, layoutConjunction, nearestMark, REGIONS, type ApartPlan, type ConjunctionPlan, type Disc, type Mark, type Region } from '../../domain/conjunction';
 import { isComplete } from '../../domain/dataset';
 import type { Relationships } from '../../domain/relationships';
 import type { Language, TranslationSchema } from '../../i18n/translations';
 import type { Analysis } from '../../services/github/analyzeProfile';
 import { IconButton, iconButtonClass } from '../../shared/components/Button';
 import { ApartMarks, ConjunctionMarks, DiscLabel, RelationGlyph } from '../../shared/components/ConjunctionFigure';
+import { LABEL_SIZE, placeDiscLabel, placeName, type Box } from '../../shared/components/figureLabels';
 import { formatNumber } from '../../shared/format';
 import { useCopy } from '../../shared/hooks/useCopy';
 import { prefersReducedMotion } from '../../shared/motion';
@@ -20,18 +21,21 @@ const ROOMY_GAP = 28;
 const REACH = 24;
 /** Movement that turns a press into a drag, in pixels. */
 const DRAG_START = 5;
+/** Ring around a chosen mark, in pixels. */
+const RING = 11;
 /** The same as --standard in index.css. */
 const GLIDE_MS = 220;
 
-type Size = { width: number; height: number };
+/** `text` is the text size of the page, compared with the usual one. */
+type Size = { width: number; height: number; text: number };
 type View = { zoom: number; x: number; y: number };
 
 function useSize(ref: React.RefObject<Element>): Size {
-  const [size, setSize] = useState<Size>(() => ({ width: Math.min(800, window.innerWidth), height: 450 })); // A guess for the first layout.
+  const [size, setSize] = useState<Size>(() => ({ width: Math.min(800, window.innerWidth), height: 450, text: 1 })); // A guess for the first layout.
   useEffect(() => {
     if (!ref.current) return;
     const observer = new ResizeObserver(([{ contentRect: { width, height } }]) => {
-      if (width > 0 && height > 0) setSize({ width, height });
+      if (width > 0 && height > 0) setSize({ width, height, text: (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16 });
     });
     observer.observe(ref.current);
     return () => observer.disconnect();
@@ -133,7 +137,7 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
   const located = selected && canSelectMarks(plan) ? findMark(plan, users, selected) : null;
 
   const isSelectable = canSelectMarks(plan);
-  const margin = size.width < 560 ? 34 : 48;
+  const margin = (size.width < 560 ? 34 : 48) * size.text;
   const scale = Math.max(0.01, Math.min((size.width - 2 * margin) / plan.width, (size.height - 2 * margin) / plan.height));
   const gap = isSelectable ? Math.min(...REGIONS.map((region) => plan.regions[region]).filter(({ marks }) => marks.length > 0).map((group) => group.gap)) * scale : Infinity;
   const maxZoom = gap < CROWDED_GAP ? ROOMY_GAP / gap : 1;
@@ -211,6 +215,8 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
   const followerText = t.discFollowers(number(count(analysis.followers)));
   const followingText = t.discFollowing(number(count(analysis.following)));
   const isApart = 'marks' in plan;
+  const labelUnit = unit * size.text;
+  const labels = [...placeDiscLabel(plan.followers, 'followers', followerText, labelUnit).covers, ...placeDiscLabel(plan.following, 'following', followingText, labelUnit).covers];
   const selectedRegion = REGIONS.find((region) => selected && users[region].includes(selected)) ?? null;
   const zoomButton = 'border border-line-strong bg-canvas disabled:opacity-50';
 
@@ -233,10 +239,11 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
           ) : (
             <ConjunctionMarks plan={plan} highlight={highlight} onArrived={isComparing ? () => setIsComparing(false) : undefined} />
           )}
-          {!isComparing && <DiscLabel disc={plan.followers} side="followers" text={followerText} unit={unit} />}
-          {!isComparing && <DiscLabel disc={plan.following} side="following" text={followingText} unit={unit} />}
-          {located && <Pointer mark={located.mark} text={selected!.login} unit={unit} box={box} hasLines />}
-          {hovered && hovered.mark !== located?.mark && <Pointer mark={hovered.mark} text={users[hovered.region][hovered.index].login} unit={unit} box={box} />}
+          {located && <Crosshair mark={located.mark} unit={labelUnit} box={box} />}
+          {!isComparing && <DiscLabel disc={plan.followers} side="followers" text={followerText} unit={labelUnit} />}
+          {!isComparing && <DiscLabel disc={plan.following} side="following" text={followingText} unit={labelUnit} />}
+          {located && <Pointer mark={located.mark} text={selected!.login} unit={labelUnit} box={box} labels={labels} />}
+          {hovered && hovered.mark !== located?.mark && <Pointer mark={hovered.mark} text={users[hovered.region][hovered.index].login} unit={labelUnit} box={box} labels={labels} />}
         </svg>
         {maxZoom > 1 && (
           <div className="absolute right-0 bottom-0 flex gap-1">
@@ -266,25 +273,17 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
   );
 };
 
-const Pointer: React.FC<{ mark: Mark; text: string; unit: number; box: { x: number; y: number; width: number; height: number }; hasLines?: boolean }> = ({ mark: { x, y }, text, unit, box, hasLines }) => {
-  const r = 11 * unit;
-  const isRight = x < box.x + box.width * 0.6;
-  const isBelow = y < box.y + 48 * unit;
+const Crosshair: React.FC<{ mark: Mark; unit: number; box: Box }> = ({ mark: { x, y }, unit, box }) => {
+  const r = RING * unit;
+  return <path d={`M${x} ${box.y}V${y - r}M${x} ${y + r}V${box.y + box.height}M${box.x} ${y}H${x - r}M${x + r} ${y}H${box.x + box.width}`} className="pointer-events-none stroke-ink" strokeWidth={unit} />;
+};
+
+const Pointer: React.FC<{ mark: Mark; text: string; unit: number; box: Box; labels: readonly Disc[] }> = ({ mark, text, unit, box, labels }) => {
+  const { x, y, anchor } = placeName(mark, text, unit, box, labels);
   return (
     <g className="pointer-events-none" aria-hidden="true">
-      {hasLines && (
-        <path d={`M${x} ${box.y}V${y - r}M${x} ${y + r}V${box.y + box.height}M${box.x} ${y}H${x - r}M${x + r} ${y}H${box.x + box.width}`} className="stroke-ink" strokeWidth={unit} />
-      )}
-      <circle cx={x} cy={y} r={r} className="stroke-ink" strokeWidth={2 * unit} />
-      <text
-        x={x + (isRight ? 18 : -18) * unit}
-        y={y + (isBelow ? 28 : -16) * unit}
-        textAnchor={isRight ? 'start' : 'end'}
-        fontSize={15 * unit}
-        strokeWidth={6 * unit}
-        paintOrder="stroke"
-        className="fill-ink stroke-canvas font-semibold"
-      >
+      <circle cx={mark.x} cy={mark.y} r={RING * unit} className="stroke-ink" strokeWidth={2 * unit} />
+      <text x={x} y={y} textAnchor={anchor} fontSize={LABEL_SIZE * unit} strokeWidth={6 * unit} paintOrder="stroke" className="fill-ink stroke-canvas font-semibold">
         {text}
       </text>
     </g>

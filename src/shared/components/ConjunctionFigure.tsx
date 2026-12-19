@@ -1,5 +1,6 @@
 import React, { memo, useId, useMemo } from 'react';
 import { startApart, type ApartPlan, type ConjunctionPlan, type Disc, type Mark, type MarkGroup, type Region } from '../../domain/conjunction';
+import { EDGE, LABEL_SIZE, placeDiscLabel } from './figureLabels';
 
 // Shape repeats what color says: hollow follows you, solid is both ways, a dash is followed by you.
 const SHAPES: Record<Region, { color: string; path: (mark: Mark, gap: number) => string; strokeWidth: (gap: number) => number }> = {
@@ -25,18 +26,18 @@ const SHAPES: Record<Region, { color: string; path: (mark: Mark, gap: number) =>
 
 /** Keeps a handful of accounts from turning into giant marks. */
 const MAX_GAP = 60;
-/** Room for the outer ring. */
-const EDGE = 12;
+/** Outlines closer than this, in figure units, look like one. */
+const SAME_OUTLINE = 6;
 
 export const figureViewBox = ({ width, height }: Pick<ConjunctionPlan, 'width' | 'height'>): [number, number, number, number] => [-EDGE, -EDGE, width + 2 * EDGE, height + 2 * EDGE];
 
 const markPath = (region: Region, { marks, gap }: MarkGroup): string => marks.map((mark) => SHAPES[region].path(mark, Math.min(gap, MAX_GAP))).join('');
 
 /** Nothing for an empty list, because a ring without accounts would look like one. */
-const DiscOutline: React.FC<{ disc: Disc; color: string; isDashed?: boolean }> = ({ disc: { x, y, r }, color, isDashed }) =>
+const DiscOutline: React.FC<{ disc: Disc; color: string; dashes?: string; dashOffset?: number }> = ({ disc: { x, y, r }, color, dashes, dashOffset }) =>
   r > 0 && (
     <>
-      <circle cx={x} cy={y} r={r} className={color} strokeWidth={1.5} strokeDasharray={isDashed ? '3 6' : undefined} vectorEffect="non-scaling-stroke" />
+      <circle cx={x} cy={y} r={r} className={color} strokeWidth={1.5} strokeDasharray={dashes} strokeDashoffset={dashOffset} vectorEffect="non-scaling-stroke" />
       <circle cx={x} cy={y} r={r + EDGE - 2} className="stroke-line-strong" strokeWidth={0.75} vectorEffect="non-scaling-stroke" />
     </>
   );
@@ -60,10 +61,13 @@ export const ConjunctionMarks = memo(function ConjunctionMarks({ plan, highlight
   const start = onArrived ? startApart(plan) : null;
   const fade = (region: Region): string => `transition-opacity ${highlight && !highlight.includes(region) ? 'opacity-15' : ''}`;
 
+  // Two lists with the same accounts have the same outline. Both colors take turns on it, so that neither hides the other.
+  const isSameOutline = !start && Math.hypot(following.x - followers.x, following.y - followers.y) + Math.abs(following.r - followers.r) < SAME_OUTLINE;
+
   // While apart, an account on both lists has a mark in each disc. The two meet where the solid mark appears.
   const side = (name: 'fans' | 'following', disc: Disc, direction: 1 | -1): React.ReactElement => (
     <g className={start ? 'conjoin-slide' : undefined} style={start ? ({ '--from-x': `${direction * start.x}px`, '--from-y': `${direction * start.y}px` } as React.CSSProperties) : undefined}>
-      <DiscOutline disc={disc} color={SHAPES[name].color} />
+      <DiscOutline disc={disc} color={SHAPES[name].color} dashes={isSameOutline ? '14 14' : undefined} dashOffset={name === 'following' ? 14 : 0} />
       <MarkPath d={paths[name]} region={name} gap={regions[name].gap} className={fade(name)} />
       {start && <MarkPath d={markPath(name, regions.mutual)} region={name} gap={regions.mutual.gap} className="conjoin-leave" />}
     </g>
@@ -100,7 +104,7 @@ export const ApartMarks = memo(function ApartMarks({ plan, loaded }: ApartMarksP
         const known = marks.slice(0, Math.ceil(loaded[list] / plan.perMark));
         return (
           <g key={list}>
-            <DiscOutline disc={plan[list]} color={color} isDashed={known.length < marks.length} />
+            <DiscOutline disc={plan[list]} color={color} dashes={known.length < marks.length ? '3 6' : undefined} />
             <path d={known.map(({ x, y }) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`).join('')} className="stroke-muted" strokeWidth={Math.min(gap, MAX_GAP) * 0.34} strokeLinecap="round" />
           </g>
         );
@@ -118,22 +122,19 @@ interface DiscLabelProps {
 }
 
 /** Follows the rim of the disc. A small disc gets a straight label instead. */
-export const DiscLabel: React.FC<DiscLabelProps> = ({ disc: { x, y, r }, side, text, unit }) => {
+export const DiscLabel: React.FC<DiscLabelProps> = ({ disc, side, text, unit }) => {
   const id = `rim-${useId().replace(/\W/g, '')}`;
-  if (r === 0) return null;
-  const size = 15 * unit;
-  const rim = r + EDGE + 6 * unit;
-  const style = { className: 'fill-ink stroke-canvas font-semibold tabular-nums', fontSize: size, strokeWidth: 5 * unit, paintOrder: 'stroke', textAnchor: 'middle' } as const;
-  const isCurved = text.length * size * 0.6 < r * 1.5;
+  if (disc.r === 0) return null;
+  const { isCurved, rim, middle, baseline } = placeDiscLabel(disc, side, text, unit);
+  const style = { className: 'fill-ink stroke-canvas font-semibold tabular-nums', fontSize: LABEL_SIZE * unit, strokeWidth: 5 * unit, paintOrder: 'stroke', textAnchor: 'middle' } as const;
   if (!isCurved) {
     return (
-      <text x={x} y={side === 'followers' ? y + rim + size * 0.8 : y - rim} {...style}>
+      <text x={disc.x} y={baseline} {...style}>
         {text}
       </text>
     );
   }
-  const at = (angle: number): string => `${(x + Math.cos(angle) * rim).toFixed(1)} ${(y + Math.sin(angle) * rim).toFixed(1)}`;
-  const middle = (side === 'followers' ? -0.75 : -0.25) * Math.PI;
+  const at = (angle: number): string => `${(disc.x + Math.cos(angle) * rim).toFixed(1)} ${(disc.y + Math.sin(angle) * rim).toFixed(1)}`;
   return (
     <>
       <path id={id} d={`M${at(middle - 1)}A${rim} ${rim} 0 0 1 ${at(middle + 1)}`} />

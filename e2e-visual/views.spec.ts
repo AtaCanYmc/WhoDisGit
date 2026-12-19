@@ -15,7 +15,14 @@ async function open(page: Page, address: string, theme: string, lang = 'en'): Pr
 }
 
 // The footer has the version, which changes with every release.
-const compare = (page: Page, name: string, fullPage = true) => expect(page).toHaveScreenshot(`${name}.png`, { fullPage, mask: [page.locator('footer')] });
+const compare = async (page: Page, name: string, fullPage = true): Promise<void> => {
+  // Browsers decide themselves when to load images further down, so the same page can look different.
+  await page.evaluate(() => Promise.all([...document.images].map((image) => {
+    image.loading = 'eager';
+    return image.decode();
+  })));
+  await expect(page).toHaveScreenshot(`${name}.png`, { fullPage, mask: [page.locator('footer')] });
+};
 
 for (const [name, address] of Object.entries(VIEWS)) {
   for (const theme of ['dark', 'light']) {
