@@ -6,14 +6,18 @@ import { setupServer } from 'msw/node';
 import { StrictMode } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { serializeSnapshots } from '../domain/snapshots';
-import { translations } from '../i18n/translations';
+import { loadTexts } from '../i18n/translations';
+import { translations } from '../test/translations';
 import { API, githubHandlers, makeRepo, makeUser, makeUsers, quotaHeaders, RESET_AT, type Account } from '../test/fakeGithub';
 import { App } from './App';
 import { readUrlState, scrubCredentialUrl } from './urlState';
 
 const t = translations.en;
 const server = setupServer();
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+beforeAll(async () => {
+  server.listen({ onUnhandledFrame: 'error' });
+  await Promise.all([loadTexts('en'), loadTexts('de')]); // As main.tsx does before the first render.
+});
 afterAll(() => server.close());
 afterEach(() => server.resetHandlers());
 

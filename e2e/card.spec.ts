@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { createDataset } from '../src/domain/dataset';
 import { cardContent, type CardPart } from '../src/features/card/cardContent';
 import { demoAnalysis } from '../src/features/demo/demoProfile';
-import { translations, type Language } from '../src/i18n/translations';
+import type { Language } from '../src/i18n/translations';
 import { CARD_SIZES, drawCard, type CardFormat } from '../src/shared/export/card';
+import { translations } from '../src/test/translations';
 
 const t = translations.en;
 const formats = Object.keys(CARD_SIZES) as CardFormat[];

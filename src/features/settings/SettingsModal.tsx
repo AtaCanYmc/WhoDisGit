@@ -1,9 +1,10 @@
 import type React from 'react';
 import { X } from 'lucide-react';
-import { translations } from '../../i18n/translations';
+import type { TranslationSchema } from '../../i18n/translations';
 import { Button, IconButton } from '../../shared/components/Button';
 import { ChoiceList } from '../../shared/components/ChoiceList';
 import { Dialog } from '../../shared/components/Dialog';
+import { Notice } from '../../shared/components/Notice';
 import type { Language, ThemeChoice } from '../../types/github';
 import { APP_VERSION } from '../../version';
 import { LocalDataSection } from './LocalDataSection';
@@ -22,12 +23,13 @@ interface SettingsModalProps {
   onThemeChange: (choice: ThemeChoice) => void;
   lang: Language;
   onLanguageChange: (lang: Language) => void;
+  hasLanguageFailed: boolean;
+  t: TranslationSchema;
   onHistoryChanged: () => void;
   onLocalDataDeleted: () => void;
 }
 
-export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, themeChoice, onThemeChange, lang, onLanguageChange, onHistoryChanged, onLocalDataDeleted }) => {
-  const t = translations[lang];
+export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, themeChoice, onThemeChange, lang, onLanguageChange, hasLanguageFailed, t, onHistoryChanged, onLocalDataDeleted }) => {
   return (
     <Dialog labelledBy="settings-modal-title" onClose={onClose}>
       <div className="flex items-start justify-between gap-4">
@@ -61,6 +63,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, themeChoi
       <div className="space-y-3">
         <h3 className="text-body font-semibold">{t.languageSection}</h3>
         <ChoiceList label={t.languageSection} choices={LANGUAGES} value={lang} onChange={onLanguageChange} />
+        {hasLanguageFailed && (
+          <Notice tone="bad" role="alert">
+            {t.languageFailed}
+          </Notice>
+        )}
       </div>
 
       <LocalDataSection onHistoryChanged={onHistoryChanged} onDeleted={onLocalDataDeleted} t={t} />

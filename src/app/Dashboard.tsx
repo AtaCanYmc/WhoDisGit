@@ -10,7 +10,7 @@ import { demoAnalysis, demoDiff } from '../features/demo/demoProfile';
 import { Landing } from '../features/landing/Landing';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import { usePreferences } from '../features/settings/usePreferences';
-import { translations, type TranslationSchema } from '../i18n/translations';
+import type { TranslationSchema } from '../i18n/translations';
 import { Button } from '../shared/components/Button';
 import { Notice } from '../shared/components/Notice';
 import { transitionPage } from '../shared/motion';
@@ -43,8 +43,7 @@ function announcement(state: AnalysisState, t: TranslationSchema): string {
 }
 
 export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ startupNotices = [] }) => {
-  const { theme, themeChoice, setThemeChoice, lang, setLang } = usePreferences();
-  const t = translations[lang];
+  const { theme, themeChoice, setThemeChoice, lang, setLang, hasLanguageFailed, t } = usePreferences();
 
   const [initialRoute] = useState(() => parseRoute(window.location));
   const initialLogin = initialRoute.kind === 'profile' ? initialRoute.login : '';
@@ -288,6 +287,8 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
           onThemeChange={setThemeChoice}
           lang={lang}
           onLanguageChange={setLang}
+          hasLanguageFailed={hasLanguageFailed}
+          t={t}
           onHistoryChanged={() => setLocalDataRevision((revision) => revision + 1)}
           onLocalDataDeleted={() => {
             setRecentSearches([]);

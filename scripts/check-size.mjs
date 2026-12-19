@@ -5,7 +5,8 @@ import { gzipSync } from 'node:zlib';
 const DIR = 'dist/assets';
 /** Limits in KB, gzipped. Reasons: docs/design/PERFORMANCE_BUDGET.md. */
 const LIMITS = [
-  { name: 'JavaScript, first view', pattern: /^index-.*\.js$/, limit: 105 },
+  { name: 'JavaScript, first view', pattern: /^index-.*\.js$/, limit: 98 },
+  { name: 'JavaScript, four other languages', pattern: /^(en|es|de|fr)-.*\.js$/, limit: 28 },
   { name: 'JavaScript, results', pattern: /^ResultView-.*\.js$/, limit: 15 },
   { name: 'JavaScript, history storage', pattern: /^historyOperations-.*\.js$/, limit: 10 },
   { name: 'JavaScript, identity card', pattern: /^CardDialog-.*\.js$/, limit: 12 },

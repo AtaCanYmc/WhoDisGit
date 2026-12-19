@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Page } from '@playwright/test';
-import { translations } from '../src/i18n/translations';
+import { translations } from '../src/test/translations';
 
 const t = translations.en;
 const isApiRequest = (url: string): boolean => new URL(url).origin === 'https://api.github.com';
@@ -69,6 +69,8 @@ async function open(page: Page, path = '/', theme = 'light'): Promise<void> {
     localStorage.setItem('whodisgit_theme', value);
   }, theme);
   await page.goto(path);
+  // The page renders when the texts of the language have arrived, which can be after the load event.
+  await page.locator('#root > *').first().waitFor({ state: 'attached' });
 }
 
 async function analyze(page: Page): Promise<void> {
@@ -422,8 +424,12 @@ test('names the account under the pointer', async ({ page, isMobile }) => {
       .map(({ x, y }) => ({ x, y }))
       .find(({ y }) => y > 100)!;
   });
-  await page.mouse.move(point.x, point.y);
-  await expect(page.getByText(new RegExp(`: ${t.tabMutuals}$`))).toBeVisible();
+  // WebKit sometimes drops a single move right after loading. A real pointer sends many.
+  await expect(async () => {
+    await page.mouse.move(point.x - 1, point.y);
+    await page.mouse.move(point.x, point.y);
+    await expect(page.getByText(new RegExp(`: ${t.tabMutuals}$`))).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 5000 });
 });
 
 /** Screen positions of the marks of one relation in the workspace figure. */
