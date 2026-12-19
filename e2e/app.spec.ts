@@ -73,6 +73,13 @@ async function open(page: Page, path = '/', theme = 'light'): Promise<void> {
   await page.locator('#root > *').first().waitFor({ state: 'attached' });
 }
 
+async function expectAccessible(page: Page, scope: string): Promise<void> {
+  // Colors are lighter while a dialog fades in.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => null))));
+  const { violations } = await new AxeBuilder({ page }).include(scope).analyze();
+  expect(violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`))).toEqual([]);
+}
+
 async function analyze(page: Page): Promise<void> {
   await page.getByLabel(/GitHub Username/).fill('octo');
   await page.getByRole('button', { name: t.analyzeBtn }).click();
@@ -98,7 +105,7 @@ test('loads repository details only after selecting a repository and supports ke
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('main', { exact: true })).toBeVisible();
   expect(requests.filter((url) => url.includes('/repos/octo/repo1'))).toHaveLength(1);
-  expect((await new AxeBuilder({ page }).include('dialog').analyze()).violations).toEqual([]);
+  await expectAccessible(page, 'dialog');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(button).toBeFocused();
@@ -122,23 +129,52 @@ test('manages saved observations with the keyboard, and keeps the list after goi
   await expect(rows).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 
-  const expectAccessible = async (scope: string): Promise<void> => {
-    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => null)))); // Colors are lighter while a dialog fades in.
-    const { violations } = await new AxeBuilder({ page }).include(scope).analyze();
-    expect(violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`))).toEqual([]);
-  };
-  await expectAccessible('main');
+  await expectAccessible(page, 'main');
   const remove = rows.first().getByRole('button', { name: new RegExp(`^${t.historyDelete}`) });
   await remove.press('Enter');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText(t.historyDeletesBaseline);
-  await expectAccessible('dialog');
+  await expectAccessible(page, 'dialog');
   await page.keyboard.press('Escape');
   await expect(remove).toBeFocused();
   await remove.press('Enter');
   await dialog.getByRole('button', { name: t.historyDelete }).press('Enter');
   await expect(page.getByText(t.historyEmpty)).toBeVisible();
   await expect(page.getByRole('heading', { name: t.historyListTitle })).toBeFocused();
+});
+
+test('shows what changed between two observations, on a narrow screen and with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page);
+  await analyze(page);
+  await page.getByRole('link', { name: t.viewChanges }).click();
+  await page.getByRole('button', { name: t.historySave }).click();
+  await expect(page.getByText(t.historyNeedsTwo)).toBeVisible();
+
+  // An earlier observation without the first follower, and with someone who is gone now.
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('whodisgit_history');
+    request.onsuccess = () => {
+      const transaction = request.result.transaction('observations', 'readwrite');
+      const store = transaction.objectStore('observations');
+      store.getAll().onsuccess = ({ target }) => {
+        const [record] = (target as IDBRequest).result;
+        const items = [...record.followers.items.slice(1), { id: 987654, login: 'left-long-ago' }];
+        store.put({ ...record, captureId: 'earlier', capturedAt: new Date(Date.parse(record.capturedAt) - 7 * 86_400_000).toISOString(), followers: { ...record.followers, items } });
+      };
+      transaction.oncomplete = () => { request.result.close(); resolve(); };
+      transaction.onerror = () => reject(transaction.error);
+    };
+  }));
+  await page.reload();
+  const timeline = page.getByRole('list', { name: t.historyChangesTitle }).getByRole('button');
+  await expect(timeline).toHaveCount(1);
+  await expect(timeline).toContainText('(7 days)');
+  await expect(timeline).toContainText(`${t.metricFollowers}: +1 −1`);
+  await page.getByRole('group', { name: new RegExp(`^${t.historyChangesTitle}`) }).getByRole('button', { name: t.snapshotTabLost }).press('Enter');
+  await expect(page.getByRole('list', { name: t.snapshotTabLost }).getByText('left-long-ago')).toBeVisible();
+  expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+  await expectAccessible(page, 'main');
 });
 
 test('captures, exports, restores and deletes observation history locally', async ({ page, requests }) => {

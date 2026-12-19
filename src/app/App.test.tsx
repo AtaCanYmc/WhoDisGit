@@ -737,6 +737,40 @@ describe('explicit observation history', () => {
     expect(screen.getByText(t.baselineFirstTitle)).toBeInTheDocument();
   });
 
+  it('shows followers and followed accounts that changed between observations', async () => {
+    const { historyObservation, writeHistory } = await import('../storage/historyOperations');
+    const { demoAnalysis } = await import('../features/demo/demoProfile');
+    const { createDataset } = await import('../domain/dataset');
+    const at = (day: string, followerIds: number[], followingIds: number[], isComplete = true) => {
+      const collectedAt = `2026-11-${day}T12:00:00.000Z`;
+      const list = (ids: number[], reachedEnd = true) => createDataset({ items: ids.map((id) => makeUser(id)), reachedEnd, expectedCount: ids.length, collectedAt });
+      return historyObservation({ ...demoAnalysis, profile: { ...demoAnalysis.profile, id: 9, login: 'octo' }, profileCollectedAt: collectedAt, followers: list(followerIds, isComplete), following: list(followingIds), repos: { ...demoAnalysis.repos, collectedAt } });
+    };
+    const observations = [at('01', [1, 2], [5]), at('10', [1], [5], false), at('20', [2, 3], [6])];
+    await writeHistory({ observations, baselines: [{ subjectId: 9, captureId: observations[0].captureId }] });
+    serve(octo);
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewChanges);
+
+    const timeline = await screen.findByRole('list', { name: t.historyChangesTitle });
+    const [sinceBaseline, incomplete] = within(timeline).getAllByRole('button');
+    expect(sinceBaseline).toHaveAttribute('aria-pressed', 'true');
+    expect(sinceBaseline).toHaveTextContent(t.historySinceBaseline);
+    expect(sinceBaseline).toHaveTextContent(/\(19 days\).*Followers: \+1 −1.*Following: \+1 −1/);
+    const choose = async (label: string) => user.click(within(screen.getByRole('group', { name: new RegExp(`^${t.historyChangesTitle}`) })).getByRole('button', { name: (name) => name.startsWith(label) }));
+    for (const [label, login] of [[t.snapshotTabGained, 'user3'], [t.snapshotTabLost, 'user1'], [t.historyNewlyFollowed, 'user6'], [t.historyNoLongerFollowed, 'user5']]) {
+      await choose(label);
+      expect(networkList(label)).toEqual([login]);
+    }
+
+    await user.click(incomplete);
+    expect(incomplete).toHaveTextContent(`${t.metricFollowers}: ${t.unknown}`);
+    expect(screen.getByText(t.historyChangesUnknown)).toBeInTheDocument();
+    await choose(t.snapshotTabLost);
+    expect(screen.getByText(t.relationUnavailable)).toBeInTheDocument();
+  });
+
   it('lists saved observations, pins a baseline and deletes by date', async () => {
     const { historyObservation, readSubjectHistory, writeHistory } = await import('../storage/historyOperations');
     const { demoAnalysis } = await import('../features/demo/demoProfile');

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { MAX_HISTORY_PER_SUBJECT, newestFirst, olderThanNewest, type HistoryDataset, type HistoryObservation } from '../../domain/history';
 import type { Language, TranslationSchema } from '../../i18n/translations';
 import type { Analysis } from '../../services/github/analyzeProfile';
@@ -8,6 +9,7 @@ import { Notice } from '../../shared/components/Notice';
 import { formatCount } from '../../shared/format';
 import type { SubjectHistory } from '../../storage/historyDatabase';
 import { DeleteObservationsDialog } from './DeleteObservationsDialog';
+import { HistoryChanges } from './HistoryChanges';
 
 type Message = { tone: 'good' | 'bad'; text: (t: TranslationSchema) => string };
 interface Deletion {
@@ -54,13 +56,13 @@ export function ObservationHistory({ analysis, lang, t }: { analysis: Analysis; 
   const remove = async ({ observations }: Deletion): Promise<void> => {
     const ids = observations.map(({ captureId }) => captureId);
     await change('changing', (tools) => tools.deleteObservations(id, ids), (text) => text.historyDeleted(ids.length), (text) => text.historyDeleteFailed);
-    setDeletion(null);
-    // The pressed button may be gone.
-    requestAnimationFrame(() => headingRef.current?.focus());
+    // The pressed button may be gone. Focus can only move after the dialog has closed, so this does not wait for the next render.
+    flushSync(() => setDeletion(null));
+    headingRef.current?.focus();
   };
 
   const isLoaded = typeof history === 'object';
-  const observations = isLoaded ? newestFirst(history.observations) : [];
+  const observations = useMemo(() => (typeof history === 'object' ? newestFirst(history.observations) : []), [history]);
   const baselineId = isLoaded ? history.baselineId : null;
   const older = olderThanNewest(observations, keep, baselineId);
   const dateFormat = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
@@ -83,12 +85,13 @@ export function ObservationHistory({ analysis, lang, t }: { analysis: Analysis; 
       </div>
 
       {history === 'failed' && <p className="text-small text-bad">{t.historyReadFailed}</p>}
+      {observations.length > 0 && <HistoryChanges observations={observations} baselineId={baselineId} login={login} lang={lang} t={t} />}
       {isLoaded && (
-        <div className="space-y-3">
+        <div className="space-y-3 border-t border-line pt-6">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h3 ref={headingRef} tabIndex={-1} className="text-body font-semibold">
+            <h2 ref={headingRef} tabIndex={-1} className="text-body font-semibold">
               {t.historyListTitle}
-            </h3>
+            </h2>
             {observations.length > 0 && <p className="text-small text-muted">{t.historyUsed(observations.length, MAX_HISTORY_PER_SUBJECT)}</p>}
           </div>
 
