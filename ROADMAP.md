@@ -95,7 +95,8 @@ Audit evidence: `src/domain/dataset.ts`, `src/services/github/schema.ts`, `src/d
 - [x] P0 PR04 — lazy repository details with shared quota and accessible cancellation.
 - [ ] P0 PR05 — automated browser and visual checks passed; manual real-device, screen reader and identity card usability review remains open.
 - [x] P0 PR06 — native history database and atomic transaction tests.
-- [ ] P0 PR07–PR08 — normalization, quotas, lazy loading, accessibility review and local history foundation.
+- [x] P0 PR07 — versioned history export/import and baseline migration.
+- [ ] P0 PR08 — normalization, quotas, lazy loading, accessibility review and local history foundation.
 
 ## Prioritized milestones
 

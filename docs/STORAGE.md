@@ -53,3 +53,9 @@ Settings can export all version 2 snapshots to one file:
 Imports are limited to 20 MB. Every entry is validated, only known fields are copied, and one invalid entry rejects the whole file. An imported snapshot replaces the baseline of the same account.
 
 "Delete all local data" removes every key that starts with `whodisgit_`.
+
+## Historical observations (storage foundation)
+
+The `whodisgit_history` IndexedDB database uses schema version 1 with an observation store keyed by subject ID and capture ID, and an independent pinned baseline store. Each capture contains normalized identities, repository metrics and dataset confidence. Historical v1 export uses `format: whodisgit-history` and includes observations and baseline references. The existing v2 snapshot format is retained.
+
+Migration preserves original localStorage keys, copies validated v2 baselines and legacy baselines, and uses an isolated `legacy:<login>` subject for baselines without a stable owner ID. Historical repository and profile counters are absent from old network-only snapshots. Only baselines carrying the strict-count marker establish verified coverage. Repeated migration and imports are idempotent; conflicting capture IDs or baseline pins and dangling references reject a transaction completely.
