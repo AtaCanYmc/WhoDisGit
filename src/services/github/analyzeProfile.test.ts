@@ -201,7 +201,7 @@ describe('schema', () => {
     const user = parseUser({ ...makeUsers(1, 1)[0], followers: 1, following: 2, public_repos: 3, plan: { name: 'pro' }, private_gists: 9 });
     expect(user).not.toHaveProperty('plan');
     expect(user).not.toHaveProperty('private_gists');
-    expect(user).toMatchObject({ name: null, public_gists: 0, hireable: null });
+    expect(user).toMatchObject({ name: null, public_gists: undefined, hireable: null });
   });
   it('rejects malformed payloads', () => {
     for (const parse of [() => parseUser({ id: 1 }), () => parseRepo(null), () => parseSimpleUser([]), () => parseList({}, parseRepo)]) {
@@ -209,6 +209,13 @@ describe('schema', () => {
     }
   });
   it('fills optional repository fields', () => {
-    expect(parseRepo({ id: 1, name: 'a', html_url: 'x', stargazers_count: 0 })).toMatchObject({ forks_count: 0, language: null, fork: false });
+    expect(parseRepo({ id: 1, name: 'a', html_url: 'x', stargazers_count: 0 })).toMatchObject({ forks_count: undefined, language: null, fork: undefined });
   });
+  it('preserves real zero and false, and rejects invalid optional fields', () => {
+    const base = { id: 1, name: 'a', html_url: 'x', stargazers_count: 0 };
+    expect(parseRepo({ ...base, forks_count: 0, fork: false, archived: false })).toMatchObject({ forks_count: 0, fork: false, archived: false });
+    expect(parseRepo({ ...base, forks_count: -1, fork: 'false', archived: 1, created_at: 'bad' })).toMatchObject({ forks_count: undefined, fork: undefined, archived: undefined, created_at: undefined });
+    expect(() => parseRepo({ ...base, stargazers_count: -1 })).toThrow();
+  });
+
 });

@@ -55,7 +55,7 @@ export const RepositoriesView: React.FC<RepositoriesViewProps> = ({ repos, login
         {totals.map(([label, value]) => (
           <div key={label}>
             <dt className="text-small text-muted">{label}</dt>
-            <dd className="type-data text-title font-medium">{formatCount(value, lang, exact)}</dd>
+            <dd className="type-data text-title font-medium">{value === null || (!exact && items.length === 0) ? t.unknown : formatCount(value, lang, exact)}</dd>
           </div>
         ))}
       </dl>
@@ -186,7 +186,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({ repos, mostStars, sor
               </td>
               <td role="cell" className={numberClass}>
                 <span className="max-sm:hidden">{repo.forks_count === undefined ? t.unknown : formatNumber(repo.forks_count, lang)}</span>
-                <span className="text-small sm:hidden">{repo.forks_count === undefined ? '' : t.repoForks(formatNumber(repo.forks_count, lang))}</span>
+                <span className="text-small sm:hidden">{repo.forks_count === undefined ? t.unknown : t.repoForks(formatNumber(repo.forks_count, lang))}</span>
               </td>
               <td role="cell" className={`${numberClass} text-small max-sm:hidden sm:whitespace-nowrap`}>
                 {formatDate(repo.created_at)}

@@ -102,8 +102,10 @@ describe('repository analytics', () => {
   const names = (overrides: Partial<RepoFilter>): string[] => filterAndSortRepos(repos, { ...filter, ...overrides }).map((repo) => repo.name);
 
   it('aggregates totals', () => {
-    expect(computeRepoMetrics(repos)).toEqual({ totalStars: 17, totalForks: 10, sources: 3, forked: 1, topLanguage: { language: 'Rust', count: 2 } });
+    expect(computeRepoMetrics(repos)).toEqual({ totalStars: 17, totalForks: null, sources: 3, forked: 1, topLanguage: { language: 'Rust', count: 2 } });
     expect(computeRepoMetrics([]).topLanguage).toBeNull();
+    expect(computeRepoMetrics([makeRepo(5, { fork: undefined })])).toMatchObject({ sources: null, forked: null });
+    expect(computeRepoMetrics([makeRepo(6, { forks_count: 0 })]).totalForks).toBe(0);
   });
   it('sorts by every criterion', () => {
     expect(names({ sortBy: 'stars' })).toEqual(['alpha', 'zeta', 'bare', 'mid']);
@@ -115,6 +117,6 @@ describe('repository analytics', () => {
     expect(names({ search: 'TOOL' })).toEqual(['alpha']);
     expect(names({ minStars: 5 })).toEqual(['alpha', 'zeta']);
     expect(names({ createdYear: '2021' })).toEqual(['zeta']);
-    expect(availableYears(repos)).toEqual(['2025', '2021', '2020']);
+    expect(availableYears(repos)).toEqual(['2021', '2020']);
   });
 });

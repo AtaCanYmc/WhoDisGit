@@ -30,16 +30,17 @@ export function buildRawData(state: AnalysisState, lang: Language, t: Translatio
       const { profile, followers, following, repos } = state.analysis;
       const { notFollowingBack, fans, mutuals } = computeRelationships(followers, following);
       const metrics = computeRepoMetrics(repos.items);
+      const hasRepoData = repos.status === 'complete' || repos.items.length > 0;
       return {
         status: 'success',
-        user: profile,
+        user: { ...profile, public_gists: profile.public_gists ?? null, created_at: profile.created_at ?? null },
         // Null means "cannot be known from the data collected", never zero.
         metrics: {
-          totalStars: metrics.totalStars,
-          totalForks: metrics.totalForks,
-          topLanguage: metrics.topLanguage,
-          sourcesCount: metrics.sources,
-          forksCount: metrics.forked,
+          totalStars: hasRepoData ? metrics.totalStars : null,
+          totalForks: hasRepoData ? metrics.totalForks : null,
+          topLanguage: repos.status === 'complete' ? metrics.topLanguage : null,
+          sourcesCount: hasRepoData ? metrics.sources : null,
+          forksCount: hasRepoData ? metrics.forked : null,
           unfollowersCount: notFollowingBack?.length ?? null,
           fansCount: fans?.length ?? null,
           mutualsCount: mutuals.length,
@@ -53,7 +54,7 @@ export function buildRawData(state: AnalysisState, lang: Language, t: Translatio
         mutuals,
         following: following.items,
         followers: followers.items,
-        repos: repos.items,
+        repos: repos.items.map((repo) => ({ ...repo, forks_count: repo.forks_count ?? null, fork: repo.fork ?? null, archived: repo.archived ?? null, created_at: repo.created_at ?? null, updated_at: repo.updated_at ?? null })),
       };
     }
   }

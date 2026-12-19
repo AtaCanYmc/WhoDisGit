@@ -41,7 +41,7 @@ export const ProfileView: React.FC<{ analysis: Analysis; theme: ThemeMode; lang:
     [t.metricFollowers, formatCount(profile.followers, lang)],
     [t.metricFollowing, formatCount(profile.following, lang)],
     [t.metricRepos, formatCount(profile.public_repos, lang)],
-    [t.metricSources, formatCount(metrics.sources, lang, exact)],
+    [t.metricSources, metrics.sources === null || (!exact && repos.items.length === 0) ? t.unknown : formatCount(metrics.sources, lang, exact)],
     // With missing repositories, another language could be ahead.
     [t.metricPrimaryLang, exact ? metrics.topLanguage?.language : t.unknown],
     [t.metricGists, profile.public_gists === undefined ? t.unknown : formatCount(profile.public_gists, lang)],
