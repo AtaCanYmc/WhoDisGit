@@ -591,6 +591,32 @@ describe('addresses', () => {
   });
 });
 
+describe('profile evidence', () => {
+  it('ranks repositories by the chosen value and scope, and lists public fields', async () => {
+    const repos = [
+      makeRepo(1, { name: 'popular', stargazers_count: 50, forks_count: 1, pushed_at: '2024-01-01T00:00:00Z' }),
+      makeRepo(2, { name: 'recent', stargazers_count: 5, forks_count: 9, pushed_at: '2026-01-01T00:00:00Z' }),
+      makeRepo(3, { name: 'a-fork', stargazers_count: 90, forks_count: undefined, fork: true }),
+    ];
+    serve({ ...octo, repos, profile: { bio: 'Hello', location: null } });
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewProfile);
+    const ranking = () => within(screen.getByRole('list', { name: t.bestTitle })).getAllByRole('listitem').map(({ textContent }) => textContent);
+    expect(ranking()).toEqual(['1.popular50', '2.recent5']);
+    expect(screen.queryByText(t.bestIncomplete)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: t.bestForks }));
+    expect(ranking()).toEqual([`1.a-fork${t.forkBadge}90`, '2.popular50', '3.recent5']);
+    await user.selectOptions(screen.getByRole('combobox', { name: t.sortLabel }), t.repoLastPush);
+    expect(ranking()).toEqual(['1.recentJan 1, 2026', '2.popularJan 1, 2024']);
+    expect(screen.getByText(t.bestIncomplete)).toBeInTheDocument();
+
+    const fields = within(screen.getByRole('list', { name: t.checklistTitle })).getAllByRole('listitem').map(({ textContent }) => textContent);
+    expect(fields).toEqual([`${t.columnName}${t.checklistEmpty}`, `${t.checklistBio}${t.checklistPublic}`, `${t.profileLocation}${t.checklistEmpty}`, `${t.profileCompany}${t.unknown}`, `${t.profileWebsite}${t.unknown}`]);
+    expect(screen.getByRole('list', { name: t.milestoneTitle })).toHaveTextContent(`${t.metricTotalStars} 100+`);
+  });
+});
+
 describe('privacy', () => {
   it('contacts the chart provider only after consent', async () => {
     serve(octo);

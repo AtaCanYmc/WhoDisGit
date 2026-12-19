@@ -42,6 +42,7 @@ export interface GithubRepo {
   archived?: boolean;
   created_at?: string;
   updated_at?: string;
+  pushed_at?: string;
 }
 
 export type RepoSortOption = 'stars' | 'forks' | 'updated' | 'name';

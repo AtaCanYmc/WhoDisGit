@@ -18,6 +18,8 @@ const optionalBoolean = (value: unknown): boolean | undefined => typeof value ==
 const optionalDate = (value: unknown): string | undefined =>
   typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : undefined;
 const optionalText = (value: unknown): string | null => (typeof value === 'string' ? value : null);
+/** A field that is missing stays undefined, because only null means that the owner left it empty. */
+const profileText = (value: unknown): string | null | undefined => (value === undefined ? undefined : optionalText(value));
 
 /** The parsers copy only the fields the app uses, so private fields never reach exports. */
 export function parseSimpleUser(value: unknown): GithubSimpleUser {
@@ -29,11 +31,11 @@ export function parseUser(value: unknown): GithubUser {
   const user = fields(value);
   return {
     ...parseSimpleUser(user),
-    name: optionalText(user.name),
-    bio: optionalText(user.bio),
-    location: optionalText(user.location),
-    company: optionalText(user.company),
-    blog: optionalText(user.blog),
+    name: profileText(user.name),
+    bio: profileText(user.bio),
+    location: profileText(user.location),
+    company: profileText(user.company),
+    blog: profileText(user.blog),
     followers: count(user.followers),
     following: count(user.following),
     public_repos: count(user.public_repos),
@@ -58,6 +60,7 @@ export function parseRepo(value: unknown): GithubRepo {
     archived: optionalBoolean(repo.archived),
     created_at: optionalDate(repo.created_at),
     updated_at: optionalDate(repo.updated_at),
+    pushed_at: optionalDate(repo.pushed_at),
   };
 }
 

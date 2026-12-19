@@ -19,7 +19,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 | [11 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/85) | A03 | Capture and compare per-repository counts/inventory by stable ID, test renamed/deleted repos and partial. |
 | [12 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/86) | A04 | Add date selector, comparable daily/weekly/monthly series, gap/zero-denominator cases; accessible chart table. |
 | [13 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/87) | B01 | Extend existing Profile to overview with dated counts, growth links and uncertainty, retain existing route. |
-| 14 | B02,B03 | Add public checklist/badges and explicit ranking selectors, validate partial and optional fields. |
+| [14 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/89) | B02,B03 | Add public checklist/badges and explicit ranking selectors, validate partial and optional fields. |
 | 15 | R02 | Add selected-repo README/license evidence requests, parser boundaries and safe UI; test unavailable/hostile content. |
 | 16 | R01 | Add maintenance/health rubric, configurable stale threshold and evidence detail; pure rubric tests. |
 | 17 | D01 | Extend hash route and comparison session loader with one shared budget, independent error/cancel results and route tests. |
@@ -73,6 +73,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR12 complete locally. Any two observations can be compared. Growth by UTC day, week and month as chart and table, with gaps and without percentages from zero. The history view is a file of its own (6.4 KB), so the results went from 14.4 to 11.5 KB. 448 unit/integration tests and 314 browser checks passed.
 - PR13 complete locally. The Profile view starts with the main counts, their date and links to the details. With a saved observation it shows the change since the baseline, or since the oldest one. 451 unit/integration tests and 314 browser checks passed.
 - Texts of results, inserted between PR13 and PR14: they load with the first result. First JavaScript 81.0 KB, another language about 4.3 KB, texts of results about 3 KB. Limits lowered to 94 and 20 KB.
+- PR14 complete locally. Ranking by stars, forks or last push with ties, scope and a note for missing values. Fields that GitHub did not send are unknown and not empty. 460 unit/integration tests and 324 browser checks passed. This closes M3.
 - Review branch rebased onto released 1.5.0. Final Lighthouse gates passed; 28 of 30 visual comparisons matched, with the two intended Settings differences inspected for desktop and phone.
 
 ## Milestone release checkpoints

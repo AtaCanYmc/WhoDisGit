@@ -9,7 +9,9 @@ import { GithubIcon } from '../../shared/components/GithubIcon';
 import { formatCount } from '../../shared/format';
 import { toSafeExternalUrl } from '../../shared/security/urls';
 import type { ThemeMode } from '../../types/github';
+import { BestRepositories } from './BestRepositories';
 import { ContributionChart } from './ContributionChart';
+import { ProfileEvidence } from './ProfileEvidence';
 import { ProfileOverview, type ViewLinks } from './ProfileOverview';
 
 function memberSince(createdAt: string | undefined, lang: Language): string | null {
@@ -77,6 +79,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ analysis, isDemo, link
           </a>
         )}
       </div>
+      {repos.items.length > 0 && <BestRepositories repos={repos} lang={lang} t={t} />}
+      <ProfileEvidence analysis={analysis} lang={lang} t={t} />
       {/* The chart service looks the name up on GitHub, so a profile without a GitHub page has no chart. */}
       {profileUrl && <ContributionChart key={profile.login} login={profile.login} theme={theme} t={t} />}
     </div>

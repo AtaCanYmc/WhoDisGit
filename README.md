@@ -62,7 +62,7 @@
 | **Network** | A figure of two overlapping discs, one mark per account, next to the lists: accounts only you follow, accounts that only follow you, both ways, all followers, and everyone you follow |
 | **Changes** | New followers, and accounts that no longer follow you, since the baseline saved in your browser, plus saved observations and what changed between them |
 | **Repositories** | Stars, forks, languages and dates in a table with search, filters and four sort orders; selected repository details load on demand |
-| **Profile** | Main counts with their date and changes since a saved observation, profile details, public gists, main language, and an optional contribution chart |
+| **Profile** | Main counts with their date and changes since a saved observation, top repositories, filled-in profile fields, milestones, public gists, main language, and an optional contribution chart |
 
 Many tools call everyone who does not follow back an "unfollower". WhoDisGit does not, because such an account may never have followed you. Only the **Changes** view shows who stopped following, and it needs an earlier analysis to compare with.
 

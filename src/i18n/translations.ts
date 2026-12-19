@@ -350,6 +350,21 @@ export interface WorkspaceSchema {
   zoomIn: string;
   zoomOut: string;
   zoomReset: string;
+  checklistTitle: string;
+  checklistExplain: string;
+  checklistBio: string;
+  checklistPublic: string;
+  checklistEmpty: string;
+  milestoneTitle: string;
+  milestoneExplain: string;
+  milestoneLanguages: string;
+  milestoneYears: string;
+  bestTitle: string;
+  bestForks: string;
+  bestArchived: string;
+  bestIncomplete: string;
+  bestNone: string;
+  bestTied: (count: string) => string;
 }
 
 export type WorkspaceTexts = TranslationSchema & WorkspaceSchema;

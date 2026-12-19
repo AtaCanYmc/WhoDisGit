@@ -201,7 +201,9 @@ describe('schema', () => {
     const user = parseUser({ ...makeUsers(1, 1)[0], followers: 1, following: 2, public_repos: 3, plan: { name: 'pro' }, private_gists: 9 });
     expect(user).not.toHaveProperty('plan');
     expect(user).not.toHaveProperty('private_gists');
-    expect(user).toMatchObject({ name: null, public_gists: undefined, hireable: null });
+    expect(user).toMatchObject({ name: undefined, public_gists: undefined, hireable: null });
+    // Only null means that the owner left the field empty.
+    expect(parseUser({ ...makeUsers(1, 1)[0], followers: 1, following: 2, public_repos: 3, name: null, bio: 'Hi' })).toMatchObject({ name: null, bio: 'Hi', company: undefined });
   });
   it('rejects malformed payloads', () => {
     for (const parse of [() => parseUser({ id: 1 }), () => parseRepo(null), () => parseSimpleUser([]), () => parseList({}, parseRepo)]) {

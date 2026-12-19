@@ -33,7 +33,17 @@ Below that, the Profile view shows these rows when values exist:
 
 The profile heading also renders a hireable label when the profile response has `hireable: true`. The hireable value is not part of the fact list.
 
-The view ends with a button to open the GitHub profile. Links accept only absolute `http` or `https` URLs without embedded credentials, using `toSafeExternalUrl`. A malformed or unsafe value is not rendered as a link.
+### Top repositories
+
+The first five repositories by stars, forks or last push. Forks and archived repositories are left out unless you include them. Equal values share a rank, and the view says how many more have the value of the last one. Repositories without any star or fork are not listed. When the list is incomplete or a value is missing, the view says that a repository may be absent.
+
+### Public profile fields and milestones
+
+The fields list says which of name, bio, location, company and website the owner has filled in. **Unknown** means that GitHub's answer did not have the field. This is not a score.
+
+Milestones are round numbers that the public counts reach: followers, repositories, stars, languages and full years of membership. Only the highest one of each kind is shown. They are defined in `src/domain/profileEvidence.ts` and are not GitHub achievements. A lower bound is enough to reach one.
+
+A button opens the GitHub profile. Links accept only absolute `http` or `https` URLs without embedded credentials, using `toSafeExternalUrl`. A malformed or unsafe value is not rendered as a link.
 
 ## Repository metrics
 
