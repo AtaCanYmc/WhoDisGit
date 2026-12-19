@@ -239,6 +239,7 @@ No. It is a static page without a server, so it sees changes only when you run a
 Detailed subsystem documentation is maintained in the [`docs/`](docs/README.md) directory:
 
 - [Documentation Index](docs/README.md): Architecture overview and technical document catalog.
+- [Wiki Documentation](docs/wiki/Home.md): User guide, Spectral Atlas design pages, developer guide and community pages. The live version is on the [GitHub Wiki](https://github.com/AtaCanYmc/WhoDisGit/wiki).
 - [Engineering Audit](docs/ENGINEERING_AUDIT.md): Verified findings and their status.
 - [Architecture](docs/ARCHITECTURE.md): Layers, data completeness, identity matching and design decisions.
 - [GitHub API Integration](docs/API_INTEGRATION.md): Endpoints, pagination, rate limits and errors.

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" width="100%" role="img" aria-labelledby="title desc">
+  <title id="title">Conjunction geometry</title>
+  <desc id="desc">Two discs whose areas match follower and following counts overlap by the mutual follows. The left disc is larger, the right disc is smaller, and the overlap is the lens area. Labels show radius a for followers, radius b for following, center distance d, and the intersection area equal to mutual follows. A legend shows the three mark shapes.</desc>
+  <rect width="980" height="620" fill="#F8F3E8"/>
+  <text x="40" y="48" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="24" font-weight="600" fill="#222D36">Conjunction geometry</text>
+  <text x="40" y="74" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="14" fill="#575C57">Discs and overlap are proportional to counts. Positions inside a region carry no meaning.</text>
+
+  <!-- Discs: followers center (340, 300) r=190; following center (610, 300) r=138; distance 270 -->
+  <circle cx="340" cy="300" r="190" fill="#EDE3D5" fill-opacity="0.35" stroke="#2E606A" stroke-width="2.5"/>
+  <circle cx="610" cy="300" r="138" fill="#EDE3D5" fill-opacity="0.35" stroke="#BD4C32" stroke-width="2.5"/>
+  <!-- Lens highlight approximated by clipping path -->
+  <defs>
+    <clipPath id="followersClip"><circle cx="340" cy="300" r="190"/></clipPath>
+  </defs>
+  <g clip-path="url(#followersClip)">
+    <circle cx="610" cy="300" r="138" fill="#E2D9C6" fill-opacity="0.9" stroke="#222D36" stroke-width="1.5"/>
+  </g>
+
+  <!-- Center points and distance -->
+  <line x1="340" y1="300" x2="610" y2="300" stroke="#575C57" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <circle cx="340" cy="300" r="4" fill="#222D36"/>
+  <circle cx="610" cy="300" r="4" fill="#222D36"/>
+  <text x="475" y="288" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="14" fill="#222D36">d</text>
+
+  <!-- Radius a -->
+  <line x1="340" y1="300" x2="220" y2="170" stroke="#222D36" stroke-width="1.5"/>
+  <text x="250" y="225" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="14" fill="#222D36">a = √(F / π)</text>
+
+  <!-- Radius b -->
+  <line x1="610" y1="300" x2="708" y2="230" stroke="#222D36" stroke-width="1.5"/>
+  <text x="690" y="214" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="14" fill="#222D36">b = √(G / π)</text>
+
+  <!-- Region labels -->
+  <text x="185" y="300" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#2E606A">Follow you only</text>
+  <text x="185" y="320" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="12" fill="#575C57">fans</text>
+  <text x="475" y="430" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#222D36">Both ways</text>
+  <text x="475" y="450" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="12" fill="#575C57">mutual = lens area</text>
+  <text x="700" y="300" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="15" font-weight="600" fill="#BD4C32">You follow only</text>
+  <text x="700" y="320" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="12" fill="#575C57">following</text>
+
+  <!-- Disc captions -->
+  <text x="340" y="516" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#2E606A">Followers: F = fans + mutual</text>
+  <text x="340" y="536" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="12" fill="#575C57">πa² proportional to F</text>
+  <text x="610" y="516" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="14" font-weight="600" fill="#BD4C32">Following: G = following + mutual</text>
+  <text x="610" y="536" text-anchor="middle" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="12" fill="#575C57">πb² proportional to G</text>
+
+  <!-- Formula box -->
+  <rect x="40" y="100" width="300" height="96" rx="2" fill="#F0E9D9" stroke="#CDC3B0"/>
+  <text x="56" y="126" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="13" font-weight="600" fill="#222D36">Overlap condition</text>
+  <text x="56" y="150" font-family="Geist Mono, ui-monospace, Menlo, monospace" font-size="12" fill="#222D36">lensArea(a, b, d) = mutual</text>
+  <text x="56" y="172" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="12" fill="#575C57">d is found by 40-step bisection in [|a-b|, a+b].</text>
+
+  <!-- Legend -->
+  <line x1="40" y1="566" x2="940" y2="566" stroke="#CDC3B0"/>
+  <circle cx="540" cy="592" r="5" fill="none" stroke="#2E606A" stroke-width="2.2"/>
+  <text x="556" y="597" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="13" fill="#222D36">Follows you only</text>
+  <circle cx="690" cy="592" r="5" fill="#222D36"/>
+  <text x="706" y="597" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="13" fill="#222D36">Both ways</text>
+  <line x1="800" y1="592" x2="814" y2="585" stroke="#BD4C32" stroke-width="3" stroke-linecap="round"/>
+  <text x="824" y="597" font-family="Archivo, Arial, Helvetica, sans-serif" font-size="13" fill="#222D36">You follow only</text>
+</svg>
