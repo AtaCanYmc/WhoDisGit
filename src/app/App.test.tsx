@@ -804,6 +804,26 @@ describe('explicit observation history', () => {
     expect(screen.getByText(t.relationUnavailable)).toBeInTheDocument();
   });
 
+  it('shows in the profile what changed since an observation, with links to the details', async () => {
+    const { historyObservation, writeHistory } = await import('../storage/historyOperations');
+    const { demoAnalysis } = await import('../features/demo/demoProfile');
+    serve(octo);
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewProfile);
+    const followers = () => screen.getByRole('link', { name: t.metricFollowers }).closest('div')!;
+    const now = Number(followers().querySelector('dd')!.textContent);
+    expect(screen.queryByRole('link', { name: t.growthTitle })).not.toBeInTheDocument();
+    await openView(user, t.viewNetwork);
+
+    const earlier = historyObservation({ ...demoAnalysis, profile: { ...demoAnalysis.profile, id: 9, login: 'octo', followers: now + 4 }, profileCollectedAt: '2026-01-01T12:00:00.000Z', followers: { ...demoAnalysis.followers, items: [], expectedCount: now + 4, confidence: 'partial', reachedEnd: false, collectedAt: '2026-01-01T12:00:00.000Z' }, following: { ...demoAnalysis.following, collectedAt: '2026-01-01T12:00:00.000Z' }, repos: { ...demoAnalysis.repos, collectedAt: '2026-01-01T12:00:00.000Z' } });
+    await writeHistory({ observations: [earlier], baselines: [] });
+    await openView(user, t.viewProfile);
+    expect(await screen.findByRole('link', { name: t.growthTitle })).toHaveAttribute('href', '#/octo/changes');
+    expect(followers()).toHaveTextContent(`${now}−4`);
+    expect(screen.getByRole('link', { name: t.metricTotalStars })).toHaveAttribute('href', '#/octo/repositories');
+  });
+
   it('lists saved observations, pins a baseline and deletes by date', async () => {
     const { historyObservation, readSubjectHistory, writeHistory } = await import('../storage/historyOperations');
     const { demoAnalysis } = await import('../features/demo/demoProfile');

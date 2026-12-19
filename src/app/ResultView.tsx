@@ -9,7 +9,7 @@ import { RepositoriesView } from '../features/repositories/RepositoriesView';
 import type { Language, TranslationSchema } from '../i18n/translations';
 import type { ThemeMode } from '../types/github';
 import { LoadErrorBoundary } from './LoadErrorBoundary';
-import type { View } from './route';
+import { routeHash, type View } from './route';
 
 const ObservationHistory = lazy(() => import('../features/history/ObservationHistory').then((module) => ({ default: module.ObservationHistory })));
 
@@ -46,7 +46,10 @@ export const ResultView: React.FC<ResultViewProps> = ({ view, result: { analysis
       );
     case 'repositories':
       return <RepositoriesView repos={analysis.repos} login={login} loadDetails={isDemo ? undefined : loadRepositoryDetails} lang={lang} t={t} />;
-    case 'profile':
-      return <ProfileView analysis={analysis} theme={theme} lang={lang} t={t} />;
+    case 'profile': {
+      const linkTo = (target: View): string => routeHash(isDemo ? { kind: 'demo', view: target } : { kind: 'profile', login, view: target });
+      const links = { network: linkTo('network'), repositories: linkTo('repositories'), changes: linkTo('changes') };
+      return <ProfileView analysis={analysis} isDemo={isDemo} links={links} theme={theme} lang={lang} t={t} />;
+    }
   }
 };

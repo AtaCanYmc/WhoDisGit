@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { growthSeries, metricValue, type GrowthPeriod } from './growth';
+import { changesSince, growthSeries, metricValue, type GrowthPeriod } from './growth';
 import type { HistoryDataset, HistoryObservation, RepositoryObservation } from './history';
 
 const list = <T,>(items: T[], confidence: HistoryDataset<T>['confidence'] = 'verified'): HistoryDataset<T> => ({
@@ -59,5 +59,22 @@ describe('metricValue', () => {
     const copied = seen(day, 0, { profile: null, followers: list([{ id: 1, login: 'a' }]), following: list([], 'unconfirmed') });
     expect((['followers', 'following', 'repositories'] as const).map((metric) => metricValue(copied, metric))).toEqual([1, null, null]);
     expect((['followers', 'following', 'repositories'] as const).map((metric) => metricValue(seen(day, 7), metric))).toEqual([7, 4, 2]);
+  });
+});
+
+describe('changesSince', () => {
+  const observations = [seen('2026-03-01T12:00:00.000Z', 10), seen('2026-03-03T12:00:00.000Z', 12), seen('2026-03-09T12:00:00.000Z', 99)];
+  const current = seen('2026-03-05T12:00:00.000Z', 15, { repos: null });
+
+  it('starts at the baseline, or else at the oldest observation', () => {
+    expect(changesSince(current, observations, observations[1].captureId)).toMatchObject({ capturedAt: '2026-03-03T12:00:00.000Z', changes: { followers: 3, following: 0 } });
+    expect(changesSince(current, observations, null)).toMatchObject({ capturedAt: '2026-03-01T12:00:00.000Z', changes: { followers: 5 } });
+    expect(changesSince(current, observations, observations[2].captureId)?.changes.followers).toBe(5);
+  });
+
+  it('keeps unknown counts unknown, and needs something older', () => {
+    expect(changesSince(current, observations, null)?.changes.stars).toBeNull();
+    expect(changesSince(current, [observations[2], current], current.captureId)).toBeNull();
+    expect(changesSince(current, [], null)).toBeNull();
   });
 });

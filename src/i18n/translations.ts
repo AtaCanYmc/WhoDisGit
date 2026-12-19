@@ -174,6 +174,7 @@ export interface TranslationSchema {
   historyCompare: string;
   historyCompareFrom: string;
   historyCompareTo: string;
+  overviewSince: (date: string) => string;
   growthTitle: string;
   growthExplain: string;
   growthMetric: string;
