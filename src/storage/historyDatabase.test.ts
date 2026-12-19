@@ -1,0 +1,69 @@
+import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { HistoryObservation } from '../domain/history';
+import { clearHistory, HISTORY_DB_NAME, readHistory, writeHistory } from './historyDatabase';
+
+const date = '2026-12-19T12:00:00.000Z';
+const record = (captureId: string): HistoryObservation => ({
+  version: 1, subjectId: 9, login: 'octo', captureId, capturedAt: date, origin: 'live',
+  profile: { followers: 0, following: 0, publicRepos: 0 },
+  followers: { items: [], expectedCount: 0, collectedAt: date, reachedEnd: true, confidence: 'verified', warnings: [] },
+  following: { items: [], expectedCount: 0, collectedAt: date, reachedEnd: true, confidence: 'verified', warnings: [] },
+  repos: null,
+});
+
+beforeEach(() => vi.stubGlobal('indexedDB', new IDBFactory()));
+afterEach(() => vi.unstubAllGlobals());
+
+describe('history database', () => {
+  it('creates the versioned schema and safely reopens it', async () => {
+    expect(await readHistory()).toEqual({ observations: [], baselines: [] });
+    await writeHistory({ observations: [record('a')], baselines: [{ subjectId: 9, captureId: 'a' }] });
+    const opened = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open(HISTORY_DB_NAME);
+      request.onsuccess = () => resolve(request.result);
+    });
+    expect(opened.version).toBe(1);
+    expect(Array.from(opened.objectStoreNames)).toEqual(['baselines', 'observations']);
+    opened.close();
+    expect(await readHistory()).toEqual({ observations: [record('a')], baselines: [{ subjectId: 9, captureId: 'a' }] });
+  });
+
+  it('deduplicates retry IDs even when two tabs capture concurrently', async () => {
+    const input = { observations: [record('a')], baselines: [{ subjectId: 9, captureId: 'a' }] };
+    await Promise.all([writeHistory(input), writeHistory(input)]);
+    expect(await readHistory()).toEqual(input);
+  });
+
+  it('rolls back a whole batch on a conflicting ID or a dangling baseline', async () => {
+    await writeHistory({ observations: [record('a')], baselines: [] });
+    await expect(writeHistory({ observations: [record('b'), { ...record('a'), login: 'other' }], baselines: [] })).rejects.toMatchObject({ name: 'ConstraintError' });
+    await expect(writeHistory({ observations: [record('c')], baselines: [{ subjectId: 9, captureId: 'missing' }] })).rejects.toMatchObject({ name: 'ConstraintError' });
+    expect(await readHistory()).toEqual({ observations: [record('a')], baselines: [] });
+  });
+
+  it('does not silently replace an existing baseline and clears both stores', async () => {
+    const input = { observations: [record('a')], baselines: [{ subjectId: 9, captureId: 'a' }] };
+    await writeHistory(input);
+    await expect(writeHistory({ observations: [record('b')], baselines: [{ subjectId: 9, captureId: 'b' }] })).rejects.toMatchObject({ name: 'ConstraintError' });
+    expect(await readHistory()).toEqual(input);
+    await clearHistory();
+    expect(await readHistory()).toEqual({ observations: [], baselines: [] });
+  });
+
+  it('rolls back a batch when a later write fails from quota exhaustion', async () => {
+    const add = IDBObjectStore.prototype.add;
+    let attempts = 0;
+    vi.spyOn(IDBObjectStore.prototype, 'add').mockImplementation(function (this: IDBObjectStore, value, key) {
+      if (++attempts === 2) throw new DOMException('Disk full', 'QuotaExceededError');
+      return add.call(this, value, key);
+    });
+    await expect(writeHistory({ observations: [record('a'), record('b')], baselines: [] })).rejects.toMatchObject({ name: 'QuotaExceededError' });
+    expect(await readHistory()).toEqual({ observations: [], baselines: [] });
+  });
+
+  it('reports unavailable storage without writing a partial result', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    await expect(writeHistory({ observations: [record('a')], baselines: [] })).rejects.toBeDefined();
+  });
+});
