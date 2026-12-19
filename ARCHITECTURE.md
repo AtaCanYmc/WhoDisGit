@@ -10,7 +10,7 @@ Preserve React, TypeScript, Vite, static Pages and hash routing. Maintain the en
 | --- | --- | --- |
 | F01 confidence model | 5% counter tolerance currently permits absence claims and snapshots | Extend Dataset with reachedEnd and evidence/confidence, retain existing raw fields; use stricter predicate for absence and history, preserve confirmed intersections. Separate optional fields from zero. |
 | F02 session coordinator | Comparing two users or enriching repos needs one quota and abort policy | Reuse GithubClient, planRequests and fetchAllPages; track REST core/search separately; pass shared budget to independent feature loads. Keep one memory token per session and cache per credential. |
-| F03 IndexedDB repository | Single synchronous baseline in localStorage cannot scale; imports currently can partly write | Add small native storage adapter (promise transactions), versioned records, import/export, deletion and migration. Existing preferences remain localStorage. |
+| F03 IndexedDB repository (implemented in PR06–08) | Single synchronous baseline in localStorage cannot scale; imports currently can partly write | Add small native storage adapter (promise transactions), versioned records, import/export, deletion and migration. Existing preferences remain localStorage. |
 | A01–A04 observations and calculations | Baseline only supports follower diff, cannot track multiple dates or repo metrics | Add pure history models/calculations and feature-specific selectors, store observations, derive all metrics when requested. |
 | D01 routes and optional feature loads | Existing route only carries one login and one of four tabs | Add typed compare route and preserve existing hash/query/raw/demo semantics. Lazy load expensive views; route changes within a profile reuse analysis. |
 | G01 GraphQL | Contribution calendar requires authenticated query | Isolated adapter behind same token/session and explicit activation, POST only allowlisted query document. REST is default; no arbitrary query editor. |
@@ -35,14 +35,14 @@ Views publish loading, empty, partial, unavailable, canceled and error states in
 
 ## History schema proposal
 
-- `observations` key [subjectId,captureId], indexes by subjectId and capturedAt. Store schema version, current login, UTC start/end, origin (live/import/legacy), profile counts, normalized dataset statuses/warnings, followers/following identities, optional per-repo ID/name/counters/language/created/pushed/archived. No full API body, PAT, location or biography by default.
+- `observations` key [subjectId,captureId], indexes by subjectId and capturedAt. Store schema version, current login, UTC source observation times, origin (live/v2/legacy), profile counts, normalized dataset statuses/warnings, followers/following identities, optional per-repo ID/name/counters/language/created/pushed/archived. No full API body, PAT, location or biography by default.
 - `baselines` key subjectId → observation key or legacy reference. Pin independent of collection. Store unverified legacy records with unknown owner until user confirms association. Never infer historical repo metrics from a network-only baseline.
 - `watchlists` key subjectId, current login, explicit capture preference and next due date. No token or automatic cross-device sync.
-- `settings` remains browser preferences. New history consent, cap and retention explicitly managed.
+- `settings` remains browser preferences. History is explicitly saved per observation. It is bounded to 30 observations per subject and a 25 MiB portable dataset; per-subject management follows in PR09.
 
 Use versioned transactions for capture/import and cleanup. Generate stable capture identifiers; identical retry ID is idempotent. Validate file size in bytes and record count before transactions; check unique IDs, dates, consistency, known fields and limits. Multi-tab transactions ensure concurrent capture/delete does not leave dangling baseline references. Detect failures and retain in-memory result; do not report success before transaction completion. Persist only on opt-in, keep demo data in memory. Existing v2 behavior remains for users without history opt-in.
 
-Migration F03 reads v2 and legacy records without deleting source keys until successful verified backup and explicit cleanup. Preserve old fixed baseline semantics and rollback path; old snapshots marked with original confidence. Support v2 export unchanged plus new distinct versioned history format with coverage. New import validates full payload and commits atomically. Existing CSV/JSON/NDJSON/MD shapes stay stable. Delete-all covers both stores plus local caches and due reminders, handle blocked DB deletion and show status.
+Migration F03 reads v2 and legacy records without deleting source keys until successful verified backup and explicit cleanup. Preserve old fixed baseline semantics and rollback path; old snapshots marked with original confidence. Support v2 export unchanged plus new distinct versioned history format with coverage. New import validates the full payload and commits atomically. V2 imports retain their format and use a single localStorage import-bundle write. Existing CSV/JSON/NDJSON/MD shapes stay stable. Delete-all covers both stores plus local caches and due reminders, handle blocked DB deletion and show status.
 
 ## Contracts and tests
 

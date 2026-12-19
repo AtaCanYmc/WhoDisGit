@@ -658,6 +658,7 @@ it('never offers to store the demo, and returns to a clean start page', async ()
   await openView(user, t.viewChanges);
   expect(screen.getByText(t.demoNotice)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: t.snapshotSaveBaseline })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: t.historySave })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: t.snapshotBaselineSaved })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: /WhoDisGit/ }));
   expect(screen.getByRole('heading', { level: 1, name: t.landingTitle })).toBeInTheDocument();
@@ -675,4 +676,83 @@ it('highlights one relation at a time on the start page', async () => {
 
 it('rate limit fixture resets in the future', () => {
   expect(RESET_AT * 1000).toBeGreaterThan(Date.now());
+});
+
+describe('explicit observation history', () => {
+  beforeEach(async () => {
+    const { IDBFactory } = await import('fake-indexeddb');
+    vi.stubGlobal('indexedDB', new IDBFactory());
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('creates no history until explicitly requested, captures locally and retries idempotently', async () => {
+    const { readHistory } = await import('../storage/historyDatabase');
+    serve({ ...octo, profile: { bio: 'do-not-store-this-bio' } });
+    render(<App />);
+    const user = await analyze('octo', 'session-private-token');
+    await openView(user, t.viewChanges);
+    expect((await readHistory()).observations).toEqual([]);
+    await user.click(screen.getByRole('button', { name: t.historySave }));
+    expect(await screen.findByText(t.historySaved)).toBeInTheDocument();
+    const data = await readHistory();
+    expect(data.observations.find(({ origin }) => origin === 'live')).toMatchObject({
+      subjectId: 9,
+      profile: { followers: 2, following: 2, publicRepos: 2 },
+      followers: { confidence: 'verified', items: [{ id: 1, login: 'ann' }, { id: 2, login: 'bob' }] },
+      repos: { items: [expect.objectContaining({ id: 1, stars: 3 }), expect.objectContaining({ id: 2, stars: 40 })] },
+    });
+    expect(JSON.stringify(data)).not.toContain('session-private-token');
+    expect(JSON.stringify(data)).not.toContain('do-not-store-this-bio');
+    expect(JSON.stringify(data)).not.toContain('avatar_url');
+    await user.click(screen.getByRole('button', { name: t.historySave }));
+    await waitFor(() => expect(screen.getByRole('button', { name: t.historySave })).toBeEnabled());
+    expect(await readHistory()).toEqual(data);
+  });
+
+  it('captures partial evidence without inventing complete network data', async () => {
+    const { readHistory } = await import('../storage/historyDatabase');
+    serve({ ...octo, profile: { followers: 3 } });
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewChanges);
+    await user.click(screen.getByRole('button', { name: t.historySave }));
+    await screen.findByText(t.historySaved);
+    const data = await readHistory();
+    expect(data.observations).toHaveLength(1);
+    expect(data.observations[0].followers).toMatchObject({ confidence: 'unconfirmed', expectedCount: 3 });
+  });
+
+  it('reports a failed save without changing the current analysis', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    serve(octo);
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewChanges);
+    await user.click(screen.getByRole('button', { name: t.historySave }));
+    expect(await screen.findByText(t.storageFailed)).toBeInTheDocument();
+    expect(screen.getByText(t.baselineFirstTitle)).toBeInTheDocument();
+  });
+
+  it('imports a versioned history file and deletes both local stores after confirmation', async () => {
+    const { readHistory } = await import('../storage/historyDatabase');
+    const { serializeHistory } = await import('../storage/historyFile');
+    serve(octo);
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewChanges);
+    await user.click(screen.getByRole('button', { name: t.historySave }));
+    await screen.findByText(t.historySaved);
+    const data = await readHistory();
+    await user.click(screen.getByRole('button', { name: t.settingsTitle }));
+    const dialog = within(screen.getByRole('dialog'));
+    await waitFor(() => expect(dialog.getByRole('button', { name: t.historyExport })).toBeEnabled());
+    await user.upload(dialog.getByLabelText(t.historyImport, { selector: 'input' }), new File([serializeHistory(data)], 'history.json'));
+    expect(await dialog.findByText(t.importSucceeded(data.observations.length))).toBeInTheDocument();
+    expect(await readHistory()).toEqual(data);
+    await user.click(dialog.getByRole('button', { name: t.deleteLocalData }));
+    await user.click(within(dialog.getByRole('alert')).getByRole('button', { name: t.deleteLocalData }));
+    expect(await dialog.findByText(t.localDataDeleted)).toBeInTheDocument();
+    expect(await readHistory()).toEqual({ observations: [], baselines: [] });
+    expect(localStorage.length).toBe(0);
+  });
 });

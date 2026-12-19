@@ -7,6 +7,7 @@ import { parseRepo, parseSimpleUser, parseUser } from './schema';
 
 export interface Analysis {
   profile: GithubUser;
+  profileCollectedAt: string;
   followers: Dataset<GithubSimpleUser>;
   following: Dataset<GithubSimpleUser>;
   repos: Dataset<GithubRepo>;
@@ -33,6 +34,7 @@ export async function analyzeProfile(
   onProgress?.({ stage: 'profile' });
   const profile = parseUser((await client.get(`/users/${encodeURIComponent(username)}`, { signal })).data);
 
+  const profileCollectedAt = now().toISOString();
   const expected = { followers: profile.followers, following: profile.following, repos: profile.public_repos };
   const quota = client.rateLimit();
   const plan = planRequests(expected, quota?.remaining ?? null);
@@ -89,5 +91,5 @@ export async function analyzeProfile(
     collect('following', '/following', parseSimpleUser),
     collect('repos', '/repos?type=owner&sort=updated', parseRepo),
   ]);
-  return { profile, followers, following, repos, rateLimitResetAt: rateLimitResetAt || null };
+  return { profile, profileCollectedAt, followers, following, repos, rateLimitResetAt: rateLimitResetAt || null };
 }

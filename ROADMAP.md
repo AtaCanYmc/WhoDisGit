@@ -8,6 +8,10 @@ Planned and completed work for WhoDisGit. An item is checked only when it is imp
 
 Full release notes are in [CHANGELOG.md](CHANGELOG.md).
 
+### [1.5.0] - 2026-12-19
+
+- [x] Spectral Identity Card in three formats, PNG and SVG exports, and final interface polish.
+
 ### [1.4.0] - 2026-12-19
 
 - [x] Motion that explains changes, layouts for phones, tests in three browser engines.
@@ -75,7 +79,7 @@ Develop WhoDisGit into a privacy-first GitHub Developer Intelligence Platform fo
 
 Local audit of commit `29c51f7` (package version 1.4.0, with identity card work ahead of that release). The [feature catalog](FEATURE_LIST.md) records the implementation status and source evidence, feature IDs, dependencies, affected files, API registry codes, relative complexity, acceptance criteria and tests for each feature. [Technical feasibility](TECHNICAL_FEASIBILITY.md) defines the API and data constraints; [architecture](ARCHITECTURE.md) covers targeted changes; [design](DESIGN_ROADMAP.md) sets UI criteria; [implementation plan](IMPLEMENTATION_PLAN.md) sequences reviewable PRs.
 
-Current foundation is substantial: static client-only analysis, paginated and budgeted GitHub requests, interactive overlap diagram and mutuals, a repository table, profile facts, single local baseline, exports and demo. PNG/SVG identity cards are implemented on the checkout and in review. The following gaps determine priority:
+At the audit baseline, the foundation was substantial: static client-only analysis, paginated and budgeted GitHub requests, interactive overlap diagram and mutuals, a repository table, profile facts, single local baseline, exports and demo. PNG/SVG identity cards were in review at the audit and have since shipped in 1.5.0. The following gaps at that audit determined priority:
 
 - The one-baseline data model cannot support multi-date history. Current changes cover followers only.
 - Confidence is overly permissive when pagination reaches the end with a tolerated count mismatch. Optional API data sometimes becomes false or zero, and a missing creation date falls back to update date in the year filter. These can mislead future analytics.
@@ -89,14 +93,16 @@ Audit evidence: `src/domain/dataset.ts`, `src/services/github/schema.ts`, `src/d
 
 ## Implementation progress
 
-- [x] P0 PR01 — strict count confidence, verified absence claims and conservative baseline comparison (356 tests and CI passed).
-- [x] P0 PR02 — optional data and export accuracy (359 tests and CI passed).
-- [x] P0 PR03 — shared session quota and retry accounting.
-- [x] P0 PR04 — lazy repository details with shared quota and accessible cancellation.
-- [ ] P0 PR05 — automated browser and visual checks passed; manual real-device, screen reader and identity card usability review remains open.
-- [x] P0 PR06 — native history database and atomic transaction tests.
-- [x] P0 PR07 — versioned history export/import and baseline migration.
-- [ ] P0 PR08 — normalization, quotas, lazy loading, accessibility review and local history foundation.
+- [x] [P0 PR01](https://github.com/AtaCanYmc/WhoDisGit/pull/72) — strict count confidence, verified absence claims and conservative baseline comparison (356 tests and CI passed).
+- [x] [P0 PR02](https://github.com/AtaCanYmc/WhoDisGit/pull/73) — optional data and export accuracy (359 tests and CI passed).
+- [x] [P0 PR03](https://github.com/AtaCanYmc/WhoDisGit/pull/74) — shared session quota and retry accounting.
+- [x] [P0 PR04](https://github.com/AtaCanYmc/WhoDisGit/pull/75) — lazy repository details with shared quota and accessible cancellation.
+- [ ] [P0 PR05](https://github.com/AtaCanYmc/WhoDisGit/pull/76) — automated browser and visual checks passed; manual real-device, screen reader and identity card usability review remains open.
+- [x] [P0 PR06](https://github.com/AtaCanYmc/WhoDisGit/pull/77) — native history database and atomic transaction tests.
+- [x] [P0 PR07](https://github.com/AtaCanYmc/WhoDisGit/pull/78) — versioned history export/import and baseline migration.
+- [x] [P0 PR08](https://github.com/AtaCanYmc/WhoDisGit/pull/79) — explicit local capture, portable history, capacity limits and deletion across stores (412 tests and CI passed).
+
+All P0 implementation tasks are complete on the review branch rebased onto 1.5.0. PR05 manual verification remains open. The next implementation feature is PR09 (P1 history management). The linked P0 PRs are stacked drafts; review in order and retarget downstream work to main as its prerequisites merge.
 
 ## Prioritized milestones
 
@@ -118,7 +124,7 @@ The feature catalog is the authoritative per-feature specification. Each milesto
 
 ### Mapping previous milestones
 
-A–D foundations are released; F01–F04 address new issues, not a rewrite. E maps to M1–M2, F's design delivered in U1–U3, G to M3/M7/M10, H to M5/M8, I to M4/M8, J's terminology and overlap view delivered in U3–U4, with watchlists and wider graph in M5/M9. K's metadata delivered in U2 and card in U9 (review pending); reports map to M6/M8.
+A–D foundations are released; F01–F04 address new issues, not a rewrite. E maps to M1–M2, F's design delivered in U1–U3, G to M3/M7/M10, H to M5/M8, I to M4/M8, J's terminology and overlap view delivered in U3–U4, with watchlists and wider graph in M5/M9. K's metadata delivered in U2 and card released in U9 (manual review pending); reports map to M6/M8.
 
 ### Release decision rules
 

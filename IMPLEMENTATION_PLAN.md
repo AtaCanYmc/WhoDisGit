@@ -6,14 +6,14 @@ Each PR should include targeted tests from the catalog, documentation for change
 
 | PR | IDs | Small change and verification |
 | --- | --- | --- |
-| 01 ✓ | F01 | Add confidence predicate and counter discrepancy fixtures. Show impossible absence and lower bounds correctly in network figure/lists and legacy baseline diff. |
-| 02 ✓ | F01 | Normalize optional numbers/booleans/dates, avoid creation-year fallback to updated date, update raw/report nulls and test row export compatibility. |
-| 03 ✓ | F02 | Extract shared session request accounting from client/budget; fixture concurrent consumers, resets, primary/secondary budgets and abort. |
-| 04 ✓ | F02 | Add opt-in lazy dataset loader for selected repos, isolated result state and stale-request protection; verify existing analysis unchanged. |
-| 05 ◐ | F04,S01 | Close outstanding manual device/screen-reader/card usability checks, fix reproducible regressions in small follow-up commits; record device/browser evidence. |
-| 06 ✓ | F03 | Implement IndexedDB schema adapter with version upgrade and idempotent transaction tests. Keep current baseline path active. |
-| 07 ✓ | F03 | Implement legacy/v2 migration and history version import/export including conflicting IDs, malformed data, quota and atomic rollback fixtures. |
-| 08 | F03,A01 | Integrate history consent and capture lifecycle, add local data deletion across stores; test disabled storage, demo and multi-tab. |
+| [01 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/72) | F01 | Add confidence predicate and counter discrepancy fixtures. Show impossible absence and lower bounds correctly in network figure/lists and legacy baseline diff. |
+| [02 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/73) | F01 | Normalize optional numbers/booleans/dates, avoid creation-year fallback to updated date, update raw/report nulls and test row export compatibility. |
+| [03 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/74) | F02 | Extract shared session request accounting from client/budget; fixture concurrent consumers, resets, primary/secondary budgets and abort. |
+| [04 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/75) | F02 | Add opt-in lazy dataset loader for selected repos, isolated result state and stale-request protection; verify existing analysis unchanged. |
+| [05 ◐](https://github.com/AtaCanYmc/WhoDisGit/pull/76) | F04,S01 | Close outstanding manual device/screen-reader/card usability checks, fix reproducible regressions in small follow-up commits; record device/browser evidence. |
+| [06 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/77) | F03 | Implement IndexedDB schema adapter with version upgrade and idempotent transaction tests. Keep current baseline path active. |
+| [07 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/78) | F03 | Implement legacy/v2 migration and history version import/export including conflicting IDs, malformed data, quota and atomic rollback fixtures. |
+| [08 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/79) | F03,A01 | Integrate history consent and capture lifecycle, add local data deletion across stores; test disabled storage, demo and multi-tab. |
 | 09 | A01 | Add history management list, pinned baseline, retention and account/date deletion; keyboard/mobile and back-link regressions. |
 | 10 | A02 | Implement verified two-boundary follower and following deltas, observed interval semantics, timeline/list rendering. |
 | 11 | A03 | Capture and compare per-repository counts/inventory by stable ID, test renamed/deleted repos and partial. |
@@ -64,6 +64,9 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR06 complete locally. Versioned native IndexedDB schema, atomic writes/clear, idempotent retries, concurrent connections and quota/constraint rollback; 371 tests and CI passed. A dev-only IndexedDB test implementation exercises transactions.
 
 - PR07 complete locally. History v1 file validation and atomic merge, baseline migration with isolated unknown-owner keys, v2 compatibility and UTF-8 limits; 403 tests and CI passed.
+
+- PR08 complete locally. Explicit opt-in observation capture, legacy import atomicity, history export/re-import, bounded capacity and delete-all across stores. Native IndexedDB history workflow passed in all five browser projects; 284 browser checks passed with 11 conditional skips, and final CI passed 412 unit/integration tests. History browsing, baseline selection and per-date deletion remain PR09 (P1).
+- Review branch rebased onto released 1.5.0. Final Lighthouse gates passed; 28 of 30 visual comparisons matched, with the two intended Settings differences inspected for desktop and phone.
 
 ## Milestone release checkpoints
 
