@@ -44,9 +44,9 @@ Do not start broad promotion until each gate is resolved or explicitly accepted 
 | Gate | Current state on 2026-12-19 | Exit condition |
 | :--- | :--- | :--- |
 | Product readiness | `1.3.0` is live. U4 real-phone performance is not confirmed. U5 to U8 are not started. | Owner decides whether to launch on `1.3.0`, after U6 mobile work, or after U7 production hardening. Record the chosen scope and link known limitations. |
-| Public metadata and assets | Resolved A4 in `chore/repository-excellence`: manifest and package descriptions match the current identity and the legacy banner was removed. Verify the GitHub social preview. | Confirm manifest, package metadata, README, social preview and images match the current release. |
-| Community routing | Resolved A5, A6 and A7 in `chore/repository-excellence`: contributor docs, support guide and conduct contact are aligned and the default PR template path is fixed. Approved Discussions category structure is still pending manual web UI work. | Apply categories, move and pin threads, verify issue and pull request templates and community profile after merge. |
-| Repository controls | Actions are SHA-pinned and the new CI matrix is in `ci.yml`. Main ruleset and release token require owner action; open release pull request still has `action_required` CI until fixed. | Configure `RELEASE_PLEASE_TOKEN`, verify release PR checks before merging, and apply the prepared ruleset after merge. |
+| Public metadata and assets | Met on 2026-12-19: A4 resolved in `c0b7caa`; manifest and package descriptions match the current identity, the legacy banner was removed and repository `og:image` matches `public/social.png`. | Recheck manifest, package metadata, README, social preview and images after metadata changes. |
+| Community routing | Resolved A5, A6 and A7 in `c0b7caa`: contributor docs, support guide and conduct contact are aligned, community profile is verified at 100 percent and the default PR template path is detected. Approved Discussions category structure and pins are still pending manual web UI work. | Apply categories, move and pin threads; verify the New issue and New pull request pages visually if desired. |
+| Repository controls | Actions are SHA-pinned and the Node 22, 24 and 26 CI matrix plus `Browser Tests` passed on `main` at `c0b7caa`. No `RELEASE_PLEASE_TOKEN` is configured; the main ruleset is active with a legacy bypass and one-approval rule; PR #57 conflicts with `main` until the `always-update` sync fix is merged and Release Please refreshes it with a token. | Configure `RELEASE_PLEASE_TOKEN`, merge the sync fix, confirm PR #57 is conflict-free with all four current checks green before merging, replace the ruleset after approval, and decide on the optional Actions SHA-pinning setting. |
 | Launch assets | README and wiki screenshots use the fictional demo profile. Recordings and channel-specific copy are not prepared. | Prepare assets from the released production build with fictional data only. Add alt text and captions. Verify licenses and credits. |
 
 ### Guardrails
@@ -85,7 +85,7 @@ The repository is the primary landing page for developers. Make it accurate and 
 - Keep the live app, demo profile, release badge, screenshots and documentation links near the top of README.
 - Keep `Fictional demo profile` and the privacy model easy to find. Do not blur real analysis and demo data.
 - Link the wiki, technical docs, releases, discussions, security policy and contributing guide through a clear documentation index.
-- Keep the resolved findings A4, A5, A6 and A7 accurate: public metadata, contributor guidance, support routing and the conduct contact must not drift after merge.
+- Keep the resolved findings A4, A5, A6 and A7 accurate: public metadata, contributor guidance, support routing and the conduct contact must not drift after merge. The repository social preview and 100 percent community profile were verified on 2026-12-19.
 - Use issue templates for reproducible bugs and discussions for questions, feedback and design topics. Keep security reports private.
 - Maintain release notes that explain user-facing changes and known limitations. Do not add vanity badges or unverifiable status badges.
 - Do not use star exchanges, follow-for-follow requests or coordinated starring.

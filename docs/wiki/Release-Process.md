@@ -20,11 +20,11 @@ Between the 1.3.0 tag commit `a85e137` and the repository excellence changes, th
 
 1. A change lands on `main` as a Conventional Commit. Release Please parses the type and scope to decide the version bump.
 2. The Release Please workflow runs on push to `main` with `contents: write`, `issues: write` and `pull-requests: write`. It uses `RELEASE_PLEASE_TOKEN` when that secret is configured, otherwise the repository `GITHUB_TOKEN`. Configure a fine-grained personal access token limited to the repository with `Contents`, `Issues` and `Pull requests` read and write plus automatic `Metadata` read as `RELEASE_PLEASE_TOKEN`. Pull requests created with `GITHUB_TOKEN` produce `pull_request` workflow runs in the `action_required` state with no jobs, so their CI never runs.
-3. Release Please opens or updates a release pull request that updates `CHANGELOG.md` and the files listed in `release-please-config.json`.
+3. Release Please opens or updates a release pull request that updates `CHANGELOG.md` and the files listed in `release-please-config.json`. With `always-update: true`, a push to `main` refreshes the existing release pull request from current `main` even when the release notes are unchanged, so it does not stay stale or conflict after metadata changes.
 4. When a maintainer merges that release pull request, Release Please creates the version tag and the GitHub release. The changelog is the release notes source.
 5. In the same workflow run, if a release was created, the workflow checks out the repository and force-updates the floating major tag `v1` to point at the new release tag.
 
-The configuration in `release-please-config.json` uses release type `node`, package name `whodisgit`, `include-v-in-tag: true`, `bump-minor-pre-major: true` and `bump-patch-pre-major: true`.
+The configuration in `release-please-config.json` uses release type `node`, package name `whodisgit`, `include-v-in-tag: true`, `bump-minor-pre-major: true`, `bump-patch-pre-major: true` and `always-update: true`.
 
 ## Files updated by Release Please
 
