@@ -1,12 +1,10 @@
 import type { DatasetWarning } from '../domain/dataset';
-import { HISTORY_VERSION, type HistoryBaseline, type HistoryData, type HistoryDataset, type HistoryObservation, type HistorySubject, type RepositoryObservation } from '../domain/history';
+import { HISTORY_FORMAT, HISTORY_VERSION, MAX_HISTORY_BYTES, MAX_HISTORY_RECORDS, type HistoryBaseline, type HistoryData, type HistoryDataset, type HistoryObservation, type HistorySubject, type RepositoryObservation } from '../domain/history';
 import type { Identity } from '../domain/relationships';
-import { isValidLogin, MAX_IMPORT_BYTES, type NetworkSnapshot } from '../domain/snapshots';
-import { readHistory, writeHistory } from './historyDatabase';
+import { isValidLogin, type NetworkSnapshot } from '../domain/snapshots';
+import { writeHistory } from './historyDatabase';
 import { listBaselines, listLegacyBaselines } from './snapshotStore';
 
-export const HISTORY_FORMAT = 'whodisgit-history';
-const MAX_RECORDS = 5_000;
 const CAPTURE_ID = /^[A-Za-z0-9:._-]{1,128}$/;
 const REPO_NAME = /^[A-Za-z0-9._-]{1,100}$/;
 const ERROR_KINDS = ['not_found', 'unauthorized', 'forbidden', 'rate_limited', 'secondary_rate_limited', 'server', 'network', 'invalid_response', 'http'];
@@ -115,7 +113,7 @@ function dataset<T extends Identity | RepositoryObservation>(value: unknown, par
 function profile(value: unknown): HistoryObservation['profile'] {
   if (value === null) return null;
   const row = object(value);
-  return { followers: count(row.followers), following: count(row.following), publicRepos: count(row.publicRepos) };
+  return { followers: count(row.followers), following: count(row.following), publicRepos: count(row.publicRepos), collectedAt: date(row.collectedAt) };
 }
 
 function observation(value: unknown): HistoryObservation {
@@ -135,7 +133,7 @@ function observation(value: unknown): HistoryObservation {
   }
   ensure(origin === 'live' ? facts !== null && repos !== null : facts === null && repos === null);
   if (facts && repos) {
-    ensure(facts.followers === followers.expectedCount && facts.following === following.expectedCount && facts.publicRepos === repos.expectedCount);
+    ensure(facts.followers === followers.expectedCount && facts.following === following.expectedCount && facts.publicRepos === repos.expectedCount && facts.collectedAt <= capturedAt);
   }
   return { version: HISTORY_VERSION, subjectId, login: row.login, captureId: capture(row.captureId), capturedAt, origin, profile: facts, followers, following, repos };
 }
@@ -147,20 +145,18 @@ function baseline(value: unknown): HistoryBaseline {
 
 const key = (subjectId: HistorySubject, captureId: string) => JSON.stringify([subjectId, captureId]);
 
-export function serializeHistory(data: HistoryData): string {
-  return JSON.stringify({ format: HISTORY_FORMAT, version: HISTORY_VERSION, observations: data.observations, baselines: data.baselines });
-}
+export { serializeHistory } from '../domain/history';
 
 export type HistoryImport = { ok: true; data: HistoryData } | { ok: false; reason: 'invalid' | 'too_large' };
 
 export function parseHistoryFile(text: string): HistoryImport {
-  if (text.length > MAX_IMPORT_BYTES || new TextEncoder().encode(text).length > MAX_IMPORT_BYTES) {
+  if (text.length > MAX_HISTORY_BYTES || new TextEncoder().encode(text).length > MAX_HISTORY_BYTES) {
     return { ok: false, reason: 'too_large' };
   }
   try {
     const file = object(JSON.parse(text));
     ensure(file.format === HISTORY_FORMAT && file.version === HISTORY_VERSION);
-    ensure(Array.isArray(file.observations) && file.observations.length <= MAX_RECORDS);
+    ensure(Array.isArray(file.observations) && file.observations.length <= MAX_HISTORY_RECORDS);
     const observations = list(file.observations, observation);
     const baselines = list(file.baselines, baseline);
     const keys = new Set(observations.map((item) => key(item.subjectId, item.captureId)));
@@ -193,12 +189,13 @@ function snapshotObservation(snapshot: NetworkSnapshot): HistoryObservation {
   };
 }
 
-/** Copies compatible baselines into history once, preserving original keys and local pins. */
+/** Original keys are retained; writes prefer an existing local history pin. */
+export function baselineMigrationData(): HistoryData {
+  const observations = [...listBaselines(), ...listLegacyBaselines()].map(snapshotObservation);
+  return { observations, baselines: observations.map(({ subjectId, captureId }) => ({ subjectId, captureId })) };
+}
+
 export async function migrateBaselines(): Promise<void> {
-  const records = [...listBaselines(), ...listLegacyBaselines()].map(snapshotObservation);
-  if (records.length === 0) return;
-  const existing = await readHistory();
-  const pinned = new Set(existing.baselines.map((item) => item.subjectId));
-  const baselines = records.filter((item) => !pinned.has(item.subjectId)).map(({ subjectId, captureId }) => ({ subjectId, captureId }));
-  await writeHistory({ observations: records, baselines });
+  const data = baselineMigrationData();
+  if (data.observations.length > 0) await writeHistory(data, { keepExistingPins: true });
 }

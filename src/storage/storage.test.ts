@@ -5,7 +5,7 @@ import { makeUser } from '../test/fakeGithub';
 import {
   addRecentSearch, deleteAllLocalData, loadLanguage, loadRecentSearches, loadThemeChoice, loadUsername, purgeLegacyToken, removeRecentSearch, saveLanguage, saveThemeChoice, saveUsername,
 } from './preferences';
-import { listBaselines, loadBaseline, saveBaseline } from './snapshotStore';
+import { importBaselines, listBaselines, loadBaseline, saveBaseline } from './snapshotStore';
 
 const now = '2026-01-01T00:00:00.000Z';
 const snapshot: NetworkSnapshot = { version: 2, userId: 9, login: 'Octo', capturedAt: now, completeness: 'complete', followers: [{ id: 1, login: 'a' }], following: [] };
@@ -71,6 +71,29 @@ describe('baselines', () => {
     localStorage.setItem('whodisgit_snapshot_v2_9', '{"version":2');
     expect(loadBaseline(9, 'Octo')).toBeNull();
     expect(listBaselines()).toEqual([]);
+  });
+  it('imports baselines atomically, preserves existing keys and can update an imported baseline', () => {
+    saveBaseline(snapshot);
+    const updated = { ...snapshot, login: 'renamed' };
+    const other = { ...snapshot, userId: 10, login: 'other' };
+    expect(importBaselines([updated, other])).toBe(true);
+    expect(loadBaseline(9, 'Octo')).toEqual(updated);
+    expect(loadBaseline(10, 'other')).toEqual(other);
+    expect(listBaselines()).toEqual([updated, other]);
+    expect(JSON.parse(localStorage.getItem('whodisgit_snapshot_v2_9')!)).toEqual(snapshot);
+    const newer = { ...updated, capturedAt: '2026-12-20T00:00:00.000Z' };
+    expect(saveBaseline(newer)).toBe(true);
+    expect(loadBaseline(9, 'renamed')).toEqual(newer);
+  });
+  it('keeps every existing baseline unchanged when an import exceeds quota', () => {
+    saveBaseline(snapshot);
+    const other = { ...snapshot, userId: 10, login: 'other' };
+    expect(importBaselines([other])).toBe(true);
+    const before = listBaselines();
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Disk full', 'QuotaExceededError'); });
+    expect(importBaselines([{ ...snapshot, login: 'updated' }, { ...other, login: 'changed' }])).toBe(false);
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(listBaselines()).toEqual(before);
   });
   it('ignores an entry whose content belongs to another user', () => {
     localStorage.setItem('whodisgit_snapshot_v2_9', JSON.stringify({ ...snapshot, userId: 5 }));

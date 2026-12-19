@@ -13,7 +13,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 | 05 ◐ | F04,S01 | Close outstanding manual device/screen-reader/card usability checks, fix reproducible regressions in small follow-up commits; record device/browser evidence. |
 | 06 ✓ | F03 | Implement IndexedDB schema adapter with version upgrade and idempotent transaction tests. Keep current baseline path active. |
 | 07 ✓ | F03 | Implement legacy/v2 migration and history version import/export including conflicting IDs, malformed data, quota and atomic rollback fixtures. |
-| 08 | F03,A01 | Integrate history consent and capture lifecycle, add local data deletion across stores; test disabled storage, demo and multi-tab. |
+| 08 ✓ | F03,A01 | Integrate history consent and capture lifecycle, add local data deletion across stores; test disabled storage, demo and multi-tab. |
 | 09 | A01 | Add history management list, pinned baseline, retention and account/date deletion; keyboard/mobile and back-link regressions. |
 | 10 | A02 | Implement verified two-boundary follower and following deltas, observed interval semantics, timeline/list rendering. |
 | 11 | A03 | Capture and compare per-repository counts/inventory by stable ID, test renamed/deleted repos and partial. |
@@ -64,6 +64,9 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR06 complete locally. Versioned native IndexedDB schema, atomic writes/clear, idempotent retries, concurrent connections and quota/constraint rollback; 371 tests and CI passed. A dev-only IndexedDB test implementation exercises transactions.
 
 - PR07 complete locally. History v1 file validation and atomic merge, baseline migration with isolated unknown-owner keys, v2 compatibility and UTF-8 limits; 403 tests and CI passed.
+
+- PR08 complete locally. Explicit opt-in observation capture, legacy import atomicity, history export/re-import, bounded capacity and delete-all across stores. Native IndexedDB history workflow passed in all five browser projects; 284 browser checks passed with 11 conditional skips, and final CI passed 412 unit/integration tests. History browsing, baseline selection and per-date deletion remain PR09 (P1).
+- Review branch rebased onto released 1.5.0. Final Lighthouse gates passed; 28 of 30 visual comparisons matched, with the two intended Settings differences inspected for desktop and phone.
 
 ## Milestone release checkpoints
 

@@ -72,6 +72,7 @@ export const demoAnalysis: Analysis = {
     public_gists: 7,
     created_at: '2015-02-11T00:00:00Z',
   },
+  profileCollectedAt: COLLECTED_AT,
   followers: complete(followers),
   following: complete(following),
   repos: complete(repos),

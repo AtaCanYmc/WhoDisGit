@@ -2,7 +2,7 @@
 
 # Architecture
 
-WhoDisGit is a static React application. It has no backend: the browser calls `https://api.github.com` directly and keeps its data in `localStorage`.
+WhoDisGit is a static React application. It has no backend: the browser calls `https://api.github.com` directly and keeps preferences and fixed baselines in localStorage. Explicit observation history is stored in IndexedDB.
 
 ## Layers
 
@@ -15,7 +15,7 @@ WhoDisGit is a static React application. It has no backend: the browser calls `h
 | :--- | :--- | :--- |
 | `src/domain` | Pure calculations | No React, network or storage |
 | `src/services/github` | Transport, pagination, budgets, response parsing | No React |
-| `src/storage` | Validated reads and writes that never throw | No React |
+| `src/storage` | Validated reads and writes with explicit failure handling | No React |
 | `src/shared` | Reusable components, hooks, URL safety, exports | `security` and `export` do not use React |
 | `src/features` | UI and hooks for one capability | No direct `fetch` or `localStorage` |
 | `src/app` | Composition, deep links, page shell | No direct `fetch` or `localStorage` |
