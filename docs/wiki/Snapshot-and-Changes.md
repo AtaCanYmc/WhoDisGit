@@ -30,6 +30,18 @@ When a complete baseline exists and the current follower list is complete, the v
 
 People are matched by numeric ID, falling back to login only when an ID is missing. The view uses the same searchable, sortable account browser and exports as the Network view, with groups for no longer following and new followers.
 
+## Observation history
+
+**Save observation** in the Changes view stores the current lists, repository counts and their coverage under the current date, up to 30 per account. Nothing is saved without this button, and the demo has no history.
+
+Below it, the view lists the saved observations of the account, newest first:
+
+- **Use as baseline** pins an observation. It will be the starting point for comparisons between dates. The changes at the top of the view still use the fixed baseline described above.
+- **Delete** removes one observation. You can also keep only the newest 5, 10 or 20, or delete all of the account. The pinned observation stays when older ones are deleted.
+- Settings lists every account in the history and deletes it as a whole, even when the account no longer exists on GitHub.
+
+Every deletion asks first and cannot be undone. Export the history in Settings to keep a copy. Details: [Storage schema](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/STORAGE.md).
+
 ## Legacy snapshots from release 1.1
 
 Release 1.1 stored baselines without a version, owner ID or completeness record. Current versions read those entries as read-only legacy baselines with completeness `unknown`. The Changes view warns that the baseline may be incomplete and that new followers can be overstated. Legacy keys are not modified or deleted, so returning to release 1.1 keeps them usable. Updating the baseline writes a version 2 entry, which then takes precedence.

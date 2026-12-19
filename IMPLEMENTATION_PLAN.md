@@ -14,7 +14,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 | [06 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/77) | F03 | Implement IndexedDB schema adapter with version upgrade and idempotent transaction tests. Keep current baseline path active. |
 | [07 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/78) | F03 | Implement legacy/v2 migration and history version import/export including conflicting IDs, malformed data, quota and atomic rollback fixtures. |
 | [08 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/79) | F03,A01 | Integrate history consent and capture lifecycle, add local data deletion across stores; test disabled storage, demo and multi-tab. |
-| 09 | A01 | Add history management list, pinned baseline, retention and account/date deletion; keyboard/mobile and back-link regressions. |
+| [09 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/82) | A01 | Add history management list, pinned baseline, retention and account/date deletion; keyboard/mobile and back-link regressions. |
 | 10 | A02 | Implement verified two-boundary follower and following deltas, observed interval semantics, timeline/list rendering. |
 | 11 | A03 | Capture and compare per-repository counts/inventory by stable ID, test renamed/deleted repos and partial. |
 | 12 | A04 | Add date selector, comparable daily/weekly/monthly series, gap/zero-denominator cases; accessible chart table. |
@@ -66,6 +66,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR07 complete locally. History v1 file validation and atomic merge, baseline migration with isolated unknown-owner keys, v2 compatibility and UTF-8 limits; 403 tests and CI passed.
 
 - PR08 complete locally. Explicit opt-in observation capture, legacy import atomicity, history export/re-import, bounded capacity and delete-all across stores. Native IndexedDB history workflow passed in all five browser projects; 284 browser checks passed with 11 conditional skips, and final CI passed 412 unit/integration tests. History browsing, baseline selection and per-date deletion remain PR09 (P1).
+- PR09 complete locally. Observation list in Changes with pinned baseline, deletion by date, newest-N retention and whole-account deletion, and an account list in Settings. A capture copies the fixed baseline only for a new account, so deleted observations stay deleted. 425 unit/integration tests, 289 browser checks passed. The first JavaScript file is at 102.0 of 105 KB, mostly from the texts of five languages, which are all loaded at the start. Load only the active language before PR10 adds more text.
 - Review branch rebased onto released 1.5.0. Final Lighthouse gates passed; 28 of 30 visual comparisons matched, with the two intended Settings differences inspected for desktop and phone.
 
 ## Milestone release checkpoints

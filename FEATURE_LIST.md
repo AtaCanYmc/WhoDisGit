@@ -34,7 +34,7 @@ Status reflects the audit baseline and subsequent P0 implementation updates. I =
 
 | ID / feature | Status / priority / size | Dependency / API | Affected modules | Acceptance / tests |
 | --- | --- | --- | --- | --- |
-| A01 Multi-snapshot management | P / P1 / L | F03 / U,N,R | storage, domain/snapshots, features/history, settings | Explicit opt-in capture, browse dates, pin baseline, delete by account/date, export/import; test duplicate capture, retention and failure. |
+| A01 Multi-snapshot management | I / P1 / L | F03 / U,N,R | storage, domain/snapshots, features/history, settings | Explicit opt-in capture, browse dates, pin baseline, delete by account/date, export/import; test duplicate capture, retention and failure. |
 | A02 History of followers/following and relationship timeline | P / P1 / M | A01,F01 / N | domain/relationships,snapshots, features/history | Added/removed sets for both directions across verified pairs; interval labels, legacy uncertain; test rename, empty sets, missing days, incomplete boundaries. |
 | A03 Repository metrics and star/fork history | M / P1 / M | A01 / R | domain/analytics, storage, features/history,repositories | Store per-repo counts by ID and track inventory changes, star/fork net changes only across known samples; test deletions, transfers, missing counts. |
 | A04 Daily/weekly/monthly growth and date comparison | L / P1 / M | A02,A03 / local | domain/history (new), features/history | Explicit actual dates, absolute and percent changes, zero denominator unknown, gaps visible, choose any two captures; test UTC boundaries and missing periods. |
