@@ -37,7 +37,7 @@ The automated test in `e2e/app.spec.ts` runs axe against WCAG 2.1 A and AA and a
 
 - VoiceOver, NVDA, TalkBack or any other screen reader.
 - Real phones. Performance and touch behavior were tested only in emulated or slowed-CPU environments.
-- Safari itself. Browser tests run in Chromium, WebKit (the engine of Safari) and Firefox.
+- Safari on a real device. Browser tests run in Chromium, WebKit (the engine of Safari) and Firefox, and Safari was checked by hand in the iPhone simulator.
 - Forced colors in a real Windows high-contrast theme, and 200 percent text zoom.
 - Testing with people with disabilities.
 

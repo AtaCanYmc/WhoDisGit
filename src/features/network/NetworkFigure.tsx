@@ -303,8 +303,8 @@ const Preview: React.FC<{ user: GithubSimpleUser; region: Region | null; onClose
       <p role="status" className="sr-only">
         {copied && t.copiedUsername(copied)}
       </p>
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-mono" title={user.login}>
+      <div className="min-w-0 flex-1 lying:basis-[calc(100%-4rem)]">
+        <p className="truncate font-mono lying:wrap-anywhere lying:whitespace-normal" title={user.login}>
           {user.login}
         </p>
         {region && relation && (

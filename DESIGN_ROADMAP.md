@@ -12,7 +12,7 @@ A milestone starts only after the previous one is approved. It is complete only 
 | [U3. Workspace](#u3-workspace) | Approved 2026-12-19 | 25 to 45 min |
 | [U4. Developer Constellation](#u4-developer-constellation) | Approved 2026-12-19 | 15 to 30 min |
 | [U5. Motion and interaction](#u5-motion-and-interaction) | Approved 2026-12-19 | 10 to 25 min |
-| [U6. Mobile and browsers](#u6-mobile-and-browsers) | Ready for review, device checks open | 15 to 30 min |
+| [U6. Mobile and browsers](#u6-mobile-and-browsers) | Approved 2026-12-19, device checks open | 15 to 30 min |
 | [U7. Production hardening](#u7-production-hardening) | Not started | 10 to 25 min |
 | [U8. Launch preparation](#u8-launch-preparation) | Not started | 10 to 25 min |
 
@@ -186,11 +186,11 @@ How the work lands:
   - [ ] Measure the figure on a real mid-range phone (from U4, owner)
 - **Acceptance:** no overflow from 320 to 2560 px, main flows pass in three engines, touch targets at least 40 px in lists.
 - **Testing:** browser matrix, manual checks on two real phones.
-- **Visual evidence:** [three engines](docs/design/evidence/u6-engines.webp), [five languages](docs/design/evidence/u6-languages.webp), [landscape](docs/design/evidence/u6-landscape.webp). Device photos are open.
+- **Visual evidence:** [three engines](docs/design/evidence/u6-engines.webp), [five languages](docs/design/evidence/u6-languages.webp), [landscape](docs/design/evidence/u6-landscape.webp), [Safari on a simulated iPhone](docs/design/evidence/u6-safari-simulator.webp). Device photos are open.
 - **Performance:** measured on a real phone.
 - **Accessibility:** VoiceOver and TalkBack on the main flows.
-- **Risks:** variable font width and curved text can differ in Safari. They match in WebKit, the engine of Safari.
-- **Status:** ready for review on 2026-12-19, except for the checks on real devices.
+- **Risks:** variable font width and curved text can differ in Safari. They match in WebKit and in Safari on a simulated iPhone.
+- **Status:** approved on 2026-12-19. The checks on real devices stay open.
 
 ## U7. Production hardening
 

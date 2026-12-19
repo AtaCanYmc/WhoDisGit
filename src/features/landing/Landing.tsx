@@ -42,7 +42,7 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
   const figureLabel = t.figureAlt(number(demoAnalysis.followers.fetchedCount), number(demoAnalysis.following.fetchedCount), number(counts.mutual));
 
   return (
-    <>
+    <div className="relative">
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-4 px-[clamp(1rem,4vw,4rem)] pt-6">
         <p className="type-wide flex items-center gap-3 text-heading font-semibold [view-transition-name:brand]">
           <BrandSymbol className="size-9 shrink-0 max-[359px]:hidden" />
@@ -58,7 +58,7 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
           {children && <div className="relative z-10 max-w-2xl space-y-3">{children}</div>}
 
           {/* Cropped by the edge of the page on purpose. On wide screens it ends above the form. */}
-          <div className="max-wide:-mx-[clamp(1rem,4vw,4rem)] max-wide:my-6 max-wide:overflow-clip lying:absolute lying:inset-y-0 lying:right-0 lying:m-0 lying:w-[46%] wide:absolute wide:inset-0 wide:overflow-clip">
+          <div className="max-wide:-mx-[clamp(1rem,4vw,4rem)] max-wide:my-6 max-wide:overflow-clip lying:absolute lying:inset-y-0 lying:right-[calc(-1*env(safe-area-inset-right))] lying:m-0 lying:w-[calc(46%+env(safe-area-inset-right))] wide:absolute wide:inset-0 wide:overflow-clip">
             {heroPlan && (
               <HeroFigure
                 plan={heroPlan}
@@ -167,7 +167,7 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
           </div>
         </section>
       </main>
-    </>
+    </div>
   );
 };
 

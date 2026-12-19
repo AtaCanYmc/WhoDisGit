@@ -14,7 +14,7 @@ A milestone starts only after the previous one is approved. It is complete only 
 | U3. Workspace | Approved 2026-12-19 | App shell, hash-addressable Network, Changes, Repositories and Profile views, account browser, settings dialog |
 | U4. Developer Constellation | Approved 2026-12-19 | Production conjunction figure with linked lists, selection, preview, zoom, pan and comparison sequence |
 | U5. Motion and interaction | Approved 2026-12-19 | Motion tokens, page change with View Transitions, zoom movement, reviewed loading, error and cancelled states, no command palette |
-| U6. Mobile and browsers | Ready for review, device checks open | WebKit and Firefox tests, phone and landscape layouts, touch selection, language checks. Real phones, VoiceOver and TalkBack are still open |
+| U6. Mobile and browsers | Approved 2026-12-19, device checks open | WebKit and Firefox tests, phone and landscape layouts, touch selection, language checks. Real phones, VoiceOver and TalkBack are still open |
 | U7. Production hardening | Not started | Lighthouse and bundle limits in CI, visual comparison tests, screen-reader review, dependency and license review, prototype cleanup |
 | U8. Launch preparation | Not started | Final screenshots, social images, case study, recordings and drafts for award entries. No submission is planned or made |
 
@@ -35,7 +35,7 @@ From the canonical roadmap and design documents:
 - Trademark search for the conjunction symbol before launch, owner action, still open.
 - Copy review by native speakers in five languages, owner action, still open.
 - Measurement on a real mid-range phone.
-- Testing on real phones, in Safari itself and with screen readers.
+- Testing on real phones and with screen readers.
 - Forced colors tested in Chromium emulation only, not a real Windows contrast theme.
 - 200 percent text zoom and testing with people with disabilities are not done.
 - The roadmap notes a rejected layout and open visual points in `docs/design/VISUAL_QA.md`, such as selected labels covering parts of disc labels.

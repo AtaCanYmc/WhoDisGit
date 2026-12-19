@@ -101,6 +101,8 @@ With the token options open, or with recent searches, the form is taller and cov
 | The header took two of the few lines on a phone on its side | One line |
 | Repository filters were thin, rounded system controls in Safari | Own look with the same height as the other fields |
 | iPhones zoom into the page when a field with text below 16 px gets focus | 16 px on touch screens |
+| On an iPhone on its side, the cropped figure ended at the safe area with a hard edge (seen in Safari) | The page reaches under the camera, its content does not |
+| On an iPhone on its side, the name of the selected account was cut off (seen in Safari) | The whole name, with the buttons below it |
 | After dragging the zoomed figure with a finger, the next tap was ignored (found by reading the code) | Every touch starts fresh, tested. A second finger no longer moves the view. |
 | In Firefox at 150% scaling, the selected group had a line on its side, made by a shadow | A border |
 | The Turkish tab "Ağ" was 19 px wide | Larger target, same look |
@@ -121,4 +123,4 @@ With the token options open, or with recent searches, the form is taller and cov
 
 ## Not verified
 
-Safari itself: the tests use WebKit, its engine, on a Mac. Safe areas around a camera cutout, the on-screen keyboard and real touch can only be checked on a phone. Real devices, motion at full speed on slow phones, and the prototypes in Spanish and French were not checked either.
+Safari ran in the simulator of an iPhone 17 Pro, in Turkish and the light theme, for the start page and the demo: safe areas, keyboard, tap, zoom, drag and both orientations. Real devices, motion at full speed on slow phones, and the prototypes in Spanish and French were not checked either.

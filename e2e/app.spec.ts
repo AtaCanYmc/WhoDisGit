@@ -550,3 +550,12 @@ test('shows the headline and the form on a phone on its side', async ({ page }) 
   await expect(page.getByLabel(t.usernameLabel)).toBeInViewport({ ratio: 1 });
   expect(await sidewaysScroll(page)).toBe(0);
 });
+
+test('shows the whole name of a selected account on a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 734, height: 343 });
+  await open(page, '/#demo/network');
+  await page.getByRole('button', { name: new RegExp(`^${t.showInFigure}`) }).first().press('Enter');
+  const name = page.locator('p.font-mono[title]').first();
+  await expect(name).toBeVisible();
+  expect(await name.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+});

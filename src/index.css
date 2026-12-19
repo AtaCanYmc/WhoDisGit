@@ -117,7 +117,7 @@
   :root:lang(es),
   :root:lang(de),
   :root:lang(fr) {
-    --hero: clamp(2rem, 5.4vw, 3rem);
+    --hero: clamp(2rem, calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) * 0.054), 3rem);
   }
 }
 
@@ -216,6 +216,8 @@
   }
 
   body {
+    /* The page reaches under the camera and the home bar of a phone, its content does not. */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

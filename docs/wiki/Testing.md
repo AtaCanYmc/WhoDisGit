@@ -90,7 +90,7 @@ The separate `e2e` job runs Chromium, WebKit and Firefox in parallel, each with 
 Not covered by automated tests:
 
 - Real screen readers and people with disabilities.
-- Safari itself. WebKit, its engine, is tested.
+- Safari itself. Its engine WebKit is tested, and Safari was checked by hand in the iPhone simulator.
 - Real phones and performance on mid-range hardware.
 - Visual regression comparison; planned for design roadmap U7.
 - The contribution chart third-party content after consent.
