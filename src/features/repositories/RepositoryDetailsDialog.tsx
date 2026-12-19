@@ -2,18 +2,21 @@ import { useEffect, useState } from 'react';
 import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import { GithubApiError } from '../../services/github/errors';
 import type { LoadRepositoryDetails, RepositoryDetails } from '../../services/github/repositoryDetails';
+import type { LoadRepositoryEvidence } from '../../services/github/repositoryEvidence';
 import { Button } from '../../shared/components/Button';
 import { Dialog } from '../../shared/components/Dialog';
 import { Notice } from '../../shared/components/Notice';
 import { formatNumber } from '../../shared/format';
 import type { GithubRepo } from '../../types/github';
 import { errorText } from '../analysis/errorText';
+import { RepositoryEvidencePanel } from './RepositoryEvidencePanel';
 
 type DetailState = { status: 'loading' } | { status: 'success'; details: RepositoryDetails } | { status: 'error'; error: GithubApiError };
 
-export function RepositoryDetailsDialog({ repository, loadDetails, onClose, lang, t }: {
+export function RepositoryDetailsDialog({ repository, loadDetails, loadEvidence, onClose, lang, t }: {
   repository: GithubRepo;
   loadDetails: LoadRepositoryDetails;
+  loadEvidence: LoadRepositoryEvidence;
   onClose: () => void;
   lang: Language;
   t: WorkspaceTexts;
@@ -58,6 +61,7 @@ export function RepositoryDetailsDialog({ repository, loadDetails, onClose, lang
             <dt>{t.columnStars}</dt><dd>{formatNumber(state.details.repository.stargazers_count, lang)}</dd>
             <dt>{t.columnForks}</dt><dd>{state.details.repository.forks_count === undefined ? t.unknown : formatNumber(state.details.repository.forks_count, lang)}</dd>
           </dl>
+          <RepositoryEvidencePanel repository={repository} loadEvidence={loadEvidence} lang={lang} t={t} />
         </div>
       )}
       <Button onClick={onClose}>{state.status === 'loading' ? t.cancelBtn : t.closeBtn}</Button>

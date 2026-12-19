@@ -148,6 +148,17 @@ const tr: WorkspaceSchema = {
   bestIncomplete: 'Bazı değerler eksik. Bu yüzden sıralamada depo eksik olabilir.',
   bestNone: 'Bu seçime uyan depo yok.',
   bestTied: (count) => `Aynı değere sahip ${count} depo daha var.`,
+  evidenceTitle: 'README ve lisans',
+  evidenceExplain: 'İki isteğe kadar gönderir. README yalnızca başlıkları ve kod bloklarını saymak için okunur, metni saklanmaz.',
+  evidenceCheck: 'README ve lisansı kontrol et',
+  evidenceLoading: 'README ve lisans kontrol ediliyor…',
+  evidenceReadme: 'README',
+  evidenceLicense: 'Lisans',
+  evidenceMissing: 'Bulunamadı',
+  evidenceEmpty: 'Dosya boş',
+  evidenceUnrecognized: 'Bir dosya var ama GitHub lisansı tanımıyor',
+  evidenceOutline: (size, headings, blocks) => `${size}, başlık: ${headings}, kod bloğu: ${blocks}`,
+  evidenceUnread: (size) => `${size}, içeriği incelenmedi`,
 };
 
 export default tr;

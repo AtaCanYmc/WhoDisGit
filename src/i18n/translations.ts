@@ -365,6 +365,17 @@ export interface WorkspaceSchema {
   bestIncomplete: string;
   bestNone: string;
   bestTied: (count: string) => string;
+  evidenceTitle: string;
+  evidenceExplain: string;
+  evidenceCheck: string;
+  evidenceLoading: string;
+  evidenceReadme: string;
+  evidenceLicense: string;
+  evidenceMissing: string;
+  evidenceEmpty: string;
+  evidenceUnrecognized: string;
+  evidenceOutline: (size: string, headings: string, blocks: string) => string;
+  evidenceUnread: (size: string) => string;
 }
 
 export type WorkspaceTexts = TranslationSchema & WorkspaceSchema;

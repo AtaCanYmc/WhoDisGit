@@ -23,6 +23,8 @@ export interface RequestOptions {
   signal?: AbortSignal;
   /** Called when a secondary rate limit forces a pause. */
   onWait?: (milliseconds: number) => void;
+  /** False: the response is not kept in the ETag cache, for example because it holds the text of a file. */
+  keep?: boolean;
 }
 
 export interface GithubClient {
@@ -67,6 +69,7 @@ interface InFlight {
   promise: Promise<ApiResponse>;
   controller: AbortController;
   consumers: number;
+  keep: boolean;
   waitListeners: Set<(milliseconds: number) => void>;
 }
 
@@ -101,7 +104,7 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
     if (cache.size > MAX_CACHE_ENTRIES) cache.delete(cache.keys().next().value!);
   }
 
-  async function attempt(url: string, signal: AbortSignal): Promise<ApiResponse> {
+  async function attempt(url: string, signal: AbortSignal, keep: boolean): Promise<ApiResponse> {
     const cached = cache.get(url);
     const headers: Record<string, string> = {
       Accept: 'application/vnd.github+json',
@@ -143,7 +146,7 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
 
     try {
       const result: ApiResponse = { data: JSON.parse(body), links: parseLinkHeader(response.headers.get('link')) };
-      remember(url, response.headers.get('etag'), result);
+      if (keep) remember(url, response.headers.get('etag'), result);
       return result;
     } catch {
       throw new GithubApiError('invalid_response', response.status);
@@ -158,7 +161,7 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
       if (pause > 0) await sleep(pause, signal);
       if (signal.aborted) throw abortError();
       try {
-        return await attempt(url, signal);
+        return await attempt(url, signal, entry.keep);
       } catch (error) {
         if (!(error instanceof GithubApiError)) throw error;
         if (error.kind === 'secondary_rate_limited') {
@@ -176,7 +179,7 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
     }
   }
 
-  function get(pathOrUrl: string, { signal, onWait }: RequestOptions = {}): Promise<ApiResponse> {
+  function get(pathOrUrl: string, { signal, onWait, keep = true }: RequestOptions = {}): Promise<ApiResponse> {
     let url: string;
     try {
       url = resolveApiUrl(pathOrUrl);
@@ -190,6 +193,7 @@ export function createGithubClient(options: ClientOptions = {}): GithubClient {
       const created: InFlight = {
         controller: new AbortController(),
         consumers: 0,
+        keep,
         waitListeners: new Set(),
         promise: Promise.resolve({ data: null, links: {} }),
       };

@@ -91,7 +91,7 @@ describe('analysis', () => {
     await openView(user, t.viewRepositories);
     expect(detail).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: `${t.repoDetails}: alpha` }));
-    const dialog = within(screen.getByRole('dialog'));
+    const dialog = within(await screen.findByRole('dialog'));
     expect(await dialog.findByText('main')).toBeInTheDocument();
     expect(detail).toHaveBeenCalledExactlyOnceWith('Bearer session-token');
     await user.click(dialog.getByRole('button', { name: t.closeBtn }));
@@ -117,7 +117,7 @@ describe('analysis', () => {
     await openView(user, t.viewRepositories);
     await user.click(screen.getByRole('button', { name: `${t.repoDetails}: alpha` }));
     await waitFor(() => expect(requested).toHaveBeenCalled());
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: t.cancelBtn }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: t.cancelBtn }));
     await user.click(screen.getByRole('button', { name: `${t.repoDetails}: beta` }));
     expect(await screen.findByText('new-branch')).toBeInTheDocument();
     release();
@@ -135,10 +135,41 @@ describe('analysis', () => {
     const user = await analyze('octo');
     await openView(user, t.viewRepositories);
     await user.click(screen.getByRole('button', { name: `${t.repoDetails}: alpha` }));
-    const dialog = within(screen.getByRole('dialog'));
+    const dialog = within(await screen.findByRole('dialog'));
     expect(await dialog.findByText(t.repoDetailsUnavailable)).toBeInTheDocument();
     await user.click(dialog.getByRole('button', { name: t.repoDetailsRetry }));
     expect(await dialog.findByText('main')).toBeInTheDocument();
+  });
+
+  it('checks README and license only after a click, and shows each result on its own', async () => {
+    serve(octo);
+    const asked: string[] = [];
+    let licenseStatus = 403;
+    server.use(
+      http.get(`${API}/repos/octo/alpha`, () => HttpResponse.json({ ...octo.repos![0], default_branch: 'main' })),
+      http.get(`${API}/repos/octo/alpha/:file`, ({ params }) => {
+        asked.push(String(params.file));
+        if (params.file === 'readme') return HttpResponse.json({ name: 'README.md', size: 2500, encoding: 'base64', content: btoa('# <img src=x>\n## Use\n') });
+        return HttpResponse.json({ license: { spdx_id: 'NOASSERTION', name: 'Other' } }, { status: licenseStatus });
+      }),
+    );
+    render(<App />);
+    const user = await analyze('octo');
+    await openView(user, t.viewRepositories);
+    await user.click(screen.getByRole('button', { name: `${t.repoDetails}: alpha` }));
+    const dialog = within(await screen.findByRole('dialog'));
+    const check = await dialog.findByRole('button', { name: t.evidenceCheck });
+    expect(asked).toEqual([]);
+    await user.click(check);
+    expect(await dialog.findByText(t.evidenceOutline('2.5 kB', '2', '0'))).toBeInTheDocument();
+    expect(dialog.getByRole('alert')).toHaveTextContent(t.errForbiddenMsg);
+    expect(check).toHaveFocus();
+    licenseStatus = 200;
+    await user.click(check);
+    expect(await dialog.findByText(t.evidenceUnrecognized)).toBeInTheDocument();
+    expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+    expect(asked.sort()).toEqual(['license', 'license', 'readme', 'readme']);
+    expect(dialog.queryByRole('img')).not.toBeInTheDocument();
   });
 
   it('filters users and repositories', async () => {
