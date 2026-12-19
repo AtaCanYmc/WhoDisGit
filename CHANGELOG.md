@@ -5,6 +5,15 @@ All notable changes to the WhoDisGit project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.5.0...whodisgit-v1.5.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* account for quota across session requests ([3339207](https://github.com/AtaCanYmc/WhoDisGit/commit/333920725532697c96d1aa91a818b42701d0e7b1))
+* preserve unknown repository facts in analytics and exports ([fc2ff0d](https://github.com/AtaCanYmc/WhoDisGit/commit/fc2ff0d26e24c978cf7351c75790fed84b91cb77))
+* verify dataset counts before absence claims ([b6f7d50](https://github.com/AtaCanYmc/WhoDisGit/commit/b6f7d504fdc01333fdda1f6700f1e75c24c25b43))
+
 ## [1.5.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.4.0...whodisgit-v1.5.0) (2026-12-19)
 
 
