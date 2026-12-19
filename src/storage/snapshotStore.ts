@@ -21,5 +21,17 @@ export const saveBaseline = (snapshot: NetworkSnapshot): boolean =>
 
 export const listBaselines = (): NetworkSnapshot[] =>
   listKeys(PREFIX)
-    .map((key) => parseSnapshot(readJson(key)))
+    .map((key) => {
+      const snapshot = parseSnapshot(readJson(key));
+      return snapshot && snapshot.userId !== null && key === PREFIX + snapshot.userId ? snapshot : null;
+    })
+    .filter((snapshot) => snapshot !== null);
+
+export const listLegacyBaselines = (): NetworkSnapshot[] =>
+  listKeys(LEGACY_PREFIX)
+    .filter((key) => !key.startsWith(PREFIX))
+    .map((key) => {
+      const snapshot = migrateLegacySnapshot(readJson(key));
+      return snapshot && key === LEGACY_PREFIX + snapshot.login.toLowerCase() ? snapshot : null;
+    })
     .filter((snapshot) => snapshot !== null);

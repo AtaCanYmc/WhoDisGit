@@ -12,7 +12,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 | 04 ✓ | F02 | Add opt-in lazy dataset loader for selected repos, isolated result state and stale-request protection; verify existing analysis unchanged. |
 | 05 ◐ | F04,S01 | Close outstanding manual device/screen-reader/card usability checks, fix reproducible regressions in small follow-up commits; record device/browser evidence. |
 | 06 ✓ | F03 | Implement IndexedDB schema adapter with version upgrade and idempotent transaction tests. Keep current baseline path active. |
-| 07 | F03 | Implement legacy/v2 migration and history version import/export including conflicting IDs, malformed data, quota and atomic rollback fixtures. |
+| 07 ✓ | F03 | Implement legacy/v2 migration and history version import/export including conflicting IDs, malformed data, quota and atomic rollback fixtures. |
 | 08 | F03,A01 | Integrate history consent and capture lifecycle, add local data deletion across stores; test disabled storage, demo and multi-tab. |
 | 09 | A01 | Add history management list, pinned baseline, retention and account/date deletion; keyboard/mobile and back-link regressions. |
 | 10 | A02 | Implement verified two-boundary follower and following deltas, observed interval semantics, timeline/list rendering. |
@@ -62,6 +62,8 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR05 automated verification passed: 274 browser checks with 11 conditional skips, 5 new dialog checks and 30 visual comparisons against the original checkout. Manual real-device, physical screen-reader and five-person card usability checks remain open because devices/participants were unavailable. Work on independent storage tasks continues.
 
 - PR06 complete locally. Versioned native IndexedDB schema, atomic writes/clear, idempotent retries, concurrent connections and quota/constraint rollback; 371 tests and CI passed. A dev-only IndexedDB test implementation exercises transactions.
+
+- PR07 complete locally. History v1 file validation and atomic merge, baseline migration with isolated unknown-owner keys, v2 compatibility and UTF-8 limits; 403 tests and CI passed.
 
 ## Milestone release checkpoints
 
