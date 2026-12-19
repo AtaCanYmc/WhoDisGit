@@ -1,6 +1,6 @@
 # Roadmap
 
-Planned and completed work for WhoDisGit. An item is checked only when it is implemented and tested. Release Please assigns version numbers, so milestones do not name them. The visual redesign is planned in [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md), which proposes changes to milestones F, J and K.
+Planned and completed work for WhoDisGit. An item is checked only when it is implemented and tested. Release Please assigns version numbers, so milestones do not name them. The previous visual redesign is recorded in [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md).
 
 ---
 
@@ -66,18 +66,52 @@ Full release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## Planned
 
-| Milestone | Scope |
-| :--- | :--- |
-| E. Historical analytics | IndexedDB history with many snapshots per user, retention, growth charts and date ranges. |
-| F. Product design | Navigation between views, list virtualization, demo mode, and Lighthouse measurements. |
-| G. Developer intelligence | Profile overview that separates measured from derived metrics. |
-| H. Comparison | Two profiles side by side with shareable links. |
-| I. Repository health | Explainable checks with evidence and an "unknown" state. |
-| J. Network intelligence | Accurate terminology in the interface, graph view and watchlists. |
-| K. Reports and growth | HTML reports, profile cards, versioned export formats, and page metadata. |
+## Product direction
 
-F, J and K are split between this roadmap and [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md). F's remaining scope shipped as U1 to U3, J's terminology and figure work moved to U3 and U4, and K's page metadata moved to U2. Reports and watchlists remain planned. The fit table in DESIGN_ROADMAP.md records the full mapping.
+Develop WhoDisGit into a privacy-first GitHub Developer Intelligence Platform for understanding public profiles, observed changes, repositories and connections. Prioritize accurate measurements, transparent provenance and meaningful comparisons before speculative scoring and discovery. Keep anonymous browsing useful and support optional session authentication for explicitly chosen enrichment.
 
-Each milestone starts only after the previous one has been reviewed.
+## Audit and scope
+
+Local audit of commit `29c51f7` (package version 1.4.0, with identity card work ahead of that release). The [feature catalog](FEATURE_LIST.md) records the implementation status and source evidence, feature IDs, dependencies, affected files, API registry codes, relative complexity, acceptance criteria and tests for each feature. [Technical feasibility](TECHNICAL_FEASIBILITY.md) defines the API and data constraints; [architecture](ARCHITECTURE.md) covers targeted changes; [design](DESIGN_ROADMAP.md) sets UI criteria; [implementation plan](IMPLEMENTATION_PLAN.md) sequences reviewable PRs.
+
+Current foundation is substantial: static client-only analysis, paginated and budgeted GitHub requests, interactive overlap diagram and mutuals, a repository table, profile facts, single local baseline, exports and demo. PNG/SVG identity cards are implemented on the checkout and in review. The following gaps determine priority:
+
+- The one-baseline data model cannot support multi-date history. Current changes cover followers only.
+- Confidence is overly permissive when pagination reaches the end with a tolerated count mismatch. Optional API data sometimes becomes false or zero, and a missing creation date falls back to update date in the year filter. These can mislead future analytics.
+- Snapshot file validation is all-or-nothing but sequential localStorage writes may partially succeed. New history needs atomic persistence and deletion.
+- Existing contribution image supplies no structured activity data and requires third-party consent. Public events and authenticated contribution data offer different coverage.
+- Existing graph is an interactive two-set relationship visualization. A wider graph requires explicitly sampled additional edges; mutual connections already work.
+- Existing navigation has four views, single-profile analysis, and a capped request budget. Comparisons and enrichment need shared resource budgeting.
+- Real-device/screen-reader checks and identity card usability remain open in the previous roadmap.
+
+Audit evidence: `src/domain/dataset.ts`, `src/services/github/schema.ts`, `src/domain/analytics.ts`, `src/features/settings/LocalDataSection.tsx`, `src/features/history/compareWithBaseline.ts`, `src/features/profile/ContributionChart.tsx`, `src/app/route.ts` and the catalog. Local Vitest verification: 353 tests in 18 files passed. Desktop Playwright verification was attempted, but the sandbox denied the local preview server port (EPERM on ::1:4179). Public deployment could not be reached via web fetch or shell DNS, so production behavior remains unverified. The UI audit uses the source, existing browser tests and recorded design evidence.
+
+## Prioritized milestones
+
+The feature catalog is the authoritative per-feature specification. Each milestone delivers independently valuable functionality; optional enrichments remain lazy. Release Please assigns versions.
+
+| Milestone | Priority | IDs | Deliverable / release gate |
+| --- | --- | --- | --- |
+| M0 Reliability and launch closure | P0 | F01, F02, F04, S01 | Confidence, request accounting, known regressions and identity card verified. |
+| M1 Local history foundation | P0–P1 | F03, A01 | Atomic versioned persistence, compatible import/export and explicit capture. |
+| M2 Historical analytics | P1 | A02, A03, A04 | Compare meaningful time intervals, follower/following and repo growth with coverage. |
+| M3 Developer overview | P1 | B01, B02, B03 | Current and historical evidence dashboard, clear public profile checklist and ranked repositories. |
+| M4 Repository health | P1 | R02, R01 | Selected-repository evidence and transparent maintenance checks. |
+| M5 Comparison and watchlists | P1 | D01, C02 | Two-profile workspace and local tracked profiles, independent of advanced data. |
+| M6 Reports | P1 | S02 | Custom local HTML/print PDF and structured report, existing exports preserved. |
+| M7 Activity and enrichment | P2 | G01, B04, B05, G07, A05 | Gated authenticated calendar, public event feed, language observations and foreground due capture. |
+| M8 Extended repository and comparison analytics | P2 | R03, R04, R05, R06, G05, D02, D03, S03 | Selected repository detail, aligned historical comparison and downloadable reports. |
+| M9 Network and discovery | P2 | C01, C04, G02, G04, G06 | Bounded graph, overlap, public search, organization and portfolio tools. |
+| M10 Experimental research | P3 | B06, C03, G03, G08, G09 | Separate prototypes and evaluation; release only after validation of evidence, usefulness, privacy and cost. |
+
+### Mapping previous milestones
+
+A–D foundations are released; F01–F04 address new issues, not a rewrite. E maps to M1–M2, F's design delivered in U1–U3, G to M3/M7/M10, H to M5/M8, I to M4/M8, J's terminology and overlap view delivered in U3–U4, with watchlists and wider graph in M5/M9. K's metadata delivered in U2 and card in U9 (review pending); reports map to M6/M8.
+
+### Release decision rules
+
+- P0 precedes expansion of metrics and persistent data. P1 must demonstrate anonymous usefulness with actual source timestamps and coverage. P2 features must be opt-in and bounded. P3 features are gated experiments.
+- Keep current CI, browser, accessibility, performance and security gates. New data formats must retain existing import/export compatibility. A reviewed milestone is complete only after relevant tests and documented acceptance evidence.
+- No backend or permanent token storage proposed. Historical data accrues through actual observations. Guaranteed closed-browser collection, global network inference and all-GitHub activity histories are outside committed scope.
+- Track product success through local usability studies and reproducible fixtures: comprehension of unknown and partial metrics, successful first comparison/report, time to first useful result, capture/import reliability. No telemetry required.

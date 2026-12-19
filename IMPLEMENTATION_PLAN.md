@@ -1,0 +1,58 @@
+# Implementation plan
+
+Reviewable PR sequence for [ROADMAP.md](ROADMAP.md). The [feature catalog](FEATURE_LIST.md) specifies each ID's status, priority, dependencies, modules, API, complexity, acceptance and targeted tests. [ARCHITECTURE.md](ARCHITECTURE.md), [TECHNICAL_FEASIBILITY.md](TECHNICAL_FEASIBILITY.md) and [DESIGN_ROADMAP.md](DESIGN_ROADMAP.md) supply implementation contracts. Tasks below are prospective and ordered. Independently deployable groundwork can remain behind opt-in entry points until its user-facing companion lands.
+
+Each PR should include targeted tests from the catalog, documentation for changed semantics, and fixture-based evidence. Run type-check/lint/unit coverage/build/size via npm run ci, browser tests through relevant existing projects, visual comparison for UI, Lighthouse where applicable. Use existing Conventional Commits, Release Please and repository workflow. Preserve demo, routes, exports and existing regression tests. Avoid introducing features from subsequent milestones as prerequisites.
+
+| PR | IDs | Small change and verification |
+| --- | --- | --- |
+| 01 | F01 | Add confidence predicate and counter discrepancy fixtures. Show impossible absence and lower bounds correctly in network figure/lists and legacy baseline diff. |
+| 02 | F01 | Normalize optional numbers/booleans/dates, avoid creation-year fallback to updated date, update raw/report nulls and test row export compatibility. |
+| 03 | F02 | Extract shared session request accounting from client/budget; fixture concurrent consumers, resets, primary/secondary budgets and abort. |
+| 04 | F02 | Add opt-in lazy dataset loader for selected repos, isolated result state and stale-request protection; verify existing analysis unchanged. |
+| 05 | F04,S01 | Close outstanding manual device/screen-reader/card usability checks, fix reproducible regressions in small follow-up commits; record device/browser evidence. |
+| 06 | F03 | Implement IndexedDB schema adapter with version upgrade and idempotent transaction tests. Keep current baseline path active. |
+| 07 | F03 | Implement legacy/v2 migration and history version import/export including conflicting IDs, malformed data, quota and atomic rollback fixtures. |
+| 08 | F03,A01 | Integrate history consent and capture lifecycle, add local data deletion across stores; test disabled storage, demo and multi-tab. |
+| 09 | A01 | Add history management list, pinned baseline, retention and account/date deletion; keyboard/mobile and back-link regressions. |
+| 10 | A02 | Implement verified two-boundary follower and following deltas, observed interval semantics, timeline/list rendering. |
+| 11 | A03 | Capture and compare per-repository counts/inventory by stable ID, test renamed/deleted repos and partial. |
+| 12 | A04 | Add date selector, comparable daily/weekly/monthly series, gap/zero-denominator cases; accessible chart table. |
+| 13 | B01 | Extend existing Profile to overview with dated counts, growth links and uncertainty, retain existing route. |
+| 14 | B02,B03 | Add public checklist/badges and explicit ranking selectors, validate partial and optional fields. |
+| 15 | R02 | Add selected-repo README/license evidence requests, parser boundaries and safe UI; test unavailable/hostile content. |
+| 16 | R01 | Add maintenance/health rubric, configurable stale threshold and evidence detail; pure rubric tests. |
+| 17 | D01 | Extend hash route and comparison session loader with one shared budget, independent error/cancel results and route tests. |
+| 18 | D01 | Build side-by-side metrics table, repo/language comparisons, responsive view and link copying; test same subject and missing inputs. |
+| 19 | C02 | Add watchlist storage, add/remove and last-observation status, manual refresh; no new background work. |
+| 20 | S02 | Introduce versioned report projection with reusable export escaping/selection and compatibility fixture tests. |
+| 21 | S02 | Add report preview, standalone HTML and print-to-PDF flow with source dates, pagination and offline tests. |
+| 22 | G01 | Spike allowlisted query, public visibility, token scope/browser CORS and GraphQL cost; proceed only if read-only authenticated path and fallback pass. |
+| 23 | B04,G07 | Add bounded public event adapter and timeline/category counts; test cursor/feed limits and delays. |
+| 24 | B04 | Add authenticated calendar data and accessible heatmap if PR22 passes; preserve consent-gated image fallback. |
+| 25 | B05 | Add optional languages per chosen repo, byte distribution and dated evolution using observation schema. |
+| 26 | A05 | Add foreground due reminders / explicit schedule consent and collection with current budget, resume/missed behaviour tests. |
+| 27 | R03 | Add stats adapter and activity chart, bounded 202 retry and 204/error tests. |
+| 28 | R03,G05 | Add issue/PR and contributor detail with separate pagination and observed durations. |
+| 29 | R04 | Add selected repository comparison, matching metric semantics and null cases. |
+| 30 | R05 | Add selected allowlisted manifest evidence, language/topics and optional SBOM read feasibility spike. |
+| 31 | R06 | Add tracked-repository trend ranking from local history, compare only compatible intervals. |
+| 32 | D02 | Align developer activity and growth comparisons, test incomplete date windows. |
+| 33 | D03,S03 | Extend report projection for comparison/history, export fixtures and print review. |
+| 34 | C01 | Add bounded neighbor-edge fetch and pure directed graph model; test sample limits and no inferred edge. |
+| 35 | C01,C04 | Add graph subview with existing list parity, overlap/shared contribution insights on selected repos; measure large fixture performance. |
+| 36 | G02 | Add explicit bounded GitHub search with independent resource limits, pagination and incomplete indicator. |
+| 37 | G04 | Add public organization route, repo/member evidence and coverage tests. |
+| 38 | G06 | Add portfolio section selection and local report preview using existing templates. |
+| 39 | B06 | Prototype score rubric with coverage and sensitivity tests; review whether it measures useful evidence fairly before exposing. |
+| 40 | C03,G03 | Prototype bounded degree/clustering and topic similarity, seeded fixture and usefulness study; split production graph/community and recommendations if approved. |
+| 41 | G08 | Prototype robust delta threshold using observation intervals; false-positive and sparse data fixtures. |
+| 42 | G09 | Prototype deterministic local summaries; evaluate optional external provider only under separate privacy/consent decision. Test injection and redaction. |
+
+## Milestone release checkpoints
+
+M0 closes PR01–05; M1 closes PR06–09; M2 closes PR10–12; M3 closes PR13–14; M4 closes PR15–16; M5 closes PR17–19; M6 closes PR20–21; M7 closes PR22–26; M8 closes PR27–33; M9 closes PR34–38; M10 consists of independent experimental PR39–42. Optional GraphQL failure can defer native calendar and dependent comparison instead of blocking public event and language features. P3 prototypes are individually reviewable and depend on validated input datasets.
+
+## Verification recorded before planning
+
+Current checkout `29c51f7`, Vitest 353/353 across 18 files passed. No application source changes are part of this planning exercise. Desktop Playwright could not start its preview server because the sandbox denied port 4179; public deployment was unavailable to audit tools; verify deployed version, desktop/phone navigation and a small anonymous analysis before the first implementation release. Existing historical UI approvals and open manual checks are documented in DESIGN_ROADMAP.md, and do not certify the new work.

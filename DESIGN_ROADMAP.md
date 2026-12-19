@@ -51,7 +51,7 @@ The foundation (A to D) is merged and released as 1.2.0. The new interface build
 | J. Network intelligence | Terms move to U3, the graph view to U4. Watchlists stay in J. |
 | K. Reports and growth | Page metadata moves to U2. Reports stay in K, after U7. |
 
-The owner approved this on 2026-12-19. `ROADMAP.md` keeps its order and links here.
+The owner approved this on 2026-12-19. This table records the previous milestone mapping; the updated product roadmap maps A–K to M0–M10.
 
 How the work lands:
 
@@ -263,3 +263,35 @@ How the work lands:
 - **Visual evidence:** [cards](docs/design/evidence/u9-cards.webp), [dialog](docs/design/evidence/u9-dialog.webp).
 - **Risks:** fonts and file saving in Safari on a real iPhone. Cards of other people's profiles.
 - **Status:** built, in review.
+
+## U10–U16. Intelligence platform design
+
+This extension follows the [product milestones](ROADMAP.md) and [feature catalog](FEATURE_LIST.md). The earlier U0–U9 results and open device checks remain valid. See [architecture](ARCHITECTURE.md), [feasibility](TECHNICAL_FEASIBILITY.md) and [implementation plan](IMPLEMENTATION_PLAN.md). All new work below is planned. Preserve Spectral Atlas typography (Archivo/Geist Mono), semantic theme tokens, restrained geometry, chart colors, progressive motion, and reusable Field, Dialog, Notice, EmptyState and VirtualList. Avoid new visual identity work.
+
+| Design phase | Product milestones / IDs | Proposed UI and acceptance |
+| --- | --- | --- |
+| U10 Confidence and QA | M0, F01,F02,F04,S01 | Visible observed time, count coverage and source in context; unknown states instead of zero, quota actions near requested feature; close card mobile save and usability checks. |
+| U11 History workspace | M1–M2, A01–A04 | Evolve Changes tab into History while supporting existing deep links. Timeline/date selector, save snapshot action, capture settings, baseline label, growth line and changed account lists. Empty history shows current observation and action; gaps have no connecting line. |
+| U12 Overview and repo details | M3–M4, B01–B03,R01–R02 | Make Profile an evidence overview with current facts, growth and best projects; retain existing Network default for old links. Repository detail panel offers reasons and provenance per health check, visible unknown and archive states. |
+| U13 Compare, watchlist and report | M5–M6, D01,C02,S02 | Compare route with two profile fields, same-period metric table, stacked paired rows on mobile; watchlist from home and profile with last capture; report dialog previews sections and sensitive inclusions before download. |
+| U14 Activity and detail | M7–M8, B04,B05,R03–R06,D02,D03,S03,G05,G07,A05 | Calendar heatmap with text/table equivalent, language stacked bars with count/byte toggle and legend, issue/PR series, relative trend deltas. Due capture settings with missed-state explanation. |
+| U15 Discovery and graph | M9, C01,C04,G02,G04,G06 | Optional graph subview keeps overlap figure and account list, shows selected nodes and cap; explicit search form and filterable results; organization view indicates visible membership; portfolio preview. |
+| U16 Experimental | M10, B06,C03,G03,G08,G09 | Evidence breakdown before optional score, sampled community labels with coverage, clear anomaly thresholds and opt-in insight preview. Usability study required before release. |
+
+### Information architecture
+
+Keep home search, demo, recent profiles and settings. Add watchlist alongside recent profiles when available. Workspace header retains identity, current source time and quota. Primary navigation uses Overview (existing profile), Network, Repositories and History (existing changes); compare is a dedicated route/action and reports a contextual action. Preserve all existing hash routes and back/forward behavior; use descriptive link names for new views. Discovery and organizations become separate entry points after M9, avoiding a crowded main tab bar. Raw mode and export controls remain discoverable.
+
+On desktop use a compact summary row and drill-down sections with room for tables. At narrow widths stack blocks, permit horizontal scrolling only for intrinsically wide charts/tables with focusable containers, offer a readable table/list representation, and keep filters and actions visible. Pair comparison metrics row by row for screen-reader and mobile reading order. Use existing account list virtualization; avoid virtualizing small summaries.
+
+### Visualization and states
+
+- Time series use actual UTC observation coordinates and locale-formatted labels, show missing intervals and selection dates. Provide visible baseline, accessible text/table and keyboard date selection.
+- Network overlap stays proportional to valid sets; sampled graph marks explicitly observed directions, not inferred adjacency. Zoom/reset, list parity and no motion dependency.
+- Score or health component cards identify measured evidence, heuristic rule/version, input coverage and unknown state; scores are optional and suppressed without sufficient inputs.
+- Each asynchronous panel has local loading progress, cancel/retry, empty state for no observations vs unavailable source, throttled state with reset time and partial state with meaningful observed lower bounds. Preserve previous result only with its timestamp and explicit stale label.
+- Report preview uses only locally available normalized data, selectors for network identities, dates and sections, counts before export, offline print layout and no hidden external assets.
+
+### Review standards
+
+Use mock fixtures for missing, partial, large, renamed, zero and delayed datasets. Follow prior [design system](docs/design/DESIGN_SYSTEM.md), [accessibility](docs/design/ACCESSIBILITY.md) and [performance budget](docs/design/PERFORMANCE_BUDGET.md). Test both themes, forced colors, reduced motion, all five locales, 320–2560 px, 200% text, focus restoration, keyboard interactions and axe. Keep color supplementary to text/shape. Run real-device touch and screen-reader checks, including VoiceOver and TalkBack, for newly added interactions and outstanding U6/U7/U9 items. Test charts by data mappings and visual fixtures, verify chart values against accessible tables. Capture screenshots of acceptance states before each feature is reviewed. Preserve loading budgets via lazy modules; profile enrichment must not delay the initial network view.
