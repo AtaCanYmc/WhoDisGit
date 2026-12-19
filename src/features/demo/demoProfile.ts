@@ -56,6 +56,7 @@ const repos = REPOS.map(
     archived: kind === 'archived',
     created_at: `${year}-03-01T00:00:00Z`,
     updated_at: `${Math.min(year + 2, 2026)}-06-01T00:00:00Z`,
+    pushed_at: `${Math.min(year + 2, 2026)}-05-${String(index + 10)}T00:00:00Z`,
   }),
 );
 
@@ -66,6 +67,10 @@ export const demoAnalysis: Analysis = {
     avatar_url: avatar(9999, 'D'),
     html_url: '',
     name: 'Demo Cartographer',
+    bio: null,
+    location: null,
+    company: null,
+    blog: null,
     followers: followers.length,
     following: following.length,
     public_repos: repos.length,

@@ -133,6 +133,21 @@ const fr: WorkspaceSchema = {
   zoomIn: 'Zoomer',
   zoomOut: 'Dézoomer',
   zoomReset: 'Afficher toute la figure',
+  checklistTitle: 'Champs publics du profil',
+  checklistExplain: 'Champs facultatifs remplis par la personne. Ce n’est pas un score.',
+  checklistBio: 'Biographie',
+  checklistPublic: 'Rempli',
+  checklistEmpty: 'Vide',
+  milestoneTitle: 'Étapes',
+  milestoneExplain: 'Nombres ronds que WhoDisGit trouve dans les données publiques. Ce ne sont pas des succès GitHub.',
+  milestoneLanguages: 'Langages',
+  milestoneYears: 'Années d’ancienneté',
+  bestTitle: 'Meilleurs dépôts',
+  bestForks: 'Inclure les forks',
+  bestArchived: 'Inclure les archivés',
+  bestIncomplete: 'Certaines valeurs manquent. Un dépôt peut donc être absent de ce classement.',
+  bestNone: 'Aucun dépôt ne correspond à ce choix.',
+  bestTied: (count) => `Autres dépôts avec la même valeur : ${count}`,
 };
 
 export default fr;

@@ -133,6 +133,21 @@ const tr: WorkspaceSchema = {
   zoomIn: 'Yakınlaştır',
   zoomOut: 'Uzaklaştır',
   zoomReset: 'Tüm şekli göster',
+  checklistTitle: 'Herkese açık profil alanları',
+  checklistExplain: 'Profil sahibinin doldurduğu isteğe bağlı alanlar. Bu bir puan değildir.',
+  checklistBio: 'Biyografi',
+  checklistPublic: 'Dolu',
+  checklistEmpty: 'Boş',
+  milestoneTitle: 'Kilometre taşları',
+  milestoneExplain: 'WhoDisGit’in herkese açık sayılardan belirlediği yuvarlak sayılar. GitHub başarımları değildir.',
+  milestoneLanguages: 'Diller',
+  milestoneYears: 'Üyelik yılı',
+  bestTitle: 'Öne çıkan depolar',
+  bestForks: 'Forkları dahil et',
+  bestArchived: 'Arşivlenenleri dahil et',
+  bestIncomplete: 'Bazı değerler eksik. Bu yüzden sıralamada depo eksik olabilir.',
+  bestNone: 'Bu seçime uyan depo yok.',
+  bestTied: (count) => `Aynı değere sahip ${count} depo daha var.`,
 };
 
 export default tr;

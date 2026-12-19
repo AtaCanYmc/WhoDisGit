@@ -133,6 +133,21 @@ const en: WorkspaceSchema = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   zoomReset: 'Show the whole figure',
+  checklistTitle: 'Public profile fields',
+  checklistExplain: 'Optional fields that the owner has filled in. This is not a score.',
+  checklistBio: 'Bio',
+  checklistPublic: 'Filled in',
+  checklistEmpty: 'Empty',
+  milestoneTitle: 'Milestones',
+  milestoneExplain: 'Round numbers that WhoDisGit finds in the public counts. They are not GitHub achievements.',
+  milestoneLanguages: 'Languages',
+  milestoneYears: 'Years of membership',
+  bestTitle: 'Top repositories',
+  bestForks: 'Include forks',
+  bestArchived: 'Include archived',
+  bestIncomplete: 'Some values are missing, so a repository may be absent from this ranking.',
+  bestNone: 'No repository matches this choice.',
+  bestTied: (count) => `More repositories with the same value: ${count}`,
 };
 
 export default en;

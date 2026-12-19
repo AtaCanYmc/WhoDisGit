@@ -133,6 +133,21 @@ const de: WorkspaceSchema = {
   zoomIn: 'Vergrößern',
   zoomOut: 'Verkleinern',
   zoomReset: 'Ganze Grafik zeigen',
+  checklistTitle: 'Öffentliche Profilfelder',
+  checklistExplain: 'Freiwillige Felder, die ausgefüllt sind. Das ist keine Bewertung.',
+  checklistBio: 'Biografie',
+  checklistPublic: 'Ausgefüllt',
+  checklistEmpty: 'Leer',
+  milestoneTitle: 'Meilensteine',
+  milestoneExplain: 'Runde Zahlen, die WhoDisGit in den öffentlichen Angaben findet. Es sind keine GitHub-Achievements.',
+  milestoneLanguages: 'Sprachen',
+  milestoneYears: 'Jahre Mitgliedschaft',
+  bestTitle: 'Top-Repositories',
+  bestForks: 'Forks einschließen',
+  bestArchived: 'Archivierte einschließen',
+  bestIncomplete: 'Einige Werte fehlen. In dieser Rangliste kann deshalb ein Repository fehlen.',
+  bestNone: 'Kein Repository passt zu dieser Auswahl.',
+  bestTied: (count) => `Weitere Repositories mit demselben Wert: ${count}`,
 };
 
 export default de;
