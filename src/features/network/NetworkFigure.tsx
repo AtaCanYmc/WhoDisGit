@@ -174,9 +174,12 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
   };
 
   const onPointerDown = (event: React.PointerEvent<SVGSVGElement>): void => {
-    if (zoom > 1) drag.current = { x: event.clientX, y: event.clientY, view: { zoom, x: centerX, y: centerY }, hasMoved: false };
+    if (!event.isPrimary) return; // A second finger must not move the view.
+    // Always reset: after a drag on a touch screen no click follows that would do it.
+    drag.current = zoom > 1 ? { x: event.clientX, y: event.clientY, view: { zoom, x: centerX, y: centerY }, hasMoved: false } : null;
   };
   const onPointerMove = (event: React.PointerEvent<SVGSVGElement>): void => {
+    if (!event.isPrimary) return;
     const start = drag.current;
     if (start && event.buttons > 0) {
       const dx = event.clientX - start.x;
@@ -212,7 +215,7 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
   const zoomButton = 'border border-line-strong bg-canvas disabled:opacity-50';
 
   return (
-    <div className="flex h-[min(31rem,86svh)] flex-col wide:h-[min(42rem,100svh)] wide:pb-4">
+    <div className="flex h-[min(31rem,86svh)] flex-col lying:flex-row lying:gap-6 wide:h-[min(42rem,100svh)] wide:pb-4">
       <div ref={frameRef} className="relative min-h-0 flex-1">
         <svg
           role="img"
@@ -252,11 +255,11 @@ export const NetworkFigure: React.FC<NetworkFigureProps> = ({ analysis, relation
       <p role="status" className="sr-only">
         {selected && [selected.login, relationText(selectedRegion, t)].filter(Boolean).join('. ')}
       </p>
-      <div className="mt-3 flex min-h-20 items-center border-y border-line py-2 text-small">
+      <div className="mt-3 flex min-h-20 items-center border-y border-line py-2 text-small lying:mt-0 lying:w-64 lying:shrink-0 lying:border-y-0">
         {selected ? (
           <Preview user={selected} region={selectedRegion} onClose={() => onSelect(null, null)} t={t} />
         ) : (
-          <p className="max-w-prose text-muted">{isApart ? t.figureApartHint : plan.perMark > 1 ? t.figureGroupedHint(number(plan.perMark)) : t.figureHint}</p>
+          <p className="max-w-prose text-pretty text-muted">{isApart ? t.figureApartHint : plan.perMark > 1 ? t.figureGroupedHint(number(plan.perMark)) : t.figureHint}</p>
         )}
       </div>
     </div>
@@ -295,7 +298,7 @@ const Preview: React.FC<{ user: GithubSimpleUser; region: Region | null; onClose
   const profileUrl = toSafeExternalUrl(user.html_url);
   const relation = relationText(region, t);
   return (
-    <div className="flex w-full min-w-0 items-center gap-3">
+    <div className="flex w-full min-w-0 items-center gap-3 lying:flex-wrap">
       <img src={user.avatar_url} alt="" className="size-12 shrink-0 rounded-full bg-raised object-cover" />
       <p role="status" className="sr-only">
         {copied && t.copiedUsername(copied)}

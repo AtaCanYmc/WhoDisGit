@@ -92,6 +92,23 @@ With the token options open, or with recent searches, the form is taller and cov
 | Errors had no next step | "Retry Now" for errors that can pass |
 | "failed to respond (HTTP 200)" | The status is shown only if it is an error |
 
+## Critique log for U6
+
+| Seen | Change |
+| :--- | :--- |
+| On a phone on its side, the first screen showed only a part of the figure: no headline, no field | Headline and form on the left, figure on the right |
+| In the network view on its side, the figure was 150 px high with much empty space around it | The explanation moves beside the figure |
+| The header took two of the few lines on a phone on its side | One line |
+| Repository filters were thin, rounded system controls in Safari | Own look with the same height as the other fields |
+| iPhones zoom into the page when a field with text below 16 px gets focus | 16 px on touch screens |
+| After dragging the zoomed figure with a finger, the next tap was ignored (found by reading the code) | Every touch starts fresh, tested. A second finger no longer moves the view. |
+| In Firefox at 150% scaling, the selected group had a line on its side, made by a shadow | A border |
+| The Turkish tab "Ağ" was 19 px wide | Larger target, same look |
+| Repository names were 19 px high targets on phones | 40 px |
+| "1 stars", "1 forks", "1 of 1 repositories" | The label comes first, then the number |
+| The reset time in errors used the language of the browser, not of the app | Language of the app |
+| "Member since" could show the wrong month, depending on the time zone | UTC, like the other dates |
+
 ## Open points
 
 - The name of a selected account can cover part of a disc label.
@@ -104,4 +121,4 @@ With the token options open, or with recent searches, the form is taller and cov
 
 ## Not verified
 
-Safari and Firefox: the browser builds on the test computer did not match the installed Playwright version. Real devices, motion at full speed on slow phones, and the prototypes in Spanish and French were not checked either.
+Safari itself: the tests use WebKit, its engine, on a Mac. Safe areas around a camera cutout, the on-screen keyboard and real touch can only be checked on a phone. Real devices, motion at full speed on slow phones, and the prototypes in Spanish and French were not checked either.

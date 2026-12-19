@@ -11,11 +11,11 @@ Use Node.js from the supported range in `package.json` (`^22.22.2 || ^24.15.0 ||
 ```bash
 npm ci
 npm run ci
-npx playwright install chromium
+npx playwright install chromium webkit firefox
 npm run test:e2e
 ```
 
-`npm run ci` runs type check, lint, tests with coverage and the production build. CI also runs `npm audit --audit-level=high`, relative Markdown link validation and Playwright. The Husky pre-commit hook runs `npm run ci`. Browser tests need Chromium installed once.
+`npm run ci` runs type check, lint, tests with coverage and the production build. CI also runs `npm audit --audit-level=high`, relative Markdown link validation and Playwright. The Husky pre-commit hook runs `npm run ci`. Browser tests need Chromium, WebKit and Firefox installed once.
 
 ## Maintenance schedule
 

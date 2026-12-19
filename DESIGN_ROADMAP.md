@@ -12,7 +12,7 @@ A milestone starts only after the previous one is approved. It is complete only 
 | [U3. Workspace](#u3-workspace) | Approved 2026-12-19 | 25 to 45 min |
 | [U4. Developer Constellation](#u4-developer-constellation) | Approved 2026-12-19 | 15 to 30 min |
 | [U5. Motion and interaction](#u5-motion-and-interaction) | Approved 2026-12-19 | 10 to 25 min |
-| [U6. Mobile and browsers](#u6-mobile-and-browsers) | Not started | 15 to 30 min |
+| [U6. Mobile and browsers](#u6-mobile-and-browsers) | Ready for review, device checks open | 15 to 30 min |
 | [U7. Production hardening](#u7-production-hardening) | Not started | 10 to 25 min |
 | [U8. Launch preparation](#u8-launch-preparation) | Not started | 10 to 25 min |
 
@@ -178,17 +178,19 @@ How the work lands:
 - **Scope:** touch, safe areas, all ten widths, Safari, Firefox, five languages.
 - **Dependencies:** U5. Real iPhone and Android devices (owner).
 - **Tasks:**
-  - [ ] Add WebKit and Firefox to the browser tests
-  - [ ] Review phone layouts, small phones and landscape
-  - [ ] Touch selection on the figure
-  - [ ] Check dates, numbers, plurals and wrapping in five languages
+  - [x] Add WebKit and Firefox to the browser tests
+  - [x] Review phone layouts, small phones and landscape
+  - [x] Touch selection on the figure, with emulated touch
+  - [x] Check dates, numbers, plurals and wrapping in five languages
+  - [ ] Check the main flows on a real iPhone and a real Android phone, with VoiceOver and TalkBack (owner)
+  - [ ] Measure the figure on a real mid-range phone (from U4, owner)
 - **Acceptance:** no overflow from 320 to 2560 px, main flows pass in three engines, touch targets at least 40 px in lists.
 - **Testing:** browser matrix, manual checks on two real phones.
-- **Visual evidence:** device photos or recordings, captures per language.
+- **Visual evidence:** [three engines](docs/design/evidence/u6-engines.webp), [five languages](docs/design/evidence/u6-languages.webp), [landscape](docs/design/evidence/u6-landscape.webp). Device photos are open.
 - **Performance:** measured on a real phone.
 - **Accessibility:** VoiceOver and TalkBack on the main flows.
-- **Risks:** variable font width and curved text can differ in Safari.
-- **Status:** not started.
+- **Risks:** variable font width and curved text can differ in Safari. They match in WebKit, the engine of Safari.
+- **Status:** ready for review on 2026-12-19, except for the checks on real devices.
 
 ## U7. Production hardening
 

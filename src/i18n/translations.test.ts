@@ -20,7 +20,20 @@ describe.each(languages)('%s', (language) => {
 
   it('gives each failure its own explanation', () => {
     const kinds: AnalysisError['kind'][] = ['missing_username', 'not_found', 'unauthorized', 'forbidden', 'rate_limited', 'network', 'server'];
-    const titles = kinds.map((kind) => errorText({ kind, status: null, resetAt: 1 }, 'octo', translations[language]).title);
+    const titles = kinds.map((kind) => errorText({ kind, status: null, resetAt: 1 }, 'octo', language, translations[language]).title);
     expect(new Set(titles).size).toBe(kinds.length);
+  });
+
+  it('reads correctly for one and for many', () => {
+    const t = translations[language];
+    // Turkish nouns stay singular after a number. In the other languages the label comes first.
+    if (language === 'tr') return expect(t.repoStars('1')).toBe('1 yıldız');
+    for (const text of [t.repoStars('1'), t.repoForks('1'), t.accountsShown('1', '1'), t.reposShown('1', '1')]) expect(text).toMatch(/^\p{L}[^\d]*: 1/u);
+  });
+
+  it('writes the reset time of the limit the way the language does', () => {
+    const resetAt = Date.UTC(2026, 0, 5, 18, 30) / 1000;
+    const { message } = errorText({ kind: 'rate_limited', status: 403, resetAt }, 'octo', language, translations[language]);
+    expect(message).toContain(new Intl.DateTimeFormat(language, { timeStyle: 'short' }).format(new Date(resetAt * 1000)));
   });
 });

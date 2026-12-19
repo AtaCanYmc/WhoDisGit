@@ -16,7 +16,7 @@ npx vitest run -t "rename"         # tests by name
 npm run test:e2e       # Playwright against a fresh production build
 ```
 
-Browser tests need `npx playwright install chromium` once. CI also runs `npm audit` and fails on broken relative links in any `*.md` file.
+Browser tests need `npx playwright install chromium webkit firefox` once. CI also runs `npm audit` and fails on broken relative links in any `*.md` file.
 
 Every push to `main` deploys to GitHub Pages. Vite's `base: './'` is needed because the site is served from a sub-path.
 

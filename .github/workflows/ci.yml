@@ -83,8 +83,18 @@ jobs:
           '
 
   e2e:
-    name: Browser Tests
+    name: Browser Tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            projects: --project=desktop --project=mobile
+          - browser: webkit
+            projects: --project=safari --project=iphone
+          - browser: firefox
+            projects: --project=firefox
 
     steps:
       - name: Checkout repository
@@ -99,8 +109,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Run Playwright tests
-        run: npm run test:e2e
+        run: npm run test:e2e -- ${{ matrix.projects }}

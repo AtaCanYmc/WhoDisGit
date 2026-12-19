@@ -18,7 +18,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ loading, onGoH
   const { username, onUsernameChange, onSubmit, t } = fields;
   return (
     <header className="border-b border-line">
-      <div className={`${edgeClass} flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3`}>
+      <div className={`${edgeClass} flex flex-wrap items-center lying:flex-nowrap justify-between gap-x-6 gap-y-3 py-3`}>
         <button type="button" onClick={onGoHome} title={t.home} className="type-wide flex min-h-10 items-center [view-transition-name:brand] gap-3 text-heading font-semibold whitespace-nowrap">
           <BrandSymbol className="size-8 shrink-0 max-[359px]:hidden" />
           WhoDisGit
@@ -28,7 +28,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({ loading, onGoH
             event.preventDefault();
             onSubmit();
           }}
-          className="flex gap-2 max-wide:order-1 max-wide:w-full wide:mr-auto"
+          className="flex gap-2 max-wide:order-1 max-wide:w-full lying:order-none lying:w-auto lying:min-w-0 lying:flex-1 wide:mr-auto"
         >
           <input
             id="github-username"

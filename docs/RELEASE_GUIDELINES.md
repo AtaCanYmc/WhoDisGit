@@ -96,7 +96,7 @@ Run local verification when CI is missing or when the change affects runtime beh
 ```bash
 npm ci
 npm run ci
-npx playwright install chromium
+npx playwright install chromium webkit firefox
 npm run test:e2e
 ```
 

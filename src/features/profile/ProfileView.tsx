@@ -14,7 +14,7 @@ import { ContributionChart } from './ContributionChart';
 function memberSince(createdAt: string | undefined, lang: Language): string | null {
   const date = new Date(createdAt ?? '');
   if (Number.isNaN(date.getTime())) return null;
-  const formatted = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(date);
+  const formatted = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
   const years = new Date().getFullYear() - date.getFullYear();
   return years > 0 ? `${formatted} (${new Intl.NumberFormat(lang, { style: 'unit', unit: 'year', unitDisplay: 'long' }).format(years)})` : formatted;
 }

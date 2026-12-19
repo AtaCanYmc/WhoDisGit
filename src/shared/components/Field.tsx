@@ -1,9 +1,10 @@
 import type React from 'react';
-import { Search } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 
 const base = 'rounded-xs border border-line-strong bg-canvas text-ink';
 export const fieldClass = `${base} min-h-12 w-full px-4 text-body`;
-export const smallFieldClass = `${base} min-h-10 text-small`;
+/** Safari on iPhone zooms into the page when the text of a focused field is smaller than 1 rem. */
+export const smallFieldClass = `${base} min-h-10 text-small pointer-coarse:text-[1rem]`;
 
 interface SearchFieldProps {
   label: string;
@@ -19,5 +20,9 @@ export const SearchField: React.FC<SearchFieldProps> = ({ label, value, onChange
 );
 
 export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement> & { 'aria-label': string }> = (props) => (
-  <select className={`${smallFieldClass} px-2.5`} {...props} />
+  <span className="relative inline-flex">
+    {/* Safari ignores the height of a select that keeps its native look. */}
+    <select className={`${smallFieldClass} appearance-none pr-9 pl-3`} {...props} />
+    <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" strokeWidth={1.75} aria-hidden="true" />
+  </span>
 );

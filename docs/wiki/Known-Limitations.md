@@ -34,7 +34,7 @@ This page separates verified limits of version 1.3.0 from planned work. For futu
 
 ## Browser and device limits
 
-- **Tested browsers:** automated browser tests run on desktop Chromium and Pixel 7 mobile emulation. Safari and Firefox were not tested; the visual QA doc notes the installed browser builds did not match the Playwright version during that check.
+- **Tested browsers:** automated browser tests run in Chromium, WebKit and Firefox, with Pixel 7 and iPhone 15 emulation. Safari itself was not tested, only WebKit, its engine.
 - **Real phones not measured:** performance and touch behavior were measured in headless Chromium, including slowed CPU emulation, not on a real phone. U4 real-device measurement is still open.
 - **Screen readers not tested:** VoiceOver, NVDA and TalkBack have not been tested. Accessibility audits are automated, not a conformance certification.
 - **Forced colors:** tested in Chromium emulation only, not in a real Windows high-contrast theme.
@@ -53,7 +53,7 @@ This page separates verified limits of version 1.3.0 from planned work. For futu
 - **Marks are not a graph:** there are no links between other accounts because GitHub data does not provide them.
 - **Open visual points:** a selected account label can cover part of a disc label or curved label; with identical follower and following sets, one disc outline can hide the other, though both labels remain.
 - **Charts:** only current repository bars and the conjunction figure exist. The broader chart rules and palettes in the design docs describe future work.
-- **Motion:** the shipped comparison animation is the 900 ms conjunction sequence and interface transitions. The wider motion work of U5 is ready for review and not yet released.
+- **Motion:** the shipped comparison animation is the 900 ms conjunction sequence and interface transitions. The wider motion work of U5 is approved and not yet released.
 
 ## Security and privacy limits
 

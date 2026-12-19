@@ -35,5 +35,8 @@ Proposed and approved by the owner on 2026-12-19.
 | 27 | No transition from the loading figure to the result | The discs do not line up, so it added a ghost image, and the result had to wait for a snapshot of the page | Moving the figure as one part |
 | 28 | Views change at once | The tab shows where you are, and the content is what people came for | Fading or sliding the content |
 | 29 | Still no command palette (confirms 10) | There are four views, each one press away, one search field and one settings button. The app has no usage data that would show a need, and collects none. | A palette for five destinations |
+| 30 | A phone on its side gets two columns | There is no height for figure, headline and form below each other | One column that hides the form below the first screen |
+| 31 | Counts are written as "Stars: 1" instead of "1 star" | One text is correct for every number in all languages | Plural rules with two texts per count and language |
+| 32 | Selects have their own arrow | Safari ignores the height of native ones. The list that opens is still the one of the system. | A custom list, which needs its own keyboard and touch handling |
 
 The trademark search for the symbol is still open and needed before launch.

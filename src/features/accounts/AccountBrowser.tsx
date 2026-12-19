@@ -67,7 +67,7 @@ export const AccountBrowser: React.FC<AccountBrowserProps> = ({ title, groups, l
               type="button"
               aria-pressed={id === selected.id}
               onClick={() => onSelect(id)}
-              className="grid w-full grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 border-b border-line py-2.5 text-left hover:border-ink aria-pressed:border-ink aria-pressed:font-semibold aria-pressed:shadow-[inset_0_-1px_0_var(--ink)]"
+              className="grid w-full grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 border-b border-line py-2.5 text-left hover:border-ink aria-pressed:border-ink aria-pressed:font-semibold aria-pressed:border-b-2 aria-pressed:pb-[calc(var(--spacing)*2.5-1px)]"
             >
               {glyph ? <RelationGlyph region={glyph} /> : <span />}
               <span>{label}</span>

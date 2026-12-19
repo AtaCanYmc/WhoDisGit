@@ -164,6 +164,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
     return (
       <RawView
         state={state}
+        lang={lang}
         t={t}
         onExit={() => {
           removeRawParam();
@@ -233,8 +234,8 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
             {state.status === 'error' && rateLimitBanner}
 
             {state.status === 'error' && resetAt === null && (
-              <Notice tone="bad" role="alert" title={errorText(state.error, state.username, t).title}>
-                <p>{errorText(state.error, state.username, t).message}</p>
+              <Notice tone="bad" role="alert" title={errorText(state.error, state.username, lang, t).title}>
+                <p>{errorText(state.error, state.username, lang, t).message}</p>
                 {RETRYABLE.includes(state.error.kind) && (
                   <Button onClick={() => analyze()} className="mt-2">
                     {t.rateLimitRetryBtn}

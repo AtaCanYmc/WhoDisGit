@@ -1,8 +1,8 @@
-import type { TranslationSchema } from '../../i18n/translations';
+import type { Language, TranslationSchema } from '../../i18n/translations';
 import type { AnalysisError } from './useAnalysis';
 
 /** Text is built at render time, so it follows a language change. */
-export function errorText(error: AnalysisError, username: string, t: TranslationSchema): { title: string; message: string } {
+export function errorText(error: AnalysisError, username: string, lang: Language, t: TranslationSchema): { title: string; message: string } {
   switch (error.kind) {
     case 'missing_username':
       return { title: t.errMissingUsernameTitle, message: t.errMissingUsernameMsg };
@@ -16,7 +16,7 @@ export function errorText(error: AnalysisError, username: string, t: Translation
     case 'secondary_rate_limited':
       return {
         title: t.errRateLimitTitle,
-        message: t.errRateLimitMsg(error.resetAt ? new Date(error.resetAt * 1000).toLocaleTimeString() : undefined),
+        message: t.errRateLimitMsg(error.resetAt ? new Intl.DateTimeFormat(lang, { timeStyle: 'short' }).format(new Date(error.resetAt * 1000)) : undefined),
       };
     case 'network':
       return { title: t.errNetworkTitle, message: t.errNetworkMsg };

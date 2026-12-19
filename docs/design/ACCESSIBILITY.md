@@ -4,6 +4,19 @@
 
 Target: WCAG 2.2 AA. Automated results find only part of all problems and do not prove conformance.
 
+## App after U6
+
+| Check | Result |
+| :--- | :--- |
+| Axe, same rules, 85 captured states | No issues |
+| Axe in every view and the settings | No issues in Chromium, WebKit and Firefox, tested |
+| Targets, 85 layouts per language in three engines | At least 24 px everywhere, and 40 px in lists and in the repository list on phones |
+| Orientation | The installed app may be turned (WCAG 1.3.4). Before, the manifest fixed it upright. |
+| Keyboard in WebKit | Long lists and dialogs work with Option and Tab, which Safari needs for buttons and links |
+| Screen reader and real phones | Not tested |
+
+The filters of the repository view were 21 px high in Safari, because it ignores the height of native selects.
+
 ## App after U5
 
 | Check | Result |

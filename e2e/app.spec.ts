@@ -117,7 +117,7 @@ test('shows a clear error for an unknown user', async ({ page }) => {
 test('settings dialog traps focus, closes with Escape and restores focus', async ({ page }) => {
   await open(page);
   const trigger = page.getByRole('button', { name: t.settingsTitle });
-  await trigger.click();
+  await trigger.press('Enter'); // Safari does not focus a button that is clicked.
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await page.evaluate(() => Boolean(document.activeElement?.closest('dialog')))).toBe(true);
   await page.keyboard.press('Escape');
@@ -168,22 +168,25 @@ test('scrolls a long list with few elements and reaches its end', async ({ page 
   expect(await list.getByRole('listitem').count()).toBeLessThan(150);
 });
 
-test('walks a long list with the Tab key', async ({ page }) => {
+/** In Safari the Tab key alone skips buttons and links, unless a setting is changed. */
+const tabKey = (browserName: string): string => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+
+test('walks a long list with the Tab key', async ({ page, browserName }) => {
   await open(page, '/?username=octo');
   const buttons = page.getByRole('button', { name: new RegExp(`^${t.copyUsername}`) });
   await buttons.first().focus();
-  for (let step = 0; step < 120; step++) await page.keyboard.press('Tab');
+  for (let step = 0; step < 120; step++) await page.keyboard.press(tabKey(browserName));
   const position = await page.evaluate(() => Number(document.activeElement?.closest('li')?.getAttribute('aria-posinset')));
   expect(position).toBe(41); // Three stops for each account.
   await expect(page.locator(':focus')).toBeInViewport();
 });
 
-test('does not lose focus in a list when Tab is faster than scrolling', async ({ page }) => {
+test('does not lose focus in a list when Tab is faster than scrolling', async ({ page, browserName }) => {
   await open(page, '/#demo/network');
   await page.getByRole('button', { name: new RegExp(`^${t.tabFollowers}`) }).click();
   // The demo has two stops for each account.
   await page.getByRole('button', { name: new RegExp(`^${t.copyUsername}`) }).first().focus();
-  await Promise.all(Array.from({ length: 120 }, () => page.keyboard.press('Tab')));
+  await Promise.all(Array.from({ length: 120 }, () => page.keyboard.press(tabKey(browserName))));
   expect(await page.evaluate(() => document.activeElement?.closest('li')?.getAttribute('aria-posinset'))).toBe('61');
 });
 
@@ -324,7 +327,7 @@ test.describe('network figure', () => {
     // By name, because the rows change again while the page scrolls.
     const name = await page.getByRole('button', { name: new RegExp(`^${t.showInFigure}`) }).nth(8).getAttribute('aria-label');
     const button = page.getByRole('button', { name: name!, exact: true });
-    await button.click();
+    await button.press('Enter');
     await expect(page.getByText(t.relationFollowingShort).last()).toBeInViewport(); // The first one is for screen readers.
     await expect(button).toBeFocused();
   });
@@ -491,4 +494,59 @@ test.describe('reduced motion', () => {
     await expect(page.getByRole('heading', { level: 1, name: t.landingTitle })).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { counts: { moved: number } }).counts.moved)).toBe(0);
   });
+});
+
+test.describe('touch', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  test.beforeEach(({ hasTouch }) => test.skip(!hasTouch, 'Needs a touch screen.'));
+
+  test('selects an account in the figure with a tap', async ({ page }) => {
+    await open(page, '/#demo/network');
+    await page.locator('main svg[role="img"]').scrollIntoViewIfNeeded();
+    const point = (await markPoints(page, 'stroke-rel-out'))[0];
+    await page.touchscreen.tap(point.x, point.y);
+    await expect(page.getByRole('status').filter({ hasText: t.relationFollowingShort })).toBeVisible();
+  });
+
+  test('accepts the first tap after a drag, and ignores a second finger', async ({ page }) => {
+    await open(page, '/#/octo/network');
+    const svg = page.locator('main svg[role="img"]');
+    await svg.scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: t.zoomIn }).click();
+    const view = () => svg.getAttribute('viewBox');
+    const before = await view();
+    const send = (type: string, x: number, y: number, isPrimary = true) =>
+      svg.dispatchEvent(type, { clientX: x, clientY: y, buttons: 1, isPrimary, pointerId: isPrimary ? 1 : 2, pointerType: 'touch', bubbles: true });
+    await svg.evaluate((element) => { element.setPointerCapture = () => undefined; }); // Made-up pointers cannot be captured.
+    const box = (await svg.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await send('pointerdown', x, y);
+    await send('pointermove', x - 40, y - 20);
+    const dragged = await view();
+    expect(dragged).not.toBe(before);
+    await send('pointerdown', x + 90, y + 90, false);
+    await send('pointermove', x + 130, y + 120, false);
+    expect(await view()).toBe(dragged);
+    await send('pointerup', x - 40, y - 20);
+    await page.getByRole('button', { name: t.zoomReset }).click();
+    const point = (await markPoints(page, 'stroke-ink'))[100];
+    await page.touchscreen.tap(point.x, point.y);
+    await expect(page.getByRole('status').filter({ hasText: t.relationMutualText })).toBeVisible();
+  });
+
+  test('has fields that do not make Safari zoom into the page', async ({ page }) => {
+    await open(page, '/#demo/repositories');
+    await page.getByRole('button', { name: t.landingOptions }).click();
+    const sizes = await page.locator('input:not([type=checkbox]):not([type=radio]), select').evaluateAll((fields) => fields.map((field) => parseFloat(getComputedStyle(field).fontSize)));
+    expect(sizes.length).toBeGreaterThan(4);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+  });
+});
+
+test('shows the headline and the form on a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 734, height: 343 }); // iPhone 15 with the bars of Safari.
+  await open(page);
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByLabel(t.usernameLabel)).toBeInViewport({ ratio: 1 });
+  expect(await sidewaysScroll(page)).toBe(0);
 });

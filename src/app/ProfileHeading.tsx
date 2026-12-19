@@ -52,7 +52,7 @@ export const ProfileHeading: React.FC<ProfileHeadingProps> = ({ analysis, route,
               <a
                 href={routeHash({ ...route, view })}
                 aria-current={view === route.view ? 'page' : undefined}
-                className="flex min-h-11 items-center border-b-2 border-transparent text-muted forced-colors:not-aria-[current]:border-[Canvas] hover:text-ink aria-[current]:border-ink aria-[current]:font-semibold aria-[current]:text-ink"
+                className="relative flex min-h-11 items-center before:absolute before:inset-y-0 before:-inset-x-1 sm:before:-inset-x-3.5 border-b-2 border-transparent text-muted forced-colors:not-aria-[current]:border-[Canvas] hover:text-ink aria-[current]:border-ink aria-[current]:font-semibold aria-[current]:text-ink"
               >
                 {labels[view]}
               </a>

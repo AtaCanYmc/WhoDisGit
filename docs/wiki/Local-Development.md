@@ -11,7 +11,7 @@ This page covers prerequisites, commands, local servers, checks and common devel
 Playwright browser tests need Chromium installed once:
 
 ```bash
-npx playwright install chromium
+npx playwright install chromium webkit firefox
 ```
 
 ## Setup
@@ -93,7 +93,7 @@ The wiki clone is separate from the main repository. Repository docs live in `do
 ## Common issues
 
 - **Port already in use:** stop the other server or pass a different strict port where supported.
-- **Playwright missing browser:** run `npx playwright install chromium`.
+- **Playwright missing browser:** run `npx playwright install chromium webkit firefox`.
 - **Font or CSP errors only after build:** check `vite.config.ts` policy directives and reload the preview, not just the dev server.
 - **Tests that need DOM:** add `// @vitest-environment jsdom` at the top of the file. Default environment is Node.
 - **MSW handlers matching unexpectedly:** order specific handlers before generic ones; MSW uses the first match.

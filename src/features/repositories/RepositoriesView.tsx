@@ -160,7 +160,7 @@ const RepositoryTable: React.FC<RepositoryTableProps> = ({ repos, mostStars, sor
             <tr key={repo.id} role="row" className="max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-x-4 max-sm:gap-y-1 max-sm:border-b max-sm:border-line max-sm:py-4">
               <td role="cell" className={`${cellClass} max-sm:col-span-2 sm:w-2/5`}>
                 {url ? (
-                  <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold wrap-anywhere underline-offset-4 hover:text-accent hover:underline">
+                  <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold wrap-anywhere max-sm:-my-2 max-sm:inline-block max-sm:py-2 underline-offset-4 hover:text-accent hover:underline">
                     {repo.name}
                   </a>
                 ) : (

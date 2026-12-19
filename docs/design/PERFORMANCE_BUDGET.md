@@ -73,6 +73,12 @@ Scrolling a list of 10,000 accounts at 1440 px, time between frames in headless 
 
 At most 96 rows are in the document. These runs used embedded avatars. With a separate, simulated request for each avatar, the extreme flick dropped to 29 ms per frame, and 111 ms on the slowed CPU, while normal scrolling stayed at 60 frames per second. Real avatars from GitHub were not measured.
 
+## After U6
+
+Lighthouse for the landing page: 100, 100, 100 and 92, no layout shift, Largest Contentful Paint 0.92 s on mobile and at most 0.37 s on desktop, slowest of three runs each. JavaScript is 280.0 KB (93.4 KB gzip) for the first view and 29.3 KB (10.1 KB gzip) for the results. CSS is 37.3 KB (8.3 KB gzip).
+
+A real phone was not measured. This is still open from U4.
+
 ## After U5
 
 Lighthouse for the landing page and the demo: 100, 100, 100 and 92, no layout shift, Largest Contentful Paint 0.90 s on mobile and at most 0.37 s on desktop, one run each. JavaScript is 279.3 KB (93.2 KB gzip) for the first view and 29.1 KB (10.0 KB gzip) for the results. CSS is 35.5 KB (8.0 KB gzip).
