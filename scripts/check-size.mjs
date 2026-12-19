@@ -8,6 +8,7 @@ const LIMITS = [
   { name: 'JavaScript, first view', pattern: /^index-.*\.js$/, limit: 98 },
   { name: 'JavaScript, four other languages', pattern: /^(en|es|de|fr)-.*\.js$/, limit: 28 },
   { name: 'JavaScript, results', pattern: /^ResultView-.*\.js$/, limit: 15 },
+  { name: 'JavaScript, history view', pattern: /^ObservationHistory-.*\.js$/, limit: 9 },
   { name: 'JavaScript, history storage', pattern: /^historyOperations-.*\.js$/, limit: 10 },
   { name: 'JavaScript, identity card', pattern: /^CardDialog-.*\.js$/, limit: 12 },
   { name: 'Fonts inside of saved cards', pattern: /^cardFonts-.*\.js$/, limit: 90 },

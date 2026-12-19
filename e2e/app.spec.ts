@@ -178,6 +178,11 @@ test('shows what changed between two observations, on a narrow screen and with t
   await expect(repository).toHaveCount(1);
   await expect(repository).toContainText(t.historyRepoRenamed('a-much-longer-repository-name-from-before'));
   await expect(repository).toContainText('(−2)');
+  const growth = page.getByRole('table', { name: t.metricTotalStars });
+  await page.getByRole('combobox', { name: t.growthMetric }).selectOption(t.metricTotalStars);
+  await expect(growth.getByRole('row')).toHaveCount(3);
+  await expect(growth.getByRole('row').nth(1)).toContainText(/−2 \(−[\d.]+%\)/);
+  await expect(page.getByRole('img', { name: new RegExp(t.growthTitle) })).toBeVisible();
   await page.getByRole('group', { name: new RegExp(`^${t.historyChangesTitle}`) }).getByRole('button', { name: t.snapshotTabLost }).press('Enter');
   await expect(page.getByRole('list', { name: t.snapshotTabLost }).getByText('left-long-ago')).toBeVisible();
   expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);

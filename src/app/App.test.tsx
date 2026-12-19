@@ -780,6 +780,23 @@ describe('explicit observation history', () => {
     await user.click(within(timeline).getAllByRole('button')[2]);
     expect(screen.getByText(t.historyRepoNone)).toBeInTheDocument();
 
+    // Any two observations: the list follows the choice, and the end always stays newer than the start.
+    const [from, to] = [screen.getByRole('combobox', { name: t.historyCompareFrom }), screen.getByRole('combobox', { name: t.historyCompareTo })];
+    await user.click(sinceBaseline);
+    expect(from).toHaveValue(observations[0].captureId);
+    await user.selectOptions(to, observations[1].captureId);
+    expect(sinceBaseline).toHaveAttribute('aria-pressed', 'false');
+    expect(within(timeline).getAllByRole('button')[2]).toHaveAttribute('aria-pressed', 'true');
+    await user.selectOptions(from, observations[1].captureId);
+    expect(to).toHaveValue(observations[2].captureId);
+    expect(incomplete).toHaveAttribute('aria-pressed', 'true');
+
+    // Days without an observation are named, and the change over them is not.
+    const growth = () => within(screen.getByRole('table', { name: /^Followers/ })).getAllByRole('row').slice(1).map(({ textContent }) => textContent);
+    expect(growth()).toHaveLength(4); // 1 November is a Sunday, so one week has no observation.
+    await user.selectOptions(screen.getByRole('combobox', { name: t.growthPeriod }), t.growthDaily);
+    expect(growth()).toEqual([expect.stringContaining('Nov 20, 2026'), t.growthGap('9 days'), expect.stringContaining('Nov 10, 2026'), t.growthGap('8 days'), expect.stringMatching(/Nov 1, 2026.*—$/)]);
+
     await user.click(incomplete);
     expect(incomplete).toHaveTextContent(`${t.metricFollowers}: ${t.unknown}`);
     expect(screen.getByText(t.historyChangesUnknown)).toBeInTheDocument();

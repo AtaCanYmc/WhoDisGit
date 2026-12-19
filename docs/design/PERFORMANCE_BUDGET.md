@@ -159,6 +159,7 @@ The limit went down to 98 KB, so that the first file and one language stay withi
 | JavaScript for the first view, with Turkish | 98 KB gzip (brief: 180 KB) |
 | JavaScript for the four other languages, one is loaded | 28 KB gzip together |
 | JavaScript for the results | 15 KB gzip |
+| JavaScript for the observation history, loaded in the Changes view | 9 KB gzip |
 | JavaScript for the identity card, loaded when opened | 12 KB gzip |
 | Fonts inside of saved cards, loaded when saving | 90 KB gzip |
 | CSS | 12 KB gzip |

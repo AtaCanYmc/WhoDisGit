@@ -80,8 +80,17 @@ Each operation is one transaction. The list is read again afterwards, because an
 
 `domain/historyChanges.ts` derives the changes when they are shown. They are never stored.
 
-- **Intervals:** from the pinned observation to the newest one, or from the oldest one when nothing is pinned, and every step from one observation to the next.
+- **Intervals:** from the pinned observation to the newest one, or from the oldest one when nothing is pinned, and every step from one observation to the next. The user can also choose any two observations.
 - **Both directions:** followers and followed accounts, added and removed, matched by numeric ID.
 - **Coverage:** a list is compared only when it is verified in both observations. Otherwise its changes are unknown and not zero. The other list can still be compared.
 - **Repositories:** matched by ID only, because names change and can be reused (`domain/repositoryChanges.ts`). Star and fork changes are net differences. Counts of a repository in both observations are compared even when a list is not verified. A repository is new or gone only when the list without it is verified. Totals need two verified lists and count only repositories in both. Observations copied from an older baseline have no repositories.
 - **Meaning:** a change happened at some time between the two observations. A change that was undone in between is not visible.
+
+### Growth
+
+`domain/growth.ts` makes a series of followers, followed accounts, repositories, stars or forks by day, week or month. It is calculated when shown and never stored.
+
+- **Periods** are in UTC, and weeks start on Monday. Each uses its last observation with a known count, and the date of that observation is shown.
+- **Counts:** followers, followed accounts and repositories come from the profile counters, which are exact even when a list is incomplete. Copied baselines have no profile, so only their verified lists count. Stars and forks need a verified repository list. They include every repository listed at that time, so a new repository changes the total.
+- **Changes** exist only between neighboring periods. Periods without a count are a gap: it is named in the table and breaks the line of the chart. Nothing is estimated.
+- **Percentages** need an earlier count above zero.
