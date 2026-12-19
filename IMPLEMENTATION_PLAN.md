@@ -9,7 +9,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 | 01 ✓ | F01 | Add confidence predicate and counter discrepancy fixtures. Show impossible absence and lower bounds correctly in network figure/lists and legacy baseline diff. |
 | 02 ✓ | F01 | Normalize optional numbers/booleans/dates, avoid creation-year fallback to updated date, update raw/report nulls and test row export compatibility. |
 | 03 ✓ | F02 | Extract shared session request accounting from client/budget; fixture concurrent consumers, resets, primary/secondary budgets and abort. |
-| 04 | F02 | Add opt-in lazy dataset loader for selected repos, isolated result state and stale-request protection; verify existing analysis unchanged. |
+| 04 ✓ | F02 | Add opt-in lazy dataset loader for selected repos, isolated result state and stale-request protection; verify existing analysis unchanged. |
 | 05 | F04,S01 | Close outstanding manual device/screen-reader/card usability checks, fix reproducible regressions in small follow-up commits; record device/browser evidence. |
 | 06 | F03 | Implement IndexedDB schema adapter with version upgrade and idempotent transaction tests. Keep current baseline path active. |
 | 07 | F03 | Implement legacy/v2 migration and history version import/export including conflicting IDs, malformed data, quota and atomic rollback fixtures. |
@@ -56,6 +56,8 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR02 complete locally. Missing optional facts remain unknown, repository years use creation date only, and existing export columns preserve null vs zero/false. 359 tests and CI passed.
 
 - PR03 complete locally. Session attempt reservations, separate search/core counters, expiry, retries and secondary-limit pause tested.
+
+- PR04 complete locally. Explicit selected-repository dialog, same session quota, cancellation, independent failure/retry and focus restoration; 365 unit/integration tests, browser matrix 274 passed/11 skipped, new dialog 5/5 passed after contrast correction.
 
 ## Milestone release checkpoints
 

@@ -58,7 +58,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
   const [notices, setNotices] = useState(startupNotices);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  const { state, run, cancel, showDemo, saveBaseline } = useAnalysis();
+  const { state, run, cancel, showDemo, saveBaseline, loadRepositoryDetails } = useAnalysis();
   const analysis = state.status === 'success' ? state.analysis : null;
   const isHome = route.kind === 'home';
   const mainRef = useRef<HTMLElement>(null);
@@ -253,7 +253,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
                 <LoadErrorBoundary t={t}>
                   {/* Keeps the footer out of the first screen, so that nothing visible jumps. */}
                   <Suspense fallback={<div className="min-h-svh" />}>
-                    <ResultView view={route.view} result={state} onSaveBaseline={saveBaseline} theme={theme} lang={lang} t={t} />
+                    <ResultView view={route.view} result={state} onSaveBaseline={saveBaseline} loadRepositoryDetails={loadRepositoryDetails} theme={theme} lang={lang} t={t} />
                   </Suspense>
                 </LoadErrorBoundary>
               </>
