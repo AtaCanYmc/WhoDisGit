@@ -11,7 +11,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 | 03 ✓ | F02 | Extract shared session request accounting from client/budget; fixture concurrent consumers, resets, primary/secondary budgets and abort. |
 | 04 ✓ | F02 | Add opt-in lazy dataset loader for selected repos, isolated result state and stale-request protection; verify existing analysis unchanged. |
 | 05 ◐ | F04,S01 | Close outstanding manual device/screen-reader/card usability checks, fix reproducible regressions in small follow-up commits; record device/browser evidence. |
-| 06 | F03 | Implement IndexedDB schema adapter with version upgrade and idempotent transaction tests. Keep current baseline path active. |
+| 06 ✓ | F03 | Implement IndexedDB schema adapter with version upgrade and idempotent transaction tests. Keep current baseline path active. |
 | 07 | F03 | Implement legacy/v2 migration and history version import/export including conflicting IDs, malformed data, quota and atomic rollback fixtures. |
 | 08 | F03,A01 | Integrate history consent and capture lifecycle, add local data deletion across stores; test disabled storage, demo and multi-tab. |
 | 09 | A01 | Add history management list, pinned baseline, retention and account/date deletion; keyboard/mobile and back-link regressions. |
@@ -60,6 +60,8 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR04 complete locally. Explicit selected-repository dialog, same session quota, cancellation, independent failure/retry and focus restoration; 365 unit/integration tests, browser matrix 274 passed/11 skipped, new dialog 5/5 passed after contrast correction.
 
 - PR05 automated verification passed: 274 browser checks with 11 conditional skips, 5 new dialog checks and 30 visual comparisons against the original checkout. Manual real-device, physical screen-reader and five-person card usability checks remain open because devices/participants were unavailable. Work on independent storage tasks continues.
+
+- PR06 complete locally. Versioned native IndexedDB schema, atomic writes/clear, idempotent retries, concurrent connections and quota/constraint rollback; 371 tests and CI passed. A dev-only IndexedDB test implementation exercises transactions.
 
 ## Milestone release checkpoints
 
