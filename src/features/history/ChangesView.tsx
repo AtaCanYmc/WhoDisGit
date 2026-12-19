@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Check, History } from 'lucide-react';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import { Button } from '../../shared/components/Button';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { AccountBrowser } from '../accounts/AccountBrowser';
@@ -12,7 +12,7 @@ interface ChangesViewProps {
   /** Null for the demo, which is never stored. */
   onSaveBaseline: (() => void) | null;
   lang: Language;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }
 
 export const ChangesView: React.FC<ChangesViewProps> = ({ history: { diff, baseline }, login, onSaveBaseline, lang, t }) => {

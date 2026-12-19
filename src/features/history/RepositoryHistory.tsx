@@ -1,5 +1,5 @@
 import type { RepositoryChange, RepositoryChanges } from '../../domain/repositoryChanges';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import { ExportButtons } from '../../shared/components/ExportButtons';
 import { VirtualList } from '../../shared/components/VirtualList';
 import { REPO_CHANGE_COLUMNS } from '../../shared/export/columns';
@@ -11,7 +11,7 @@ interface RepositoryHistoryProps {
   changes: RepositoryChanges | null;
   login: string;
   lang: Language;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }
 
 /** Net changes of stars and forks, and repositories that are new, gone or renamed. */

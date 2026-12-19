@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { HistoryObservation } from '../../domain/history';
 import { between, historyIntervals, type HistoryInterval, type ListChange } from '../../domain/historyChanges';
 import { toSimpleUser } from '../../domain/snapshots';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import { Button } from '../../shared/components/Button';
 import { Select } from '../../shared/components/Field';
 import { formatChange, formatNumber } from '../../shared/format';
@@ -15,7 +15,7 @@ interface HistoryChangesProps {
   baselineId: string | null;
   login: string;
   lang: Language;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }
 
 const SHOWN_AT_FIRST = 6;

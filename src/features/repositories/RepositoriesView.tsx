@@ -3,7 +3,7 @@ import { availableYears, computeRepoMetrics, filterAndSortRepos } from '../../do
 import { isComplete, type Dataset } from '../../domain/dataset';
 import type { LoadRepositoryDetails } from '../../services/github/repositoryDetails';
 import { RepositoryDetailsDialog } from './RepositoryDetailsDialog';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import { Button } from '../../shared/components/Button';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { ExportButtons } from '../../shared/components/ExportButtons';
@@ -22,7 +22,7 @@ interface RepositoriesViewProps {
   login: string;
   loadDetails?: LoadRepositoryDetails;
   lang: Language;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }
 
 export const RepositoriesView: React.FC<RepositoriesViewProps> = ({ repos, login, loadDetails, lang, t }) => {
@@ -127,7 +127,7 @@ interface RepositoryTableProps {
   mostStars: number;
   sortBy: RepoSortOption;
   lang: Language;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }
 
 /** On phones each row becomes a block. The roles are written out because some browsers drop them with the table layout. */

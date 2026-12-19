@@ -10,7 +10,7 @@ import { demoAnalysis, demoDiff } from '../features/demo/demoProfile';
 import { Landing } from '../features/landing/Landing';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import { usePreferences } from '../features/settings/usePreferences';
-import type { TranslationSchema } from '../i18n/translations';
+import { loadWorkspaceTexts, type TranslationSchema } from '../i18n/translations';
 import { Button } from '../shared/components/Button';
 import { Notice } from '../shared/components/Notice';
 import { transitionPage } from '../shared/motion';
@@ -81,6 +81,11 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
     if (initialRoute.kind === 'profile') load(initialRoute.login, '');
     if (initialRoute.kind === 'demo') showDemo(demoAnalysis, demoDiff);
   }, [initialRoute, load, showDemo]);
+
+  // Early, so that a result does not wait for its texts. A failure shows up when it is rendered.
+  useLayoutEffect(() => {
+    if (!isHome) loadWorkspaceTexts(lang).catch(() => undefined);
+  }, [isHome, lang]);
 
   // Back, forward and links between views. No dependency list: the handler needs the current state.
   useEffect(() => {
@@ -253,7 +258,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
                 <LoadErrorBoundary t={t}>
                   {/* Keeps the footer out of the first screen, so that nothing visible jumps. */}
                   <Suspense fallback={<div className="min-h-svh" />}>
-                    <ResultView view={route.view} result={state} onSaveBaseline={saveBaseline} loadRepositoryDetails={loadRepositoryDetails} localDataRevision={localDataRevision} theme={theme} lang={lang} t={t} />
+                    <ResultView view={route.view} result={state} onSaveBaseline={saveBaseline} loadRepositoryDetails={loadRepositoryDetails} localDataRevision={localDataRevision} theme={theme} lang={lang} />
                   </Suspense>
                 </LoadErrorBoundary>
               </>

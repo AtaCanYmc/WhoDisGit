@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { computeRepoMetrics } from '../../domain/analytics';
 import { isComplete } from '../../domain/dataset';
 import { changesSince, type ChangesSince, type GrowthMetric } from '../../domain/growth';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import type { Analysis } from '../../services/github/analyzeProfile';
 import { formatChange, formatCount } from '../../shared/format';
 
@@ -15,7 +15,7 @@ interface ProfileOverviewProps {
   isDemo: boolean;
   links: ViewLinks;
   lang: Language;
-  t: TranslationSchema;
+  t: WorkspaceTexts;
 }
 
 const linkClass = 'underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-current';

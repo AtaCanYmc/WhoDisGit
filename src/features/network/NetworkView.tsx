@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { MAX_MARKS, type Region } from '../../domain/conjunction';
 import { isComplete } from '../../domain/dataset';
 import type { Relationships } from '../../domain/relationships';
-import type { Language, TranslationSchema } from '../../i18n/translations';
+import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import type { Analysis } from '../../services/github/analyzeProfile';
 import type { GithubSimpleUser } from '../../types/github';
 import { AccountBrowser } from '../accounts/AccountBrowser';
@@ -17,7 +17,7 @@ const GROUP_REGIONS: Record<string, readonly Region[]> = {
 };
 const GROUP_OF: Record<Region, string> = { fans: 'fans', mutual: 'mutuals', following: 'not-following-back' };
 
-export const NetworkView: React.FC<{ analysis: Analysis; relationships: Relationships; lang: Language; t: TranslationSchema }> = ({ analysis, relationships, lang, t }) => {
+export const NetworkView: React.FC<{ analysis: Analysis; relationships: Relationships; lang: Language; t: WorkspaceTexts }> = ({ analysis, relationships, lang, t }) => {
   const { profile, followers, following } = analysis;
   // Null until a group is chosen, so that the figure first shows every relation.
   const [chosen, setChosen] = useState<string | null>(null);

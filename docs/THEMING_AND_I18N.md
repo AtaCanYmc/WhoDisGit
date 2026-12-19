@@ -75,19 +75,25 @@ export default en;
 
 ### Loading
 
-The app loads only the language that it shows. Turkish is the default and part of the first file. The others are files of about 6 KB each.
+The app loads only the language that it shows, in two parts:
+
+- **Start texts** (`TranslationSchema`, `locales/{language}.ts`): the start page, the settings and everything around a result. Turkish is the default and part of the first file. The others are files of about 4 KB each.
+- **Texts of results** (`WorkspaceSchema`, `locales/workspace-{language}.ts`): about 3 KB for every language, loaded with the first result. Components that appear only in a result take `t: WorkspaceTexts`, which has both parts.
+
+A text that is needed outside of a result belongs to the start texts. The type check finds a wrong choice.
 
 - `main.tsx` calls `loadTexts` for the saved language before the first render, so the page never changes its language while it starts. If that fails, the page is in Turkish and the saved choice stays.
 - A language that is chosen in the settings is shown and saved when its file has arrived. If that fails, the current language stays and a message says so.
+- After the first result, a new language loads both parts before it is shown.
 - Components get their texts as `t`. Tests that need several languages import `translations` from `src/test/translations.ts`, which the app must not use.
 
 ### Adding a New Language
 
-1. Add the code to the `Language` type and a loader to `LOADERS` in `src/i18n/translations.ts`, and the code to `LANGUAGES` in `src/storage/preferences.ts`.
+1. Add the code to the `Language` type and a loader to `LOADERS` and `WORKSPACE_LOADERS` in `src/i18n/translations.ts`, and the code to `LANGUAGES` in `src/storage/preferences.ts`.
 
-2. Add `src/i18n/locales/it.ts` with every key of `TranslationSchema`, and the language to `src/test/translations.ts`.
+2. Add `src/i18n/locales/it.ts` with every key of `TranslationSchema`, `src/i18n/locales/workspace-it.ts` with every key of `WorkspaceSchema`, and the language to `src/test/translations.ts`.
 
-3. Add the code to the pattern for languages in `scripts/check-size.mjs`, and the name to `LANGUAGES` in `src/features/settings/SettingsModal.tsx`:
+3. Add the code to both patterns for languages in `scripts/check-size.mjs`, and the name to `LANGUAGES` in `src/features/settings/SettingsModal.tsx`:
    ```typescript
    { value: 'it', label: 'Italiano' }
    ```

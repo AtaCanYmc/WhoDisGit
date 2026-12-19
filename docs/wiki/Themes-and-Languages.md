@@ -35,7 +35,7 @@ The interface is fully translated in:
 | `de` | Deutsch | |
 | `fr` | Français | |
 
-Every user-facing string is in a typed file per language in `src/i18n/locales/`. The app loads only the language that it shows; Turkish is part of the first file. TypeScript requires each locale to implement the full `TranslationSchema`, including functions for counts, dates and messages with placeholders. Tests verify strings are nonempty, placeholder interpolation works and distinct error titles are defined across locales.
+Every user-facing string is in a typed file per language in `src/i18n/locales/`. The app loads only the language that it shows; Turkish is part of the first file. Texts that appear only in a result are in `workspace-{language}.ts` and load with it. TypeScript requires each locale to implement the full `TranslationSchema`, including functions for counts, dates and messages with placeholders. Tests verify strings are nonempty, placeholder interpolation works and distinct error titles are defined across locales.
 
 - The default language is Turkish when nothing is stored or the stored value is invalid.
 - Choosing a language saves `whodisgit_lang` and sets `document.documentElement.lang`, which also selects Turkish, Spanish, German and French headline size rules.
@@ -62,9 +62,9 @@ Open **Settings** from the start page or the workspace header. Theme and languag
 
 Details are in the repository document `docs/THEMING_AND_I18N.md`. The places to update are:
 
-1. `src/i18n/translations.ts`: add the code to the `Language` union and a loader to `LOADERS`. Add the texts as a file in `src/i18n/locales/`, and the language to `src/test/translations.ts`.
+1. `src/i18n/translations.ts`: add the code to the `Language` union and a loader to `LOADERS` and `WORKSPACE_LOADERS`. Add the texts as two files in `src/i18n/locales/`, and the language to `src/test/translations.ts`.
 2. `src/storage/preferences.ts`: add the code to the `LANGUAGES` list used by `loadLanguage`.
-3. `src/features/settings/SettingsModal.tsx`: add the option and native label to its `LANGUAGES` list. Add the code to the language pattern in `scripts/check-size.mjs`.
+3. `src/features/settings/SettingsModal.tsx`: add the option and native label to its `LANGUAGES` list. Add the code to both language patterns in `scripts/check-size.mjs`.
 4. `src/i18n/translations.test.ts` and browser tests cover new strings and layout; run `npm run ci`.
 
 The `Language` type is re-exported through `src/types/github.ts`.

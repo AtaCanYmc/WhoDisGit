@@ -77,3 +77,30 @@ test('starts in Turkish when the saved language cannot be loaded, and keeps the 
   await expect(page.getByRole('button', { name: tr.settingsTitle }).first()).toBeVisible();
   expect(await savedLanguage(page)).toBe('en');
 });
+
+test('loads the texts of results only with a result, and changes both parts of a language together', async ({ page }) => {
+  const files: string[] = [];
+  page.on('request', (request) => {
+    const file = /\/assets\/(workspace-\w+)-[^/]+\.js$/.exec(request.url())?.[1];
+    if (file) files.push(file);
+  });
+  await open(page, 'en');
+  expect(files).toEqual([]);
+  await page.goto('/#demo/repositories');
+  await expect(page.getByRole('combobox', { name: en.sortLabel })).toBeVisible();
+  expect(files).toEqual(['workspace-en']);
+
+  await page.route(/\/assets\/workspace-de-[^/]+\.js$/, (route) => route.abort());
+  await choose(page, en.settingsTitle, 'Deutsch');
+  await expect(page.getByRole('alert')).toHaveText(en.languageFailed);
+  await page.getByRole('dialog').getByRole('button', { name: 'Türkçe', exact: true }).click();
+  await expect(page.getByRole('heading', { name: tr.settingsTitle })).toBeVisible();
+  await expect(page.locator('main').getByLabel(tr.sortLabel)).toBeAttached();
+});
+
+test('offers to reload when the texts of a result cannot be loaded', async ({ page }) => {
+  await page.route(/\/assets\/workspace-en-[^/]+\.js$/, (route) => route.abort());
+  await open(page, 'en');
+  await page.goto('/#demo/repositories');
+  await expect(page.getByRole('alert')).toContainText(en.loadFailedTitle);
+});
