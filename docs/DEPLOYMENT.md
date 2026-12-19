@@ -25,22 +25,10 @@ This guide defines the deployment architecture, GitHub Pages hosting configurati
 
 WhoDisGit compiles to static HTML, CSS, and JavaScript bundles. The site is hosted on **GitHub Pages** with continuous delivery triggered on every push to the `main` branch.
 
-```mermaid
-flowchart TD
-    Push["git push origin main"] --> CI["GitHub Actions Trigger"]
-    subgraph BuildJob ["Job 1: Build"]
-        Checkout["Checkout Repository"] --> SetupNode["Setup Node.js 24"]
-        SetupNode --> Install["npm ci"]
-        Install --> Compile["npm run build (TSC + Vite)"]
-        Compile --> Upload["Upload Artifact (actions/upload-pages-artifact@v5)"]
-    end
-    CI --> BuildJob
-    BuildJob -->|"Artifact Committed (github-pages)"| DeployJob
-    subgraph DeployJob ["Job 2: Deploy"]
-        EnvAuth["Authorize Environment (github-pages)"] --> DeployPages["Deploy (actions/deploy-pages@v5)"]
-    end
-    DeployPages --> Live["Production Release: https://atacanymc.com.tr/WhoDisGit/"]
-```
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/deployment-light.svg" />
+  <img src="../assets/diagrams/deployment-dark.svg" alt="CI/CD pipeline: a push to main starts the build job, which installs dependencies, builds dist with tsc and Vite, and uploads a Pages artifact; the deploy job authorizes the github-pages environment and deploys pages, which publishes the live site at atacanymc.com.tr." width="100%" />
+</picture>
 
 ---
 

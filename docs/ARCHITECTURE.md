@@ -6,15 +6,10 @@ WhoDisGit is a static React application. It has no backend: the browser calls `h
 
 ## Layers
 
-```mermaid
-flowchart TD
-    app["app: shell, URL state"] --> features["features: landing, demo, analysis, profile, accounts, network, repositories, history, settings"]
-    features --> services["services/github: API engine"]
-    features --> storage["storage: localStorage access"]
-    features --> shared["shared: components, hooks, security, export"]
-    services --> domain["domain: datasets, relationships, snapshots, analytics"]
-    storage --> domain
-```
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="../assets/diagrams/layers-light.svg" />
+  <img src="../assets/diagrams/layers-dark.svg" alt="Layer dependency graph: app uses features; features uses services/github, storage, shared and domain; services, storage and shared each use domain, so four layers import domain." width="100%" />
+</picture>
 
 | Layer | Responsibility | Rule |
 | :--- | :--- | :--- |

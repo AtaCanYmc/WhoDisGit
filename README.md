@@ -102,17 +102,10 @@ The screenshots show the fictional demo profile.
 
 ## System Architecture
 
-```mermaid
-flowchart TD
-    User(["Browser"]) -->|"Username, optional token"| App["React interface"]
-    App --> Engine["GitHub API engine"]
-    Engine -->|"GET requests"| GitHub[("GitHub REST API")]
-    GitHub --> Engine
-    Engine -->|"Datasets with completeness"| Domain["Relationships, metrics, snapshots"]
-    Domain --> App
-    App --> Export["CSV, JSON, Markdown, NDJSON"]
-    App <-->|"Preferences and snapshots, never tokens"| Storage[("localStorage")]
-```
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="./assets/diagrams/architecture-light.svg" />
+  <img src="./assets/diagrams/architecture-dark.svg" alt="System architecture: the browser sends a username and optional token to the React interface, which calls the GitHub API engine; the engine sends GET requests to api.github.com and passes datasets with a completeness status to the domain layer, which returns derived values to the interface; the interface reads and writes preferences and snapshots, never tokens, in localStorage and exports CSV, JSON, Markdown and NDJSON." width="100%" />
+</picture>
 
 ---
 

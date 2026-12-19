@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="layers-light-title layers-light-desc" id="layers-light-root">
+      <title id="layers-light-title">WhoDisGit layer dependencies</title>
+      <desc id="layers-light-desc">Ranked dependency graph where app uses features, features uses services, storage, shared, and domain, services and storage use domain, and shared uses domain, so four layers import the domain layer.</desc>
+      <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #layers-light-root { color-scheme: light;
+      --color-paper: #F0E9D9;
+      --color-ink: #222D36;
+      --color-muted: #575C57;
+      --font-sans: 'Archivo', Arial, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #layers-light-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #layers-light-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#layers-light-root .diagram-container { overflow-x: visible; }
+}</style>
+        <marker id="layers-light-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#575C57"/></marker>
+        <marker id="layers-light-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9E3B25"/></marker>
+        <marker id="layers-light-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2E606A"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#F0E9D9"/>
+
+      <!-- Rank labels -->
+      <text x="40" y="108" fill="#575C57" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">RANK 0</text>
+      <text x="40" y="228" fill="#575C57" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">RANK 1</text>
+      <text x="40" y="348" fill="#575C57" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">RANK 2</text>
+      <text x="40" y="468" fill="#575C57" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">RANK 3</text>
+
+      <!-- Connectors, drawn before boxes -->
+      <line x1="500" y1="136" x2="500" y2="200" stroke="#575C57" stroke-width="1" marker-end="url(#layers-light-arrow)"/>
+      <path d="M 452,256 V 280 Q 452,288 444,288 H 288 Q 280,288 280,296 V 320" fill="none" stroke="#575C57" stroke-width="1" marker-end="url(#layers-light-arrow)"/>
+      <line x1="484" y1="256" x2="484" y2="320" stroke="#575C57" stroke-width="1" marker-end="url(#layers-light-arrow)"/>
+      <path d="M 516,256 V 280 Q 516,288 524,288 H 712 Q 720,288 720,296 V 320" fill="none" stroke="#575C57" stroke-width="1" marker-end="url(#layers-light-arrow)"/>
+      <path d="M 580,236 H 832 Q 840,236 840,244 V 408 Q 840,416 832,416 H 556 Q 548,416 548,424 V 440" fill="none" stroke="#575C57" stroke-width="1" marker-end="url(#layers-light-arrow)"/>
+      <path d="M 280,376 V 408 Q 280,416 288,416 H 444 Q 452,416 452,424 V 440" fill="none" stroke="#575C57" stroke-width="1" marker-end="url(#layers-light-arrow)"/>
+      <line x1="484" y1="376" x2="484" y2="440" stroke="#575C57" stroke-width="1" marker-end="url(#layers-light-arrow)"/>
+      <path d="M 720,376 V 392 Q 720,400 712,400 H 524 Q 516,400 516,408 V 440" fill="none" stroke="#575C57" stroke-width="1" marker-end="url(#layers-light-arrow)"/>
+
+      <!-- Nodes -->
+      <g>
+        <rect x="420" y="80" width="160" height="56" rx="6" fill="#F0E9D9"/>
+        <rect x="420" y="80" width="160" height="56" rx="6" fill="#F8F3E8" stroke="#222D36" stroke-width="1"/>
+        <rect x="428" y="88" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="442" y="97" fill="#222D36" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <rect x="544" y="88" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="558" y="97" fill="#222D36" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0 IN</text>
+        <text x="500" y="114" fill="#222D36" font-size="12" font-weight="600" font-family="'Archivo', Arial, sans-serif" text-anchor="middle">app</text>
+        <text x="500" y="130" fill="#575C57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">shell · URL state</text>
+      </g>
+      <g>
+        <rect x="420" y="200" width="160" height="56" rx="6" fill="#F0E9D9"/>
+        <rect x="420" y="200" width="160" height="56" rx="6" fill="#F8F3E8" stroke="#222D36" stroke-width="1"/>
+        <rect x="428" y="208" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="442" y="217" fill="#222D36" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FEAT</text>
+        <rect x="544" y="208" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="558" y="217" fill="#222D36" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 IN</text>
+        <text x="500" y="234" fill="#222D36" font-size="12" font-weight="600" font-family="'Archivo', Arial, sans-serif" text-anchor="middle">features</text>
+        <text x="500" y="250" fill="#575C57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">screens and hooks</text>
+      </g>
+      <g>
+        <rect x="200" y="320" width="160" height="56" rx="6" fill="#F0E9D9"/>
+        <rect x="200" y="320" width="160" height="56" rx="6" fill="#F8F3E8" stroke="#222D36" stroke-width="1"/>
+        <rect x="208" y="328" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="222" y="337" fill="#222D36" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SVC</text>
+        <rect x="324" y="328" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="338" y="337" fill="#222D36" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 IN</text>
+        <text x="280" y="354" fill="#222D36" font-size="12" font-weight="600" font-family="'Archivo', Arial, sans-serif" text-anchor="middle">services/github</text>
+        <text x="280" y="370" fill="#575C57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GitHub API engine</text>
+      </g>
+      <g>
+        <rect x="420" y="320" width="160" height="56" rx="6" fill="#F0E9D9"/>
+        <rect x="420" y="320" width="160" height="56" rx="6" fill="#F8F3E8" stroke="#222D36" stroke-width="1"/>
+        <rect x="428" y="328" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="442" y="337" fill="#222D36" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STO</text>
+        <rect x="544" y="328" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="558" y="337" fill="#222D36" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 IN</text>
+        <text x="500" y="354" fill="#222D36" font-size="12" font-weight="600" font-family="'Archivo', Arial, sans-serif" text-anchor="middle">storage</text>
+        <text x="500" y="370" fill="#575C57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">validated storage</text>
+      </g>
+      <g>
+        <rect x="640" y="320" width="160" height="56" rx="6" fill="#F0E9D9"/>
+        <rect x="640" y="320" width="160" height="56" rx="6" fill="#F8F3E8" stroke="#222D36" stroke-width="1"/>
+        <rect x="648" y="328" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="662" y="337" fill="#222D36" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SHR</text>
+        <rect x="764" y="328" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="778" y="337" fill="#222D36" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 IN</text>
+        <text x="720" y="354" fill="#222D36" font-size="12" font-weight="600" font-family="'Archivo', Arial, sans-serif" text-anchor="middle">shared</text>
+        <text x="720" y="370" fill="#575C57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">UI · hooks · export</text>
+      </g>
+      <g>
+        <rect x="420" y="440" width="160" height="56" rx="6" fill="#F0E9D9"/>
+        <rect x="420" y="440" width="160" height="56" rx="6" fill="#222d36" stroke="#575C57" stroke-width="0.8" fill-opacity="0.05"/>
+        <rect x="428" y="448" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="442" y="457" fill="#222D36" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DOM</text>
+        <rect x="544" y="448" width="28" height="12" rx="2" fill="none" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="558" y="457" fill="#222D36" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4 IN</text>
+        <text x="500" y="474" fill="#222D36" font-size="12" font-weight="600" font-family="'Archivo', Arial, sans-serif" text-anchor="middle">domain</text>
+        <text x="500" y="490" fill="#575C57" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">pure calculations</text>
+      </g>
+
+      <!-- Legend strip -->
+      <line x1="40" y1="524" x2="960" y2="524" stroke="#222d36" stroke-width="0.8" stroke-opacity="0.10"/>
+      <text x="40" y="540" fill="#575C57" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+
+      <rect x="40" y="556" width="16" height="12" rx="2" fill="#F8F3E8" stroke="#222D36" stroke-width="1"/>
+      <text x="64" y="565" fill="#575C57" font-size="8.5" font-family="'Archivo', Arial, sans-serif">Internal layer</text>
+
+      <rect x="176" y="556" width="16" height="12" rx="2" fill="#222d36" stroke="#575C57" stroke-width="0.8" fill-opacity="0.05"/>
+      <text x="200" y="565" fill="#575C57" font-size="8.5" font-family="'Archivo', Arial, sans-serif">Leaf (no outgoing edge)</text>
+
+      <text x="380" y="565" fill="#575C57" font-size="8.5" font-family="'Archivo', Arial, sans-serif" font-style="italic">Badges count the layers that import a node.</text>
+    </svg>
