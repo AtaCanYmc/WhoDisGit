@@ -5,6 +5,13 @@ All notable changes to the WhoDisGit project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.3.0...whodisgit-v1.4.0) (2026-12-19)
+
+
+### Features
+
+* **docs:** replace mermaid diagrams with SVG images for architecture and deployment ([9bed216](https://github.com/AtaCanYmc/WhoDisGit/commit/9bed2166cdec1ca37bb57f15fa5d3d5eb92c9288))
+
 ## [1.3.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.2.0...whodisgit-v1.3.0) (2026-12-18)
 
 
