@@ -1,23 +1,41 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Trash2, Upload } from 'lucide-react';
-import { MAX_HISTORY_BYTES } from '../../domain/history';
+import { MAX_HISTORY_BYTES, type HistoryObservation, type HistorySubject } from '../../domain/history';
 import { MAX_IMPORT_BYTES, parseSnapshotFile, serializeSnapshots } from '../../domain/snapshots';
 import type { TranslationSchema } from '../../i18n/translations';
 import { Button } from '../../shared/components/Button';
 import { Notice } from '../../shared/components/Notice';
 import { downloadText } from '../../shared/export/download';
 import { deleteAllLocalData } from '../../storage/preferences';
+import { DeleteObservationsDialog } from '../history/DeleteObservationsDialog';
 import { importBaselines, listBaselines } from '../../storage/snapshotStore';
 
 type Message = (t: TranslationSchema) => string;
+interface AccountHistory {
+  subjectId: HistorySubject;
+  login: string;
+  count: number;
+}
+
+/** One entry per account, under its most recent name. */
+function byAccount(observations: readonly HistoryObservation[]): AccountHistory[] {
+  const accounts = new Map<HistorySubject, AccountHistory>();
+  for (const { subjectId, login } of [...observations].sort((a, b) => a.capturedAt.localeCompare(b.capturedAt))) {
+    accounts.set(subjectId, { subjectId, login, count: (accounts.get(subjectId)?.count ?? 0) + 1 });
+  }
+  return [...accounts.values()].sort((a, b) => a.login.localeCompare(b.login));
+}
+
 const historyTools = () => import('../../storage/historyOperations');
 
-export const LocalDataSection: React.FC<{ onDeleted: () => void; t: TranslationSchema }> = ({ onDeleted, t }) => {
+export const LocalDataSection: React.FC<{ onHistoryChanged: () => void; onDeleted: () => void; t: TranslationSchema }> = ({ onHistoryChanged, onDeleted, t }) => {
   const fileInput = useRef<HTMLInputElement>(null);
   const historyInput = useRef<HTMLInputElement>(null);
   const historyRevision = useRef(0);
   const [snapshotCount, setSnapshotCount] = useState(() => listBaselines().length);
-  const [historyCount, setHistoryCount] = useState(0);
+  const [accounts, setAccounts] = useState<AccountHistory[]>([]);
+  const [deleting, setDeleting] = useState<AccountHistory | null>(null);
+  const accountsHeading = useRef<HTMLHeadingElement>(null);
   const [message, setMessage] = useState<Message | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -27,7 +45,7 @@ export const LocalDataSection: React.FC<{ onDeleted: () => void; t: TranslationS
     let active = true;
     const revision = historyRevision.current;
     void historyTools().then(({ readHistory }) => readHistory()).then(
-      (data) => { if (active && revision === historyRevision.current) setHistoryCount(data.observations.length); },
+      (data) => { if (active && revision === historyRevision.current) setAccounts(byAccount(data.observations)); },
       () => undefined,
     );
     return () => { active = false; };
@@ -58,7 +76,8 @@ export const LocalDataSection: React.FC<{ onDeleted: () => void; t: TranslationS
       const parsed = parseHistoryFile(await file.text().catch(() => ''));
       if (!parsed.ok) return show((text) => parsed.reason === 'too_large' ? text.importTooLarge : text.importInvalid);
       await writeHistory(parsed.data);
-      setHistoryCount((await readHistory()).observations.length);
+      setAccounts(byAccount((await readHistory()).observations));
+      onHistoryChanged();
       show((text) => text.importSucceeded(parsed.data.observations.length));
     } catch (error) {
       show((text) => error instanceof DOMException && error.name === 'ConstraintError' ? text.historyConflict
@@ -89,7 +108,7 @@ export const LocalDataSection: React.FC<{ onDeleted: () => void; t: TranslationS
     try {
       const { clearHistory } = await historyTools();
       await clearHistory();
-      setHistoryCount(0);
+      setAccounts([]);
       historyCleared = true;
     } catch {
       // The user can retry if the database is unavailable.
@@ -98,7 +117,27 @@ export const LocalDataSection: React.FC<{ onDeleted: () => void; t: TranslationS
     setConfirming(false);
     show((text) => localCleared && historyCleared ? text.localDataDeleted : text.historyDeleteFailed);
     setBusy(false);
+    onHistoryChanged();
     onDeleted();
+  };
+
+  const deleteAccount = async ({ subjectId, count }: AccountHistory): Promise<void> => {
+    historyRevision.current++;
+    setBusy(true);
+    try {
+      const { deleteObservations, readHistory } = await historyTools();
+      await deleteObservations(subjectId);
+      setAccounts(byAccount((await readHistory()).observations));
+      show((text) => text.historyDeleted(count));
+      onHistoryChanged();
+    } catch {
+      show((text) => text.historyDeleteFailed);
+    } finally {
+      setBusy(false);
+      setDeleting(null);
+      // The pressed button is gone.
+      requestAnimationFrame(() => (accountsHeading.current ?? fileInput.current)?.focus());
+    }
   };
 
   return (
@@ -128,7 +167,7 @@ export const LocalDataSection: React.FC<{ onDeleted: () => void; t: TranslationS
             if (file) void importFile(file);
           }}
         />
-        <Button disabled={busy || historyCount === 0} onClick={() => void exportHistory()}>
+        <Button disabled={busy || accounts.length === 0} onClick={() => void exportHistory()}>
           <Download className="size-4" strokeWidth={1.75} aria-hidden="true" /> {t.historyExport}
         </Button>
         <Button disabled={busy} onClick={() => historyInput.current?.click()}>
@@ -153,6 +192,30 @@ export const LocalDataSection: React.FC<{ onDeleted: () => void; t: TranslationS
           </Button>
         )}
       </div>
+
+      {accounts.length > 0 && (
+        <div className="pt-2">
+          <h4 ref={accountsHeading} tabIndex={-1} className="text-small font-semibold">
+            {t.historyAccounts}
+          </h4>
+          <ul className="mt-1 divide-y divide-line">
+            {accounts.map((account) => (
+              <li key={account.subjectId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-small">
+                <span className="min-w-0">
+                  <span className="block font-semibold wrap-anywhere">@{account.login}</span>
+                  <span className="text-muted">{typeof account.subjectId === 'string' ? t.historyCopied : t.historyCount(account.count)}</span>
+                </span>
+                <Button variant="quietDanger" disabled={busy} aria-label={`${t.historyDelete}: @${account.login}`} onClick={() => setDeleting(account)}>
+                  {t.historyDelete}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {deleting && (
+        <DeleteObservationsDialog subject={`@${deleting.login}`} count={deleting.count} isBusy={busy} onCancel={() => setDeleting(null)} onConfirm={() => void deleteAccount(deleting)} t={t} />
+      )}
 
       {confirming && (
         <Notice tone="bad" role="alert">

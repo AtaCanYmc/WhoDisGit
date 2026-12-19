@@ -288,9 +288,9 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
           onThemeChange={setThemeChoice}
           lang={lang}
           onLanguageChange={setLang}
+          onHistoryChanged={() => setLocalDataRevision((revision) => revision + 1)}
           onLocalDataDeleted={() => {
             setRecentSearches([]);
-            setLocalDataRevision((revision) => revision + 1);
             setRemember(false);
           }}
         />
