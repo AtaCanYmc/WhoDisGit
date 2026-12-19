@@ -8,19 +8,21 @@ async function open(page: Page, address: string, theme: string, lang = 'en'): Pr
   await page.addInitScript(([theme, lang]) => {
     localStorage.setItem('whodisgit_theme', theme);
     localStorage.setItem('whodisgit_lang', lang);
+    // Browsers decide themselves when to load images further down, so the same page can look different.
+    // Watching the page also covers parts that appear late.
+    new MutationObserver(() => {
+      for (const image of document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')) image.loading = 'eager';
+    }).observe(document, { childList: true, subtree: true });
   }, [theme, lang]);
   await page.goto(`/${address}`);
   await page.getByRole('heading', { level: 1 }).waitFor();
   await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('main > .min-h-svh')).toHaveCount(0); // Holds the place of the results, which are in a file of their own.
+  await page.waitForFunction(() => [...document.images].every((image) => image.complete));
 }
 
 // The footer has the version, which changes with every release.
 const compare = async (page: Page, name: string, fullPage = true): Promise<void> => {
-  // Browsers decide themselves when to load images further down, so the same page can look different.
-  await page.evaluate(() => Promise.all([...document.images].map((image) => {
-    image.loading = 'eager';
-    return image.decode();
-  })));
   await expect(page).toHaveScreenshot(`${name}.png`, { fullPage, mask: [page.locator('footer')] });
 };
 
