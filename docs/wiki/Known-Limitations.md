@@ -52,7 +52,7 @@ This page separates verified limits of version 1.4.0 from planned work. For futu
 - **Positions carry no meaning:** marks are deterministic but their position inside a region does not encode a rank or relationship. No grid is shown because it would invite reading meaning into positions.
 - **Above 10,000 accounts:** one mark represents several accounts and individual marks cannot be selected; the account list still contains every account and remains the accessible alternative.
 - **Marks are not a graph:** there are no links between other accounts because GitHub data does not provide them.
-- **Open visual points:** a selected account label can cover part of a disc label or curved label; with identical follower and following sets, one disc outline can hide the other, though both labels remain.
+- **Visual points in 1.4.0:** a selected account label can cover part of a disc label, and with identical follower and following sets one disc outline hides the other. Both are fixed after 1.4.0.
 - **Charts:** only current repository bars and the conjunction figure exist. The broader chart rules and palettes in the design docs describe future work.
 
 ## Security and privacy limits

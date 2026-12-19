@@ -41,5 +41,8 @@ Proposed and approved by the owner on 2026-12-19.
 | 33 | On desktop the account list scrolls in its own area (changes 20) | The page stays short, the figure and the footer stay within reach | Scrolling with the page, which made pages of 67,000 px. Phones keep it, because scroll areas inside a page are awkward there. |
 | 34 | Visual comparison builds both versions on one computer | No reference images in the repository, no differences between systems | Stored images for one system |
 | 35 | The prototypes are removed | The app replaced them. Git history and evidence images keep them. | Maintaining a second copy of the design |
+| 36 | From 1,920 px the root text size grows | One rule scales text, spacing and targets together, and respects the text size of the browser | Larger sizes for single styles, which need an exception in every component |
+| 37 | Equal lists share one outline in two colors | The areas stay exact | Moving or shrinking one disc, which would show a difference that does not exist |
+| 38 | Tests of movement set the clock themselves | The number of frames depends on the computer. The old test failed in 11 of 100 runs under load. | Fewer expected steps, or repeating failed tests |
 
 The trademark search for the symbol is still open and needed before launch.

@@ -35,6 +35,8 @@ The app's files weigh 84 KB: Archivo 72 KB, with Turkish letters and `≥`, and 
 | Small | 15 px | 1.5 |
 | Note | 13 px | 1.45 |
 
+These sizes are for screens below 1,920 px. From there everything grows by 12.5%, and from 2,560 px by 25%. The hero has a fixed size there, so it does not grow along.
+
 Nothing is smaller than 13 px except grid letters on the map (11 px), which repeat information from the index. Numbers use `tabular-nums`. No uppercase labels, which also avoids the Turkish i and İ problem.
 
 ## Color

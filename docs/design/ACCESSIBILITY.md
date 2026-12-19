@@ -124,6 +124,35 @@ Axe does not judge text inside SVG. Curved labels were therefore set in the text
 - Forced colors in a real Windows contrast theme
 - People with disabilities
 
+## Checklist for the owner
+
+About 40 minutes. Use the live site and the demo profile. Write down the device, the system version and what happened. Until this is done, do not claim support for screen readers or real phones.
+
+**iPhone with Safari, and an Android phone with Chrome**
+
+- [ ] Start page: no text is cut off, and the keyboard does not cover the field or zoom the page
+- [ ] Open the demo. The discs slide together without visible stutter.
+- [ ] Tap a mark. The right account appears, and its name covers no label.
+- [ ] Zoom in, drag with one finger, then scroll the page outside of the figure
+- [ ] Scroll the account list quickly. No empty rows stay behind.
+- [ ] Turn the phone. Nothing is under the camera or the home bar.
+- [ ] Set the largest text size of the system, and go through all four views
+
+**VoiceOver on iPhone or Mac, TalkBack or NVDA**
+
+- [ ] The figure is read once, as one image with its counts
+- [ ] Links and buttons have names that make sense without seeing the page
+- [ ] Choosing a group announces the number of accounts shown
+- [ ] "Show in figure" announces the account and its relation
+- [ ] The list says how many entries it has, and moving through it does not jump
+- [ ] The settings keep the focus inside, and closing returns to the button
+- [ ] An unknown username is announced as an error
+- [ ] Incomplete data is read as "Unknown", not as zero
+
+**Windows contrast theme, if available**
+
+- [ ] Pressed buttons, focus and the three kinds of marks can be told apart
+
 ## Requirements for later milestones
 
 1. The index of accounts stays next to the figure. It is the accessible version, not a fallback.

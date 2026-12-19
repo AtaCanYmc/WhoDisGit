@@ -54,7 +54,7 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
       </header>
 
       <main>
-        <div className="relative flex flex-col px-[clamp(1rem,4vw,4rem)] pt-22 pb-12 wide:min-h-[min(100svh,1080px)]">
+        <div className="group/hero relative flex flex-col px-[clamp(1rem,4vw,4rem)] pt-22 pb-12 wide:min-h-[min(100svh,67.5rem)]">
           {children && <div className="relative z-10 max-w-2xl space-y-3">{children}</div>}
 
           {/* Cropped by the edge of the page on purpose. On wide screens it ends above the form. */}
@@ -64,12 +64,12 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
                 plan={heroPlan}
                 label={figureLabel}
                 describe={(region, index) => `${accounts[region][index].login}: ${relationLabels[region]}`}
-                className="max-wide:relative max-wide:left-[7%] max-wide:w-[104%] sm:max-wide:left-[18%] sm:max-wide:w-[84%] lying:left-[6%] lying:mt-18 lying:w-[110%] wide:absolute wide:-right-[4vw] wide:bottom-[29rem] wide:w-[clamp(44rem,104vh,64vw)]"
+                className="max-wide:relative max-wide:left-[7%] max-wide:w-[104%] sm:max-wide:left-[18%] sm:max-wide:w-[84%] lying:left-[6%] lying:mt-18 lying:w-[110%] wide:absolute wide:-right-[4vw] wide:bottom-[29rem] wide:w-[clamp(44rem,104vh,64vw)] wide:origin-bottom-right wide:transition-[scale,translate] wide:group-has-[details[open]]/hero:-translate-x-[calc(23.75rem+8vw)] wide:group-has-[details[open]]/hero:scale-65"
               />
             )}
           </div>
 
-          <div className="pointer-events-none relative mt-auto grid items-end gap-x-12 gap-y-6 *:pointer-events-auto lying:mt-0 lying:w-1/2 lying:gap-y-4 wide:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+          <div className="pointer-events-none relative mt-auto grid items-end gap-x-12 gap-y-6 *:pointer-events-auto lying:mt-0 lying:w-1/2 lying:gap-y-4 wide:grid-cols-[minmax(0,1fr)_minmax(18.75rem,23.75rem)]">
             <h1 className="type-headline type-halo text-hero wide:pointer-events-none">{t.landingTitle}</h1>
             <form
               onSubmit={(event) => {

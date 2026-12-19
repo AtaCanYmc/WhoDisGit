@@ -97,6 +97,33 @@
   --hero: clamp(3rem, 0.5rem + 6.2vw, 8rem);
 }
 
+/* Large screens are further away. Text grows, the headline hardly, so that reading text keeps its rank. */
+@media (width >= 120rem) {
+  html {
+    font-size: 112.5%;
+  }
+
+  :root {
+    --hero: 10rem;
+  }
+
+  :root:lang(tr),
+  :root:lang(es) {
+    --hero: 8.2rem;
+  }
+
+  :root:lang(de),
+  :root:lang(fr) {
+    --hero: 7.2rem;
+  }
+}
+
+@media (width >= 160rem) {
+  html {
+    font-size: 125%;
+  }
+}
+
 @media (width < 68.75rem) {
   :root,
   :root:lang(tr),

@@ -459,31 +459,93 @@ test('leaves nothing behind when a page change interrupts another', async ({ pag
 });
 
 test('zooms in steps that can be followed, and adds up quick presses', async ({ page }) => {
+  // The test moves the clock, so the number of steps does not depend on how many frames this computer can draw.
+  await page.clock.install();
   await open(page, '/#/octo/network');
   const svg = page.locator('main svg[role="img"]');
+  await expect(svg).toBeVisible();
   await expect(page.locator('.conjoin-slide')).toHaveCount(0);
   const width = () => svg.evaluate((element) => Number(element.getAttribute('viewBox')!.split(' ')[2]));
+  const pass = async (ms: number) => {
+    await page.clock.runFor(ms);
+    // React draws in a message of its own.
+    await page.evaluate(() => new Promise((resolve) => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = resolve;
+      port2.postMessage(null);
+    }));
+  };
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   const whole = await width();
-  const widths = await page.evaluate(async (name) => {
+  await page.evaluate((name) => {
     const button = document.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
-    const figure = document.querySelector('main svg[role="img"]')!;
-    const seen: number[] = [];
     button.click();
     button.click();
-    for (let frame = 0; frame < 30; frame++) {
-      await new Promise(requestAnimationFrame);
-      seen.push(Number(figure.getAttribute('viewBox')!.split(' ')[2]));
-    }
-    return seen;
   }, t.zoomIn);
-  expect(new Set(widths).size).toBeGreaterThan(4);
+  const widths = [whole];
+  for (let step = 0; step < 10; step++) {
+    await pass(20);
+    widths.push(await width());
+  }
+  expect(new Set(widths).size).toBeGreaterThan(8);
   expect(widths).toEqual([...widths].sort((a, b) => b - a));
+  await pass(400);
   const twice = await width();
   await page.getByRole('button', { name: t.zoomReset }).click();
-  await expect.poll(width).toBeCloseTo(whole, 3);
+  await pass(400);
+  expect(await width()).toBeCloseTo(whole, 3);
   await page.getByRole('button', { name: t.zoomIn }).click();
-  await page.waitForTimeout(400);
+  await pass(400);
   expect(await width()).toBeGreaterThan(twice);
+});
+
+test('keeps the name of an account clear of the labels of the discs', async ({ page }) => {
+  await open(page, '/#demo/network');
+  const buttons = page.getByRole('button', { name: new RegExp(`^${t.showInFigure}`) });
+  await buttons.first().waitFor();
+  await expect(page.locator('.conjoin-slide')).toHaveCount(0);
+  const covered = await page.evaluate(async (prefix) => {
+    const found: string[] = [];
+    for (const button of [...document.querySelectorAll<HTMLButtonElement>(`button[aria-label^="${prefix}"]`)].slice(0, 24)) {
+      button.click();
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const svg = document.querySelector('main svg[role="img"]')!;
+      const name = svg.querySelector('g[aria-hidden] text')!.getBoundingClientRect();
+      for (const path of svg.querySelectorAll<SVGTextContentElement>('textPath')) {
+        // Letter by letter, because the box of a curved text is mostly empty.
+        const matrix = (path as SVGGraphicsElement).getScreenCTM?.() ?? (path.parentElement as unknown as SVGGraphicsElement).getScreenCTM()!;
+        for (let index = 0; index < path.getNumberOfChars(); index++) {
+          const { x, y, width, height } = path.getExtentOfChar(index);
+          const middle = new DOMPoint(x + width / 2, y + height / 2).matrixTransform(matrix);
+          if (middle.x > name.left && middle.x < name.right && middle.y > name.top && middle.y < name.bottom) found.push(`${button.ariaLabel}: ${path.textContent}`);
+        }
+      }
+    }
+    return found;
+  }, t.showInFigure);
+  expect(covered).toEqual([]);
+});
+
+test('keeps the figure clear of the form and the name of the app when the options are open', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Recent searches make the form taller.
+  await page.addInitScript(() => localStorage.setItem('whodisgit_recent', JSON.stringify(['a-very-long-username-with-39-characters', 'orbit-wright-100', 'lumen-field-21', 'cairn', 'octo'])));
+  for (const [width, height] of [[1100, 800], [1280, 720], [1440, 900], [1920, 1080], [2560, 1440]]) {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await page.getByText(t.landingOptions).click();
+    const covered = await page.evaluate(() => {
+      const box = (element: Element) => element.getBoundingClientRect();
+      const places = [box(document.querySelector('form')!), box(document.querySelector('header p')!)];
+      return [...document.querySelectorAll<SVGCircleElement>('main svg[role="img"]:first-of-type circle')].slice(0, 4).flatMap((circle) => {
+        const { x, y, width } = box(circle);
+        const [r, cx, cy] = [width / 2, x + width / 2, y + width / 2];
+        return places.filter(({ left, right, top, bottom }) => Math.hypot(cx - Math.max(left, Math.min(cx, right)), cy - Math.max(top, Math.min(cy, bottom))) < r - 1).map(() => Math.round(r));
+      });
+    });
+    expect(covered, `${width} x ${height}`).toEqual([]);
+  }
 });
 
 test('shows an account from the list even when the figure is zoomed', async ({ page }) => {
@@ -552,10 +614,11 @@ test.describe('touch', () => {
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
     await send('pointerdown', x, y);
     await send('pointermove', x - 40, y - 20);
+    await expect.poll(view).not.toBe(before);
     const dragged = await view();
-    expect(dragged).not.toBe(before);
     await send('pointerdown', x + 90, y + 90, false);
     await send('pointermove', x + 130, y + 120, false);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))); // Time to draw a wrong move.
     expect(await view()).toBe(dragged);
     await send('pointerup', x - 40, y - 20);
     await page.getByRole('button', { name: t.zoomReset }).click();
