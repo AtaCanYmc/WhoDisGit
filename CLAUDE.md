@@ -56,3 +56,5 @@ Release Please derives versions from commit messages and updates `CHANGELOG.md`,
 ## Docs
 
 `docs/ENGINEERING_AUDIT.md` lists verified findings and open items. `ROADMAP.md` lists milestones: don't start the next one before the current one has been reviewed. Update the matching document when behavior changes.
+
+`docs/wiki/` mirrors the GitHub Wiki pages with relative `.md` links for repository browsing. Keep it in sync with behavior changes and the canonical documents in `docs/`, `ROADMAP.md`, `DESIGN_ROADMAP.md` and `CHANGELOG.md`.

@@ -20,6 +20,7 @@ This directory contains the engineering documentation, architectural specificati
 | [Theming and Internationalization](THEMING_AND_I18N.md) | Tailwind CSS v4 styling, color-scheme synchronization, and 5-locale translation dictionary architecture. | Frontend Developers, Translators |
 | [Design Audit](design/DESIGN_AUDIT.md) | Interface review and baseline for the Spectral Atlas redesign. The [Design Roadmap](../DESIGN_ROADMAP.md) lists the other design documents. | Designers, Maintainers |
 | [Deployment & Pipeline Guide](DEPLOYMENT.md) | GitHub Actions two-stage deployment pipeline, asset paths, and local deployment workflows. | DevOps, Maintainers |
+| [Wiki Documentation](wiki/Home.md) | User guide, Spectral Atlas design pages, developer guide and community pages. This folder mirrors the [GitHub Wiki](https://github.com/AtaCanYmc/WhoDisGit/wiki). | Users, Contributors, Maintainers |
 
 ---
 
@@ -30,3 +31,5 @@ All documents in this directory adhere to the anti-AI-slop governance rules:
 - Zero inline emojis and no promotional hyperbole.
 - Strict period-terminated sentences with no long dashes.
 - Grounded file references matching the repository structure.
+
+The `wiki/` folder contains the repository copy of the GitHub Wiki pages. Keep it in sync with the canonical documents in `docs/`, `ROADMAP.md`, `DESIGN_ROADMAP.md` and `CHANGELOG.md` when behavior or guidance changes.
