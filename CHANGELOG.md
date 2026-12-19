@@ -5,6 +5,47 @@ All notable changes to the WhoDisGit project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.5.0...whodisgit-v1.6.0) (2026-12-19)
+
+
+### Features
+
+* add transactional IndexedDB history storage ([9d21169](https://github.com/AtaCanYmc/WhoDisGit/commit/9d2116916c349c943408d233f75a2159c322b05a))
+* capture and manage local observation history ([efe7e4e](https://github.com/AtaCanYmc/WhoDisGit/commit/efe7e4e9bd0b469d79512d0812d2b1910bc6002a))
+* **history:** compare any two observations and show growth ([4a62b81](https://github.com/AtaCanYmc/WhoDisGit/commit/4a62b8110a523781bc9ead843733efc4e7a407a7))
+* **history:** compare any two observations and show growth ([abfa544](https://github.com/AtaCanYmc/WhoDisGit/commit/abfa5443f2b5142a2b0840cab3178562a13383f2))
+* **history:** manage saved observations by date and account ([d4ebe3a](https://github.com/AtaCanYmc/WhoDisGit/commit/d4ebe3a57bd842dbf5a0cd4d27e850bd58a9ebec))
+* **history:** manage saved observations by date and account ([33b6272](https://github.com/AtaCanYmc/WhoDisGit/commit/33b62724b7cc762d1e09245ad79bb9e2112f80a6))
+* **history:** show repository changes between observations ([66c1b69](https://github.com/AtaCanYmc/WhoDisGit/commit/66c1b6969e808356386a9e227b72c10ee1ca3bc5))
+* **history:** show repository changes between observations ([3396270](https://github.com/AtaCanYmc/WhoDisGit/commit/339627011c9c766c1de169f74b2619538070ef93))
+* **history:** show who was added and removed between observations ([70416c0](https://github.com/AtaCanYmc/WhoDisGit/commit/70416c08830df89cdf67944953dece84bed7f69c))
+* **history:** show who was added and removed between observations ([2bfa32d](https://github.com/AtaCanYmc/WhoDisGit/commit/2bfa32d9dd927377cf37e76d0ee2d184ba907099))
+* load selected repository details on demand ([97d2e5f](https://github.com/AtaCanYmc/WhoDisGit/commit/97d2e5fb7ccb54b1be2446fb925f60c6e3197941))
+* migrate and validate versioned history files ([04d72c4](https://github.com/AtaCanYmc/WhoDisGit/commit/04d72c4f5203ed9b779e912f71c442645cb33cb7))
+* **profile:** show top repositories, public fields and milestones ([ed59c8d](https://github.com/AtaCanYmc/WhoDisGit/commit/ed59c8dc1b3d122b84ad48b4f9082e0e5414cea8))
+* **profile:** show top repositories, public fields and milestones ([54ea4c6](https://github.com/AtaCanYmc/WhoDisGit/commit/54ea4c65110e5b76f77181378bb52e3250930f15))
+* **profile:** start with the main counts and their changes ([8ba8756](https://github.com/AtaCanYmc/WhoDisGit/commit/8ba87561238b0ff89c0bf8fbc07092414821ba7b))
+* **profile:** start with the main counts and their changes ([917d68f](https://github.com/AtaCanYmc/WhoDisGit/commit/917d68f453ee067d191c7c6925135a002898c2b5))
+* **repositories:** check README and license of a selected repository ([e686101](https://github.com/AtaCanYmc/WhoDisGit/commit/e68610186b55833af3d8687d0361ccaba2f45a2a))
+* **repositories:** check README and license of a selected repository ([2b25636](https://github.com/AtaCanYmc/WhoDisGit/commit/2b25636739b555ec33dcdc105022ccf915ad4519))
+
+
+### Bug Fixes
+
+* account for quota across session requests ([3339207](https://github.com/AtaCanYmc/WhoDisGit/commit/333920725532697c96d1aa91a818b42701d0e7b1))
+* preserve unknown repository facts in analytics and exports ([fc2ff0d](https://github.com/AtaCanYmc/WhoDisGit/commit/fc2ff0d26e24c978cf7351c75790fed84b91cb77))
+* **profile:** make repository links high enough to touch ([0d45710](https://github.com/AtaCanYmc/WhoDisGit/commit/0d457109bb9e16a2085cb6bf5f0c6de6f3e25ba7))
+* **repositories:** count underlined headings in a README ([858445e](https://github.com/AtaCanYmc/WhoDisGit/commit/858445e78c7e16355f23760cccb4c537015ac423))
+* **repositories:** count underlined headings in a README ([a3023cd](https://github.com/AtaCanYmc/WhoDisGit/commit/a3023cd24e203426754c78dba595e1eedce9ccd2))
+* verify dataset counts before absence claims ([b6f7d50](https://github.com/AtaCanYmc/WhoDisGit/commit/b6f7d504fdc01333fdda1f6700f1e75c24c25b43))
+
+
+### Performance Improvements
+
+* **i18n:** load only the language that is shown ([f088e6a](https://github.com/AtaCanYmc/WhoDisGit/commit/f088e6aa3afd0ae41f204d8ff7c45774f9f69486))
+* **i18n:** load only the language that is shown ([8d64e5c](https://github.com/AtaCanYmc/WhoDisGit/commit/8d64e5c11f4804b3ad9073bef2f488d61dff6818))
+* **i18n:** load the texts of results with the first result ([fd60132](https://github.com/AtaCanYmc/WhoDisGit/commit/fd6013230e678c2a8c31cbe06ab3eea659572fac))
+
 ## [1.5.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.4.0...whodisgit-v1.5.0) (2026-12-19)
 
 

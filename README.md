@@ -14,7 +14,7 @@
 [Open the app](https://atacanymc.com.tr/WhoDisGit/) · [Try the demo profile](https://atacanymc.com.tr/WhoDisGit/#demo/network) · [Watch the product video](https://youtu.be/l21Cq_gH0Co)
 
 <div align="center">
-  <a href="https://github.com/AtaCanYmc/WhoDisGit/releases"><img src="https://img.shields.io/static/v1?label=version&message=1.5.0&color=blue&style=flat" alt="Latest version" /></a> <!-- x-release-please-version -->
+  <a href="https://github.com/AtaCanYmc/WhoDisGit/releases"><img src="https://img.shields.io/static/v1?label=version&message=1.6.0&color=blue&style=flat" alt="Latest version" /></a> <!-- x-release-please-version -->
   <a href="https://github.com/AtaCanYmc/WhoDisGit/actions/workflows/ci.yml"><img src="https://github.com/AtaCanYmc/WhoDisGit/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/React-18.3-61DAFB?style=flat&logo=react&logoColor=black" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-7-3178C6?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
