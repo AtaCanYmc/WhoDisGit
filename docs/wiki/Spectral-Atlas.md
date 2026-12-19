@@ -39,7 +39,7 @@ Version 1.3.0 contains design roadmap milestones U0 through U4:
 | U3 Workspace | Approved 2026-12-19 | App shell, addressable views, account browser, repositories, profile and settings |
 | U4 Developer Constellation | Approved 2026-12-19 | Production figure, selection, preview, zoom, pan and comparison sequence |
 
-U5 Motion and interaction is approved but not part of 1.3.0. U6 Mobile and browsers is approved, with checks on real phones open. U7 Production hardening is ready for review, with the screen-reader test open. U8 Launch preparation is not started. The authoritative milestone state lives in [DESIGN_ROADMAP.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/DESIGN_ROADMAP.md); this wiki summarizes it and does not maintain a parallel plan.
+U5 Motion and interaction is approved but not part of 1.3.0. U6 Mobile and browsers is approved, with checks on real phones open. U7 Production hardening is approved, with the screen-reader test open. U8 Launch preparation is ready for review. The authoritative milestone state lives in [DESIGN_ROADMAP.md](https://github.com/AtaCanYmc/WhoDisGit/blob/main/DESIGN_ROADMAP.md); this wiki summarizes it and does not maintain a parallel plan.
 
 Open items from the design work:
 

@@ -16,7 +16,7 @@ A milestone starts only after the previous one is approved. It is complete only 
 | U5. Motion and interaction | Approved 2026-12-19 | Motion tokens, page change with View Transitions, zoom movement, reviewed loading, error and cancelled states, no command palette |
 | U6. Mobile and browsers | Approved 2026-12-19, device checks open | WebKit and Firefox tests, phone and landscape layouts, touch selection, language checks. Real phones, VoiceOver and TalkBack are still open |
 | U7. Production hardening | Approved 2026-12-19, screen reader open | Lighthouse and bundle limits in CI, visual comparison, 200 percent text, shipped license texts, removed prototypes, account list with its own scroll area on desktop |
-| U8. Launch preparation | Not started | Final screenshots, social images, case study, recordings and drafts for award entries. No submission is planned or made |
+| U8. Launch preparation | Ready for review, not published | Images, recording, case study, video plan and drafts for award entries in `docs/launch/`. Nothing was submitted |
 
 ## U4 open items
 
@@ -44,7 +44,7 @@ From the canonical roadmap and design documents:
 
 - `docs/design/evidence/`: captures for baseline, U1 to U7, range tests, forced colors, comparison stills and recordings.
 - The U0 prototypes were removed in U7 and remain in the Git history.
-- `docs/design/tools/`: capture, layout audit, font subsetting and social image scripts, plus the deterministic fixture used for screenshots.
+- `docs/design/tools/`: capture, layout audit, font subsetting, social image and launch media scripts, plus the deterministic fixture used for screenshots.
 - Design documents: [Art direction](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/ART_DIRECTION.md), [Brand guidelines](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/BRAND_GUIDELINES.md), [Design system](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DESIGN_SYSTEM.md), [Motion spec](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/MOTION_SPEC.md), [Data visualization](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DATA_VISUALIZATION.md), [Accessibility](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/ACCESSIBILITY.md), [Performance budget](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/PERFORMANCE_BUDGET.md), [Visual QA](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/VISUAL_QA.md), [Decisions](https://github.com/AtaCanYmc/WhoDisGit/blob/main/docs/design/DECISIONS.md).
 
 ## Related pages

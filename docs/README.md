@@ -18,6 +18,7 @@ This directory contains the engineering documentation, architectural specificati
 | [Repository Maintenance](REPOSITORY_MAINTENANCE.md) | Recurring checks for dependencies, workflows, triage, docs, branches and settings. | Maintainers |
 | [Release Guidelines](RELEASE_GUIDELINES.md) | Release Please workflow, release checklist, rollback and troubleshooting. | Maintainers, Contributors |
 | [Launch Strategy](LAUNCH_STRATEGY.md) | Organic growth plan, readiness gates, channel guidance and measurement without surveillance. | Maintainers |
+| [Launch Media](launch/MEDIA.md) | Images, recording, [case study](launch/CASE_STUDY.md) and [award entry drafts](launch/AWARD_ENTRIES.md). | Maintainers |
 | [Architecture](ARCHITECTURE.md) | Layers, analysis flow, data completeness and decisions. | Maintainers, Contributors |
 | [Storage Schema](STORAGE.md) | Stored keys, snapshot format and migration. | Maintainers, Contributors |
 | [Testing](TESTING.md) | Commands, layout, coverage and browser tests. | Contributors |
