@@ -9,7 +9,7 @@ import { Notice } from '../../shared/components/Notice';
 import { formatNumber } from '../../shared/format';
 import type { GithubRepo } from '../../types/github';
 import { errorText } from '../analysis/errorText';
-import { RepositoryEvidencePanel } from './RepositoryEvidencePanel';
+import { RepositoryHealthPanel } from './RepositoryHealthPanel';
 
 type DetailState = { status: 'loading' } | { status: 'success'; details: RepositoryDetails } | { status: 'error'; error: GithubApiError };
 
@@ -57,11 +57,11 @@ export function RepositoryDetailsDialog({ repository, loadDetails, loadEvidence,
           <p role="status" className="text-small text-ink">{t.collectedAt(stamp(state.details.collectedAt))}</p>
           <dl className="grid grid-cols-2 gap-3">
             <dt>{t.repoDefaultBranch}</dt><dd className="wrap-anywhere">{state.details.defaultBranch ?? t.unknown}</dd>
-            <dt>{t.repoLastPush}</dt><dd>{state.details.pushedAt ? stamp(state.details.pushedAt) : t.unknown}</dd>
+            <dt>{t.repoLastPush}</dt><dd>{state.details.pushedAt ? stamp(state.details.pushedAt) : state.details.pushedAt === null ? t.healthNoPush : t.unknown}</dd>
             <dt>{t.columnStars}</dt><dd>{formatNumber(state.details.repository.stargazers_count, lang)}</dd>
             <dt>{t.columnForks}</dt><dd>{state.details.repository.forks_count === undefined ? t.unknown : formatNumber(state.details.repository.forks_count, lang)}</dd>
           </dl>
-          <RepositoryEvidencePanel repository={repository} loadEvidence={loadEvidence} lang={lang} t={t} />
+          <RepositoryHealthPanel repository={repository} details={state.details} loadEvidence={loadEvidence} lang={lang} t={t} />
         </div>
       )}
       <Button onClick={onClose}>{state.status === 'loading' ? t.cancelBtn : t.closeBtn}</Button>
