@@ -48,10 +48,12 @@ Production examples:
 
 ## Comparison
 
-`#compare/{login}/{login}` contains only the two names. Opening it reads both public profiles and their repository lists, but no follower lists. No other view links to this page yet, because its table of metrics is still to come.
+`#compare/{login}/{login}` contains only the two names. Opening it reads both public profiles and their repository lists, but no follower lists. The start page and the heading of a result link here, and **Copy link** copies the address without any other part of the current one.
 
 - Both sides use the client of the session, and so one quota. When the quota is small, it is split between the two repository lists, and what a short list does not need goes to the other one (`sharePages`).
 - The split needs both sizes, so repositories are requested after both profiles were read, failed or were cancelled.
+- When both names are the same account, the quota is not split, because equal requests are sent once. The page says so.
+- Two tables show the same measures of both profiles: account and repository totals, and up to ten languages with the most repositories. A share is only shown for a complete list. An incomplete list gives lower bounds (`≥`), and `—` means unknown, also for a side without a result.
 - Each side has its own result, error, **Cancel** and **Try again**. One side can fail while the other is shown.
 - Entering a token sends nothing. It is used by the next request.
 

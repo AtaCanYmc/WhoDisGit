@@ -8,8 +8,23 @@ export interface RepoMetrics {
   topLanguage: { language: string; count: number } | null;
 }
 
-export function computeRepoMetrics(repos: readonly GithubRepo[]): RepoMetrics {
+/** Repositories per primary language. Those without one are left out. */
+export function countLanguages(repos: readonly GithubRepo[]): Map<string, number> {
   const languages = new Map<string, number>();
+  for (const { language } of repos) if (language) languages.set(language, (languages.get(language) ?? 0) + 1);
+  return languages;
+}
+
+/** Every language of the given lists with its count in each, the most used ones first. */
+export function compareLanguages(lists: readonly (readonly GithubRepo[])[]): { language: string; counts: number[] }[] {
+  const maps = lists.map(countLanguages);
+  const total = ({ counts }: { counts: number[] }): number => counts.reduce((sum, count) => sum + count, 0);
+  return [...new Set(maps.flatMap((map) => [...map.keys()]))]
+    .map((language) => ({ language, counts: maps.map((map) => map.get(language) ?? 0) }))
+    .sort((a, b) => total(b) - total(a) || a.language.localeCompare(b.language));
+}
+
+export function computeRepoMetrics(repos: readonly GithubRepo[]): RepoMetrics {
   let totalStars = 0;
   let totalForks = 0;
   let forked = 0;
@@ -17,10 +32,9 @@ export function computeRepoMetrics(repos: readonly GithubRepo[]): RepoMetrics {
     totalStars += repo.stargazers_count;
     totalForks += repo.forks_count ?? 0;
     if (repo.fork) forked++;
-    if (repo.language) languages.set(repo.language, (languages.get(repo.language) ?? 0) + 1);
   }
   let topLanguage: RepoMetrics['topLanguage'] = null;
-  for (const [language, count] of languages) {
+  for (const [language, count] of countLanguages(repos)) {
     if (!topLanguage || count > topLanguage.count) topLanguage = { language, count };
   }
   const forksKnown = repos.every((repo) => repo.forks_count !== undefined);

@@ -214,6 +214,8 @@ export interface TranslationSchema {
   cardFollowersIncomplete: (loaded: string, total: string) => string;
   cardFollowingIncomplete: (loaded: string, total: string) => string;
   cardReposIncomplete: (loaded: string, total: string) => string;
+  compareTitle: string;
+  compareBtn: string;
 }
 
 /** Texts that appear only in a result. They load together with it. */
@@ -389,12 +391,19 @@ export interface WorkspaceSchema {
   healthExplain: (version: string) => string;
   healthPush: (days: string) => string;
   healthTotal: (met: string, total: string) => string;
-  compareTitle: string;
   compareExplain: string;
   compareFirst: string;
   compareSecond: string;
-  compareBtn: string;
   compareCancelled: string;
+  compareFactsTitle: string;
+  compareLanguagesTitle: string;
+  compareLanguagesNote: string;
+  compareMore: (count: string) => string;
+  compareSame: string;
+  compareCopy: string;
+  compareCopied: string;
+  compareTopRepo: string;
+  compareMeasure: string;
 }
 
 export type WorkspaceTexts = TranslationSchema & WorkspaceSchema;

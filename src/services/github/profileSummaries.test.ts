@@ -74,6 +74,13 @@ describe('loadProfileSummaries', () => {
     expect(paths).not.toContain('a 1');
   });
 
+  it('does not split the quota when both names are the same account', async () => {
+    const { client, paths } = setup({ a: 900 }, 9);
+    const both = await Promise.all(load(client, ['a'], ['a']));
+    expect(both.map(({ repos }) => [repos.status, repos.fetchedCount])).toEqual([['complete', 900], ['complete', 900]]);
+    expect(paths).toHaveLength(1 + 9);
+  });
+
   it('asks only once when both names are the same', async () => {
     const { client, paths } = setup({ a: 1 });
     const [first, second] = await Promise.all(load(client, ['a'], ['a']));

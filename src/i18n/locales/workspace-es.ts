@@ -172,12 +172,19 @@ const es: WorkspaceSchema = {
   healthExplain: (version) => `Versión ${version}: cuatro comprobaciones con el mismo peso. No dicen nada sobre calidad o seguridad.`,
   healthPush: (days) => `Push en los últimos ${days} días`,
   healthTotal: (met, total) => `Se cumplen ${met} de ${total} comprobaciones`,
-  compareTitle: 'Comparar dos perfiles',
   compareExplain: 'Lee dos perfiles públicos y sus repositorios, pero no las listas de seguidores.',
   compareFirst: 'Primer nombre de usuario',
   compareSecond: 'Segundo nombre de usuario',
-  compareBtn: 'Comparar',
   compareCancelled: 'Cancelado',
+  compareFactsTitle: 'Perfil y repositorios',
+  compareLanguagesTitle: 'Lenguajes',
+  compareLanguagesNote: 'Repositorios públicos por lenguaje principal, forks incluidos. El porcentaje se refiere a todos los repositorios públicos.',
+  compareMore: (count) => `Otros lenguajes: ${count}`,
+  compareSame: 'Ambos nombres pertenecen a la misma cuenta.',
+  compareCopy: 'Copiar enlace',
+  compareCopied: 'Enlace copiado.',
+  compareTopRepo: 'Más estrellas en un repositorio',
+  compareMeasure: 'Medida',
 };
 
 export default es;

@@ -27,8 +27,11 @@ export function loadProfileSummaries(client: GithubClient, requests: { login: st
   const plan = Promise.allSettled(profiles).then((results) => {
     const quota = client.rateLimit();
     // A profile that failed or was cancelled takes nothing from the others.
-    const counts = results.map((result, index) => (result.status === 'fulfilled' && !requests[index].signal.aborted ? result.value.profile.public_repos : 0));
-    return { quota, budgets: sharePages(counts, quota?.remaining ?? null) };
+    const read = results.map((result, index) => (result.status === 'fulfilled' && !requests[index].signal.aborted ? result.value.profile : null));
+    // The client sends equal requests only once, so the same account twice needs the pages of one.
+    const firstOf = read.map((profile) => read.findIndex((other) => other?.id === profile?.id));
+    const shares = sharePages(read.map((profile, index) => (profile && firstOf[index] === index ? profile.public_repos : 0)), quota?.remaining ?? null);
+    return { quota, budgets: firstOf.map((first) => shares[first]) };
   });
   return requests.map(async ({ signal }, index) => {
     const read = await profiles[index];

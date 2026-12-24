@@ -138,14 +138,15 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
     analyze(nextToken);
   };
 
-  // The pressed button is gone after a switch between start page and workspace, so focus starts over.
-  const previousHome = useRef(isHome);
+  // The pressed button is gone after a switch between start page, comparison and workspace, so focus starts over.
+  const page = isHome || route.kind === 'compare' ? route.kind : 'workspace';
+  const previousPage = useRef(page);
   useEffect(() => {
-    if (previousHome.current === isHome) return;
-    previousHome.current = isHome;
+    if (previousPage.current === page) return;
+    previousPage.current = page;
     if (isHome) document.getElementById('github-username')?.focus({ preventScroll: true });
     else mainRef.current?.focus({ preventScroll: true });
-  }, [isHome]);
+  }, [isHome, page]);
 
   const view = 'view' in route ? route.view : route.kind;
   const previousView = useRef(view);

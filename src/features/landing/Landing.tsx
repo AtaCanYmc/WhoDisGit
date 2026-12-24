@@ -112,6 +112,7 @@ export const Landing: React.FC<LandingProps> = ({ onOpenDemo, onOpenSettings, la
                   <RememberField {...fields} />
                 </div>
               </details>
+              <a href="#compare" className="inline-flex min-h-6 items-center text-small underline underline-offset-4 hover:no-underline">{t.compareTitle}</a>
               <p className="text-note text-muted">{t.figureNote}</p>
             </form>
           </div>

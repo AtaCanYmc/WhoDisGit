@@ -191,6 +191,8 @@ const en: TranslationSchema = {
   cardFollowersIncomplete: (loaded, total) => `The list of followers is incomplete: ${loaded} of ${total}.`,
   cardFollowingIncomplete: (loaded, total) => `The list of followed accounts is incomplete: ${loaded} of ${total}.`,
   cardReposIncomplete: (loaded, total) => `The list of repositories is incomplete: ${loaded} of ${total}.`,
+  compareTitle: 'Compare two profiles',
+  compareBtn: 'Compare',
 };
 
 export default en;
