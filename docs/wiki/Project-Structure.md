@@ -98,7 +98,7 @@ src/
 │   │   ├── fields.tsx
 │   │   ├── quota.ts
 │   │   └── useAnalysis.ts
-│   ├── comparison/{ComparisonView.tsx,useComparison.ts}
+│   ├── comparison/{ComparisonView.tsx,ComparisonTables.tsx,useComparison.ts}
 │   ├── demo/demoProfile.ts
 │   ├── history/{ChangesView.tsx,ObservationHistory.tsx,HistoryChanges.tsx,RepositoryHistory.tsx,GrowthSection.tsx,GrowthChart.tsx,DeleteObservationsDialog.tsx,compareWithBaseline.ts}
 │   ├── landing/{Landing.tsx,HeroFigure.tsx}
