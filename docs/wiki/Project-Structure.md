@@ -103,7 +103,7 @@ src/
 │   ├── landing/{Landing.tsx,HeroFigure.tsx}
 │   ├── network/{NetworkView.tsx,NetworkFigure.tsx}
 │   ├── profile/{ProfileView.tsx,ProfileOverview.tsx,ProfileEvidence.tsx,BestRepositories.tsx,ContributionChart.tsx}
-│   ├── repositories/{RepositoriesView.tsx,RepositoryDetailsDialog.tsx,RepositoryEvidencePanel.tsx}
+│   ├── repositories/{RepositoriesView.tsx,RepositoryDetailsDialog.tsx,RepositoryHealthPanel.tsx}
 │   └── settings/{SettingsModal.tsx,LocalDataSection.tsx,usePreferences.ts}
 ├── i18n/translations.ts, locales/{tr,en,es,de,fr}.ts, locales/workspace-{tr,en,es,de,fr}.ts and tests
 ├── services/github/
