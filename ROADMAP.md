@@ -110,6 +110,7 @@ Audit evidence: `src/domain/dataset.ts`, `src/services/github/schema.ts`, `src/d
 - [x] [P1 PR14](https://github.com/AtaCanYmc/WhoDisGit/pull/89) — top repositories with a chosen value and scope, a list of public profile fields, and milestones with their definitions.
 - [x] [P1 PR15](https://github.com/AtaCanYmc/WhoDisGit/pull/90) — README and license of one selected repository, read only after a click, with the README text dropped after counting.
 - [x] [P1 PR16](https://github.com/AtaCanYmc/WhoDisGit/pull/94) — four maintenance checks with reasons for one selected repository, a chosen time for the last push, and no total while a check is unknown.
+- [x] [P1 PR17](https://github.com/AtaCanYmc/WhoDisGit/pull/96) — link and loader for comparing two profiles, with one shared quota and a separate result, error and cancellation for each side.
 
 All P0 implementation tasks are complete on the review branch rebased onto 1.5.0. PR05 manual verification remains open. P1 has started: PR09 closed milestone M1, and PR10 to PR12 close M2. The user approved continuing with PR13 to PR20 (M3 to M6) without a review between them. The linked P0 PRs are stacked drafts; review in order and retarget downstream work to main as its prerequisites merge.
 

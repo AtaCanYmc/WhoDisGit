@@ -15,6 +15,7 @@ WhoDisGit is a single-page app on GitHub Pages, which has no server-side route r
 | `#demo/changes` | Demo Changes view |
 | `#demo/repositories` | Demo Repositories view |
 | `#demo/profile` | Demo Profile view |
+| `#compare/{login}/{login}` | Comparison of two profiles. A missing name can be entered on the page |
 | `?username={login}` or `?user={login}` | Legacy deep link, analyzes login and opens Network view |
 | `?raw=1` or `?raw=true` | Raw JSON result view |
 
@@ -29,6 +30,7 @@ Production examples:
 
 - Splits the hash after `#` by `/`.
 - `demo` as the first segment returns a demo route with view defaulting to `network` if the second segment is not a valid view.
+- `compare` as the first segment returns a comparison. Its names are URI-decoded, and a missing or malformed one is empty. `#/compare/network` with a slash is still the account named `compare`.
 - Exactly `#/` returns home.
 - An empty first segment with a non-empty second segment is a profile route. The login is URI-decoded; a malformed encoding returns home.
 - View names are validated against `network`, `changes`, `repositories` and `profile`; unknown views fall back to `network`.
@@ -43,6 +45,15 @@ Production examples:
 - Clicking the home logo cancels any running analysis and returns to the start page.
 - Opening a deep link with a profile login starts the analysis immediately on load.
 - Opening a demo link calls `showDemo` immediately with no network request and no storage writes.
+
+## Comparison
+
+`#compare/{login}/{login}` contains only the two names. Opening it reads both public profiles and their repository lists, but no follower lists. No other view links to this page yet, because its table of metrics is still to come.
+
+- Both sides use the client of the session, and so one quota. When the quota is small, it is split between the two repository lists, and what a short list does not need goes to the other one (`sharePages`).
+- The split needs both sizes, so repositories are requested after both profiles were read, failed or were cancelled.
+- Each side has its own result, error, **Cancel** and **Try again**. One side can fail while the other is shown.
+- Entering a token sends nothing. It is used by the next request.
 
 ## Legacy query parameters
 
