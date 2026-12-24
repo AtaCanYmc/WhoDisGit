@@ -5,6 +5,24 @@ All notable changes to the WhoDisGit project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.6.1...whodisgit-v1.7.0) (2026-12-24)
+
+
+### Features
+
+* **comparison:** load two profiles side by side from a link ([6c6ff3f](https://github.com/AtaCanYmc/WhoDisGit/commit/6c6ff3ff4211ea3b9563e5ff5503f53b4cb53b25))
+* **comparison:** load two profiles side by side from a link ([ea550d7](https://github.com/AtaCanYmc/WhoDisGit/commit/ea550d733f0988648e70d23b3d0afc1313625f7e))
+* **comparison:** show both profiles in paired tables ([659b847](https://github.com/AtaCanYmc/WhoDisGit/commit/659b847f02955c7af24c1e5a7c6049beaeca39c7))
+* **comparison:** show both profiles in paired tables ([775c060](https://github.com/AtaCanYmc/WhoDisGit/commit/775c0602f929a44eb65b701d20c76c14a868324c))
+* **repositories:** show maintenance checks for a selected repository ([88b598c](https://github.com/AtaCanYmc/WhoDisGit/commit/88b598c3864355a7028b3d50cd20f272e4139803))
+* **repositories:** show maintenance checks for a selected repository ([0146e3e](https://github.com/AtaCanYmc/WhoDisGit/commit/0146e3e0c3d07189291c9d0c918f78a1f49750d6))
+
+
+### Bug Fixes
+
+* **repositories:** count nothing inside of HTML blocks in a README ([ed8d193](https://github.com/AtaCanYmc/WhoDisGit/commit/ed8d193e48298650f54fae786108f82cc6eb7fcf))
+* **repositories:** end HTML comments in a README like browsers do ([f467d05](https://github.com/AtaCanYmc/WhoDisGit/commit/f467d05f084936f8b5367a771aa945438bfe19ad))
+
 ## [1.6.1](https://github.com/AtaCanYmc/WhoDisGit/compare/whodisgit-v1.6.0...whodisgit-v1.6.1) (2026-12-19)
 
 
