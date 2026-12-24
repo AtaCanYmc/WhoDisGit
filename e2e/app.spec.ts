@@ -118,6 +118,21 @@ test('loads repository details only after selecting a repository and supports ke
   await expect(button).toBeFocused();
 });
 
+for (const theme of ['light', 'dark'] as const) {
+  test(`compares two profiles from a link on a narrow screen (${theme})`, async ({ page, requests }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page, '/#compare/octo/nobody', theme);
+    await expect(page.getByRole('region', { name: 'octo' }).getByRole('definition').first()).toHaveText('1,200');
+    await expect(page.getByRole('region', { name: 'nobody' }).getByRole('alert')).toBeVisible();
+    expect(requests.filter(isApiRequest).some((url) => /follow/.test(url))).toBe(false);
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+    await expectAccessible(page, 'main');
+    await page.getByRole('button', { name: `${t.repoDetailsRetry}: nobody` }).press('Enter');
+    await expect(page.getByRole('region', { name: 'nobody' }).getByRole('alert')).toBeVisible();
+    expect(requests.filter(isApiRequest).map((url) => new URL(url).pathname).sort()).toEqual(['/users/nobody', '/users/nobody', '/users/octo', '/users/octo/repos']);
+  });
+}
+
 test('manages saved observations with the keyboard, and keeps the list after going back', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await open(page);

@@ -172,6 +172,12 @@ const fr: WorkspaceSchema = {
   healthExplain: (version) => `Version ${version} : quatre contrôles de même poids. Ils ne disent rien de la qualité ou de la sécurité.`,
   healthPush: (days) => `Push dans les ${days} derniers jours`,
   healthTotal: (met, total) => `${met} contrôles remplis sur ${total}`,
+  compareTitle: 'Comparer deux profils',
+  compareExplain: 'Lit deux profils publics et leurs dépôts, mais pas les listes d’abonnés.',
+  compareFirst: 'Premier nom d’utilisateur',
+  compareSecond: 'Second nom d’utilisateur',
+  compareBtn: 'Comparer',
+  compareCancelled: 'Annulé',
 };
 
 export default fr;

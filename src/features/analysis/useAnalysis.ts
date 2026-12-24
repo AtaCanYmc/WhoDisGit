@@ -25,7 +25,12 @@ export interface AnalysisController {
   saveBaseline: () => void;
   loadRepositoryDetails: LoadRepositoryDetails;
   loadRepositoryEvidence: LoadRepositoryEvidence;
+  /** The client of the session, for other requests of the page. */
+  clientFor: (token: string) => GithubClient;
 }
+
+export const toAnalysisError = (reason: unknown): AnalysisError =>
+  reason instanceof GithubApiError ? { kind: reason.kind, status: reason.status, resetAt: reason.resetAt } : { kind: 'unexpected', status: null, resetAt: null };
 
 /** Runs one analysis at a time. Starting or cancelling aborts the previous one, so a stale result is never shown. */
 export function useAnalysis(): AnalysisController {
@@ -34,6 +39,12 @@ export function useAnalysis(): AnalysisController {
   const clientRef = useRef<{ token: string; client: GithubClient } | null>(null);
 
   useEffect(() => () => current.current?.abort(), []);
+
+  /** Reused, so that its ETag cache can spare the quota and everything on the page counts against one quota. */
+  const clientFor = useCallback((token: string): GithubClient => {
+    if (clientRef.current?.token !== token) clientRef.current = { token, client: createGithubClient({ token }) };
+    return clientRef.current.client;
+  }, []);
 
   const run = useCallback<AnalysisController['run']>(async (rawUsername, token, onSuccess) => {
     current.current?.abort();
@@ -46,9 +57,7 @@ export function useAnalysis(): AnalysisController {
     current.current = controller;
     const { signal } = controller;
 
-    // Reused between runs so that its ETag cache can spare the quota.
-    if (clientRef.current?.token !== token) clientRef.current = { token, client: createGithubClient({ token }) };
-    const { client } = clientRef.current;
+    const client = clientFor(token);
 
     setState({ status: 'loading', username, progress: { stage: 'profile' } });
     try {
@@ -63,13 +72,9 @@ export function useAnalysis(): AnalysisController {
       onSuccess?.(analysis);
     } catch (reason) {
       if (signal.aborted) return;
-      const error: AnalysisError =
-        reason instanceof GithubApiError
-          ? { kind: reason.kind, status: reason.status, resetAt: reason.resetAt }
-          : { kind: 'unexpected', status: null, resetAt: null };
-      setState({ status: 'error', username, error });
+      setState({ status: 'error', username, error: toAnalysisError(reason) });
     }
-  }, []);
+  }, [clientFor]);
 
   const cancel = useCallback(() => {
     current.current?.abort();
@@ -100,5 +105,5 @@ export function useAnalysis(): AnalysisController {
   const loadRepositoryDetails = useCallback<LoadRepositoryDetails>((...args) => readRepository(getRepositoryDetails, ...args), [readRepository]);
   const loadRepositoryEvidence = useCallback<LoadRepositoryEvidence>((...args) => readRepository(getRepositoryEvidence, ...args), [readRepository]);
 
-  return { state, run, cancel, showDemo, saveBaseline, loadRepositoryDetails, loadRepositoryEvidence };
+  return { state, run, cancel, showDemo, saveBaseline, loadRepositoryDetails, loadRepositoryEvidence, clientFor };
 }

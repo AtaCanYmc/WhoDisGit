@@ -632,6 +632,91 @@ describe('addresses', () => {
   });
 });
 
+describe('comparison', () => {
+  const profiles: Record<string, { id: number; followers: number; stars: number }> = { octo: { id: 1, followers: 5, stars: 40 }, hub: { id: 2, followers: 7, stars: 3 } };
+  const serveBoth = (asked: string[] = [], tokens: (string | null)[] = []): void =>
+    server.use(
+      http.get(`${API}/users/:login`, ({ params, request }) => {
+        const login = String(params.login);
+        asked.push(login);
+        tokens.push(request.headers.get('Authorization'));
+        const found = profiles[login];
+        if (!found) return HttpResponse.json({}, { status: 404, headers: quotaHeaders(4000) });
+        return HttpResponse.json({ ...makeUser(found.id, login), followers: found.followers, following: 0, public_repos: 1 }, { headers: quotaHeaders(4000) });
+      }),
+      http.get(`${API}/users/:login/repos`, ({ params }) => HttpResponse.json([makeRepo(profiles[String(params.login)].id, { stargazers_count: profiles[String(params.login)].stars })], { headers: quotaHeaders(4000) })),
+    );
+  const side = (name: string) => within(screen.getByRole('region', { name }));
+
+  it('opens from a link and shows both sides', async () => {
+    const asked: string[] = [];
+    serveBoth(asked);
+    window.history.replaceState({}, '', '/#compare/octo/hub');
+    render(<App />);
+    expect(await screen.findByText('40')).toBeInTheDocument();
+    expect(side('octo').getByText('5')).toBeInTheDocument();
+    expect(await side('hub').findByText('7')).toBeInTheDocument();
+    expect(new Set(asked)).toEqual(new Set(['octo', 'hub']));
+    expect(document.title).toBe('octo, hub | WhoDisGit');
+    expect(localStorage.getItem('whodisgit_recent')).toBeNull();
+  });
+
+  it('shows a failure on its own side and reads only that side again', async () => {
+    const asked: string[] = [];
+    const tokens: (string | null)[] = [];
+    serveBoth(asked, tokens);
+    window.history.replaceState({}, '', '/#compare/octo/nobody');
+    render(<App />);
+    expect(await side('octo').findByText('40')).toBeInTheDocument();
+    expect(await side('nobody').findByRole('alert')).toHaveTextContent(t.errUserNotFoundTitle);
+    asked.length = 0;
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: t.landingOptions }));
+    await user.type(screen.getByLabelText(/Personal Access Token/), 'session-token');
+    expect(asked).toEqual([]); // Typing a token sends nothing.
+    profiles.nobody = { id: 3, followers: 9, stars: 1 };
+    await user.click(screen.getByRole('button', { name: `${t.repoDetailsRetry}: nobody` }));
+    expect(await side('nobody').findByText('9')).toBeInTheDocument();
+    delete profiles.nobody;
+    expect(asked).toEqual(['nobody']);
+    expect(tokens.at(-1)).toBe('Bearer session-token');
+    expect(window.location.href).not.toContain('session-token');
+  });
+
+  it('cancels one side and keeps the other', async () => {
+    serveBoth();
+    server.use(http.get(`${API}/users/hub`, () => new Promise<never>(() => {})));
+    window.history.replaceState({}, '', '/#compare/octo/hub');
+    render(<App />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: `${t.cancelBtn}: hub` }));
+    expect(side('hub').getByText(t.compareCancelled)).toBeInTheDocument();
+    expect(await side('octo').findByText('40')).toBeInTheDocument();
+  });
+
+  it('takes names from the form, and follows the back button', async () => {
+    serveBoth();
+    window.history.replaceState({}, '', '/#compare/octo');
+    render(<App />);
+    const user = userEvent.setup();
+    const second = await screen.findByLabelText(t.compareSecond);
+    expect(screen.getByLabelText(t.compareFirst)).toHaveValue('octo');
+    await user.click(screen.getByRole('button', { name: t.compareBtn }));
+    expect(screen.getByRole('alert')).toHaveTextContent(t.errMissingUsernameMsg);
+    await user.type(second, ' @hub ');
+    await user.click(screen.getByRole('button', { name: t.compareBtn }));
+    expect(window.location.hash).toBe('#compare/octo/hub');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(await screen.findByText('40')).toBeInTheDocument();
+    act(() => {
+      window.history.replaceState({}, '', '/#compare/hub/octo');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    expect(screen.getByLabelText(t.compareFirst)).toHaveValue('hub');
+    expect(await screen.findByText('40')).toBeInTheDocument();
+  });
+});
+
 describe('profile evidence', () => {
   it('ranks repositories by the chosen value and scope, and lists public fields', async () => {
     const repos = [

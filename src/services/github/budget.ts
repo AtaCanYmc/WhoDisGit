@@ -28,3 +28,19 @@ export function planRequests(expected: ExpectedCounts, remaining: number | null)
   };
   return { followers: plan('followers', false), following: plan('following', false), repos: plan('repos', true) };
 }
+
+/** Splits the remaining quota between lists of equal importance. What a short list leaves over goes to a long one. */
+export function sharePages(expectedCounts: number[], remaining: number | null): DatasetBudget[] {
+  const budgets = expectedCounts.map((count) => ({ requiredPages: Math.ceil(count / PAGE_SIZE), allowedPages: Infinity }));
+  if (remaining === null) return budgets;
+  let available = remaining;
+  [...budgets]
+    .sort((a, b) => a.requiredPages - b.requiredPages)
+    .forEach((budget, index, { length }) => {
+      // One spare page absorbs growth since the profile was read.
+      const wanted = budget.requiredPages > 0 ? budget.requiredPages + 1 : 0;
+      budget.allowedPages = Math.min(wanted, Math.floor(available / (length - index)));
+      available -= budget.allowedPages;
+    });
+  return budgets;
+}

@@ -13,6 +13,8 @@ One list page requests up to 100 accounts, so a profile with 250 followers takes
 
 ## Planning before requests
 
+A comparison of two profiles splits the quota with `sharePages`, see [Routing and Deep Links](Routing-and-Deep-Links.md).
+
 `planRequests` in `src/services/github/budget.ts` splits quota estimated from the profile counts and the remaining quota reported in `x-ratelimit-remaining`.
 
 - Each list's required pages are `ceil(expected / 100)`.

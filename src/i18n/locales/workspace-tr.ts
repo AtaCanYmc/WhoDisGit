@@ -172,6 +172,12 @@ const tr: WorkspaceSchema = {
   healthExplain: (version) => `Sürüm ${version}: eşit ağırlıklı dört kontrol. Kalite veya güvenlik hakkında bir şey söylemez.`,
   healthPush: (days) => `Son ${days} günde push`,
   healthTotal: (met, total) => `${total} kontrolden ${met} tanesi karşılanıyor`,
+  compareTitle: 'İki profili karşılaştır',
+  compareExplain: 'İki herkese açık profili ve depolarını okur. Takipçi listelerini okumaz.',
+  compareFirst: 'Birinci kullanıcı adı',
+  compareSecond: 'İkinci kullanıcı adı',
+  compareBtn: 'Karşılaştır',
+  compareCancelled: 'İptal edildi',
 };
 
 export default tr;

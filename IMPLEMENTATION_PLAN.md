@@ -22,7 +22,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 | [14 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/89) | B02,B03 | Add public checklist/badges and explicit ranking selectors, validate partial and optional fields. |
 | [15 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/90) | R02 | Add selected-repo README/license evidence requests, parser boundaries and safe UI; test unavailable/hostile content. |
 | [16 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/94) | R01 | Add maintenance/health rubric, configurable stale threshold and evidence detail; pure rubric tests. |
-| 17 | D01 | Extend hash route and comparison session loader with one shared budget, independent error/cancel results and route tests. |
+| [17 ✓](https://github.com/AtaCanYmc/WhoDisGit/pull/96) | D01 | Extend hash route and comparison session loader with one shared budget, independent error/cancel results and route tests. |
 | 18 | D01 | Build side-by-side metrics table, repo/language comparisons, responsive view and link copying; test same subject and missing inputs. |
 | 19 | C02 | Add watchlist storage, add/remove and last-observation status, manual refresh; no new background work. |
 | 20 | S02 | Introduce versioned report projection with reusable export escaping/selection and compatibility fixture tests. |
@@ -76,6 +76,7 @@ Each PR should include targeted tests from the catalog, documentation for change
 - PR14 complete locally. Ranking by stars, forks or last push with ties, scope and a note for missing values. Fields that GitHub did not send are unknown and not empty. 460 unit/integration tests and 324 browser checks passed. This closes M3.
 - PR15 complete locally. Two requests for one selected repository after a click, with five requests in reserve. Missing, unrecognized and unreadable files are told apart, and README text is neither cached nor shown. The details dialog loads separately. 470 unit/integration tests and 324 browser checks passed.
 - PR16 complete locally. Rubric version 1 in `domain/repositoryHealth`: four equally weighted checks, a push threshold of 90, 180 or 365 days, and no total while a check is unknown. Archived, empty and never pushed repositories are named. README counts now skip HTML blocks. 477 unit/integration tests and 324 browser checks passed. This closes M4.
+- PR17 complete locally. `#compare/a/b` opens a comparison that loads separately. Both sides share the client and quota of the session and settle on their own. Follower lists are not read. The page shows basic counts and is not linked yet; PR18 adds the paired table and the entry points. 494 unit/integration tests and 334 browser checks passed.
 - Review branch rebased onto released 1.5.0. Final Lighthouse gates passed; 28 of 30 visual comparisons matched, with the two intended Settings differences inspected for desktop and phone.
 
 ## Milestone release checkpoints

@@ -389,6 +389,12 @@ export interface WorkspaceSchema {
   healthExplain: (version: string) => string;
   healthPush: (days: string) => string;
   healthTotal: (met: string, total: string) => string;
+  compareTitle: string;
+  compareExplain: string;
+  compareFirst: string;
+  compareSecond: string;
+  compareBtn: string;
+  compareCancelled: string;
 }
 
 export type WorkspaceTexts = TranslationSchema & WorkspaceSchema;
