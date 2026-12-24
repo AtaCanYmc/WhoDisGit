@@ -14,7 +14,7 @@ interface ProfileHeadingProps {
   analysis: Analysis;
   isDemo: boolean;
   theme: ThemeMode;
-  route: Exclude<Route, { kind: 'home' }>;
+  route: Extract<Route, { view: View }>;
   headingRef: React.Ref<HTMLHeadingElement>;
   lang: Language;
   t: TranslationSchema;

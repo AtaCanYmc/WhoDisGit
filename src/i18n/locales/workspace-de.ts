@@ -172,6 +172,12 @@ const de: WorkspaceSchema = {
   healthExplain: (version) => `Version ${version}: vier gleich gewichtete Prüfungen. Sie sagen nichts über Qualität oder Sicherheit.`,
   healthPush: (days) => `Push in den letzten ${days} Tagen`,
   healthTotal: (met, total) => `${met} von ${total} Prüfungen erfüllt`,
+  compareTitle: 'Zwei Profile vergleichen',
+  compareExplain: 'Liest zwei öffentliche Profile und ihre Repositories, aber keine Followerlisten.',
+  compareFirst: 'Erster Benutzername',
+  compareSecond: 'Zweiter Benutzername',
+  compareBtn: 'Vergleichen',
+  compareCancelled: 'Abgebrochen',
 };
 
 export default de;

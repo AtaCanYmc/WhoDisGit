@@ -9,6 +9,8 @@ const LIMITS = [
   { name: 'JavaScript, four other languages', pattern: /^(en|es|de|fr)-.*\.js$/, limit: 20 },
   { name: 'JavaScript, texts of results, five languages', pattern: /^workspace-(tr|en|es|de|fr)-.*\.js$/, limit: 30 },
   { name: 'JavaScript, results', pattern: /^ResultView-.*\.js$/, limit: 15 },
+  { name: 'JavaScript, shared by results and comparison', pattern: /^useWorkspaceTexts-.*\.js$/, limit: 3 },
+  { name: 'JavaScript, comparison', pattern: /^ComparisonPage-.*\.js$/, limit: 6 },
   { name: 'JavaScript, repository details', pattern: /^RepositoryDetailsDialog-.*\.js$/, limit: 5 },
   { name: 'JavaScript, history view', pattern: /^ObservationHistory-.*\.js$/, limit: 9 },
   { name: 'JavaScript, history storage', pattern: /^historyOperations-.*\.js$/, limit: 10 },

@@ -1,8 +1,9 @@
-import { createDataset, type Dataset, type DatasetWarning } from '../../domain/dataset';
+import type { Dataset } from '../../domain/dataset';
 import type { GithubRepo, GithubSimpleUser, GithubUser } from '../../types/github';
-import { planRequests, type DatasetBudget, type DatasetName } from './budget';
+import { planRequests, type DatasetName } from './budget';
 import type { GithubClient } from './client';
-import { fetchAllPages, type PagedResult, type PageProgress } from './pagination';
+import { collectDataset } from './collectDataset';
+import type { PageProgress } from './pagination';
 import { parseRepo, parseSimpleUser, parseUser } from './schema';
 
 export interface Analysis {
@@ -54,36 +55,22 @@ export async function analyzeProfile(
     path: string,
     parseItem: (item: unknown) => T,
   ): Promise<Dataset<T>> => {
-    const { requiredPages, allowedPages }: DatasetBudget = plan[name];
-    let result: PagedResult<T> = { items: [], reachedEnd: requiredPages === 0, totalPages: 0, error: null };
-    if (requiredPages > 0 && allowedPages > 0) {
-      result = await fetchAllPages(client, `/users/${encodeURIComponent(profile.login)}${path}`, {
-        parseItem,
-        maxPages: allowedPages,
-        signal,
-        onWait: report,
-        onPage: (progress) => {
-          pages[name] = { done: progress.done, total: requested(name, progress.total) };
-          report();
-        },
-      });
-    }
-
-    const warnings: DatasetWarning[] = [];
-    if (result.error) {
-      warnings.push({ kind: 'request_failed', reason: result.error.kind });
-      if (result.error.isRateLimit) rateLimitResetAt = Math.max(rateLimitResetAt ?? 0, result.error.resetAt ?? 0);
-    } else if (!result.reachedEnd) {
-      warnings.push({ kind: 'budget_exceeded', requiredRequests: requiredPages, availableRequests: quota?.remaining ?? null });
-      rateLimitResetAt = Math.max(rateLimitResetAt ?? 0, quota?.resetAt ?? 0);
-    }
-    return createDataset({
-      items: result.items,
-      reachedEnd: result.reachedEnd,
+    const { dataset, rateLimitResetAt: resetAt } = await collectDataset(client, {
+      path: `/users/${encodeURIComponent(profile.login)}${path}`,
+      parseItem,
+      budget: plan[name],
       expectedCount: expected[name],
-      collectedAt: now().toISOString(),
-      warnings,
+      quota,
+      now,
+      signal,
+      onWait: report,
+      onPage: (progress) => {
+        pages[name] = { done: progress.done, total: requested(name, progress.total) };
+        report();
+      },
     });
+    if (resetAt !== null) rateLimitResetAt = Math.max(rateLimitResetAt ?? 0, resetAt);
+    return dataset;
   };
 
   const [followers, following, repos] = await Promise.all([

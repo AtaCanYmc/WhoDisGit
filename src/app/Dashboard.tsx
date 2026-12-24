@@ -23,6 +23,7 @@ import { readUrlState, removeRawParam } from './urlState';
 import { edgeClass, WorkspaceHeader } from './WorkspaceHeader';
 
 const importResultView = () => import('./ResultView');
+const ComparisonPage = lazy(() => import('./ComparisonPage').then((module) => ({ default: module.ComparisonPage })));
 const ResultView = lazy(() => importResultView().then((module) => ({ default: module.ResultView })));
 
 export type StartupNotice = 'credential_link' | 'legacy_token';
@@ -58,7 +59,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [localDataRevision, setLocalDataRevision] = useState(0);
 
-  const { state, run, cancel, showDemo, saveBaseline, loadRepositoryDetails, loadRepositoryEvidence } = useAnalysis();
+  const { state, run, cancel, showDemo, saveBaseline, loadRepositoryDetails, loadRepositoryEvidence, clientFor } = useAnalysis();
   const analysis = state.status === 'success' ? state.analysis : null;
   const isHome = route.kind === 'home';
   const mainRef = useRef<HTMLElement>(null);
@@ -92,7 +93,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
     const follow = (): void => {
       const next = parseRoute(window.location);
       setRoute(next);
-      if (next.kind === 'home') cancel();
+      if (next.kind === 'home' || next.kind === 'compare') cancel();
       if (next.kind === 'demo' && route.kind !== 'demo') showDemo(demoAnalysis, demoDiff);
       if (next.kind === 'profile' && !(route.kind === 'profile' && isSameLogin(next.login, route.login))) {
         setUsername(next.login);
@@ -146,7 +147,7 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
     else mainRef.current?.focus({ preventScroll: true });
   }, [isHome]);
 
-  const view = isHome ? 'home' : route.view;
+  const view = 'view' in route ? route.view : route.kind;
   const previousView = useRef(view);
   useEffect(() => {
     if (previousView.current !== view) document.documentElement.scrollTop = 0;
@@ -160,7 +161,8 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
     }
   }, [analysis]);
 
-  const title = analysis && !isHome ? `${analysis.profile.login}: ${viewLabels(t)[route.view]} | WhoDisGit` : t.pageTitle;
+  const comparedTitle = route.kind === 'compare' && route.logins.every(Boolean) ? `${route.logins.join(', ')} | WhoDisGit` : t.pageTitle;
+  const title = analysis && 'view' in route ? `${analysis.profile.login}: ${viewLabels(t)[route.view]} | WhoDisGit` : comparedTitle;
   useEffect(() => {
     document.title = title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.pageDescription);
@@ -250,7 +252,15 @@ export const Dashboard: React.FC<{ startupNotices?: StartupNotice[] }> = ({ star
               </Notice>
             )}
 
-            {state.status === 'success' && (
+            {route.kind === 'compare' && (
+              <LoadErrorBoundary t={t}>
+                <Suspense fallback={<div className="min-h-svh" />}>
+                  <ComparisonPage logins={route.logins} token={token} clientFor={clientFor} onCompare={(logins) => go({ kind: 'compare', logins })} lang={lang} />
+                </Suspense>
+              </LoadErrorBoundary>
+            )}
+
+            {state.status === 'success' && 'view' in route && (
               <>
                 <ProfileHeading analysis={state.analysis} isDemo={isDemo} theme={theme} route={route} headingRef={headingRef} lang={lang} t={t} />
                 {rateLimitBanner}

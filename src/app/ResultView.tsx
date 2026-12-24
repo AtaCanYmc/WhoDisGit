@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useMemo } from 'react';
 import { computeRelationships } from '../domain/relationships';
 import type { LoadRepositoryDetails } from '../services/github/repositoryDetails';
 import type { LoadRepositoryEvidence } from '../services/github/repositoryEvidence';
@@ -7,10 +7,11 @@ import { ChangesView } from '../features/history/ChangesView';
 import { NetworkView } from '../features/network/NetworkView';
 import { ProfileView } from '../features/profile/ProfileView';
 import { RepositoriesView } from '../features/repositories/RepositoriesView';
-import { loadedWorkspaceTexts, loadWorkspaceTexts, type Language, type WorkspaceTexts } from '../i18n/translations';
+import type { Language, WorkspaceTexts } from '../i18n/translations';
 import type { ThemeMode } from '../types/github';
 import { LoadErrorBoundary } from './LoadErrorBoundary';
 import { routeHash, type View as ViewName } from './route';
+import { useWorkspaceTexts } from './useWorkspaceTexts';
 
 const ObservationHistory = lazy(() => import('../features/history/ObservationHistory').then((module) => ({ default: module.ObservationHistory })));
 const RepositoryDetailsDialog = lazy(() => import('../features/repositories/RepositoryDetailsDialog').then((module) => ({ default: module.RepositoryDetailsDialog })));
@@ -28,15 +29,8 @@ interface ResultViewProps {
 
 /** Loaded separately from the start page, and so are its texts. */
 export const ResultView: React.FC<ResultViewProps> = (props) => {
-  const { lang } = props;
-  const [loaded, setLoaded] = useState<{ lang: Language; hasFailed: boolean } | null>(null);
-  const t = loadedWorkspaceTexts(lang);
-  useEffect(() => {
-    if (!t) loadWorkspaceTexts(lang).then(() => setLoaded({ lang, hasFailed: false }), () => setLoaded({ lang, hasFailed: true }));
-  }, [lang, t]);
-  if (t) return <View {...props} t={t} />;
-  if (loaded?.hasFailed && loaded.lang === lang) throw new Error('The texts could not be loaded.');
-  return <div className="min-h-svh" />;
+  const t = useWorkspaceTexts(props.lang);
+  return t ? <View {...props} t={t} /> : <div className="min-h-svh" />;
 };
 
 const View: React.FC<ResultViewProps & { t: WorkspaceTexts }> = ({ view, result: { analysis, history, isDemo }, onSaveBaseline, loadRepositoryDetails, loadRepositoryEvidence, localDataRevision, theme, lang, t }) => {
