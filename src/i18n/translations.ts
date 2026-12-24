@@ -365,17 +365,30 @@ export interface WorkspaceSchema {
   bestIncomplete: string;
   bestNone: string;
   bestTied: (count: string) => string;
-  evidenceTitle: string;
   evidenceExplain: string;
   evidenceCheck: string;
   evidenceLoading: string;
-  evidenceReadme: string;
-  evidenceLicense: string;
   evidenceMissing: string;
   evidenceEmpty: string;
   evidenceUnrecognized: string;
   evidenceOutline: (size: string, headings: string, blocks: string) => string;
   evidenceUnread: (size: string) => string;
+  healthTitle: string;
+  healthThreshold: string;
+  healthActive: string;
+  healthReadme: string;
+  healthLicense: string;
+  healthMet: string;
+  healthUnmet: string;
+  healthNotChecked: string;
+  healthArchived: string;
+  healthDisabled: string;
+  healthNoPush: string;
+  healthEmpty: string;
+  healthNoTotal: string;
+  healthExplain: (version: string) => string;
+  healthPush: (days: string) => string;
+  healthTotal: (met: string, total: string) => string;
 }
 
 export type WorkspaceTexts = TranslationSchema & WorkspaceSchema;

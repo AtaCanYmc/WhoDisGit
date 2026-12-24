@@ -46,6 +46,19 @@ Dates use month and year, UTC. Invalid or missing dates show unknown. A missing 
 
 **Details** loads one repository: default branch, last push, stars and forks. The demo has no details because it sends no requests.
 
+### Maintenance checks
+
+The dialog shows four checks with the same weight, each with its reason (version 1 of the rules):
+
+| Check | Met when | Unknown when |
+| :--- | :--- | :--- |
+| Not archived or disabled | GitHub reports neither | GitHub does not report one of them |
+| Last push | The last push is at most 180 days old. You can choose 90 or 365 days | GitHub reports no date. A repository without any push does not meet the check |
+| Has a README | GitHub finds one | It was not checked yet, or the request failed |
+| Has a license file | GitHub finds one, also when it does not recognize the license | It was not checked yet, or the request failed |
+
+The total appears only when all four checks are known. An archived repository is marked as such, because no new push is expected. When GitHub reports a size of zero, the dialog says that the repository may be empty. The checks say nothing about quality or security. The chosen time is not saved. Rules: `src/domain/repositoryHealth.ts`.
+
 **Check README and license** in that dialog sends two more requests, only after the click:
 
 | Result | README | License |

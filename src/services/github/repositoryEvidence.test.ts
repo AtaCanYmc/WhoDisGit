@@ -23,6 +23,18 @@ describe('parseReadme', () => {
     expect(headingsOf('---\ntitle: x\n---\nReal\n===\n')).toBe(1);
   });
 
+  it('counts nothing inside of HTML blocks and comments', () => {
+    const outlineOf = (text: string) => parseReadme(readme(text)).outline;
+    expect(outlineOf('<!--\nHidden\n---\n\n# Hidden\n```\n-->\n# Real\n')).toEqual({ headings: 1, codeBlocks: 0 });
+    expect(outlineOf('<pre>\nUsage\n-----\n\n# no\n</pre>\n# Real\n')).toEqual({ headings: 1, codeBlocks: 0 });
+    expect(outlineOf('<div align="center">\nText\n---\n\n# Real\n\n</div>\n')).toEqual({ headings: 1, codeBlocks: 0 });
+    expect(outlineOf('<!-- short -->\nReal\n---\n')).toEqual({ headings: 1, codeBlocks: 0 });
+    // Browsers also end a comment here.
+    expect(outlineOf('<!--\nHidden\n--!>\n# Real\n')).toEqual({ headings: 1, codeBlocks: 0 });
+    expect(outlineOf('<b>Bold</b> title\n===\n')).toEqual({ headings: 1, codeBlocks: 0 });
+    expect(outlineOf('```html\n<!--\n```\n# Real\n')).toEqual({ headings: 1, codeBlocks: 1 });
+  });
+
   it('returns only counts for hostile markup', () => {
     const facts = parseReadme(readme('# <img src=x onerror=alert(1)>\n<script>alert(1)</script>\n[x](javascript:alert(1))'));
     expect(facts.outline).toEqual({ headings: 1, codeBlocks: 0 });

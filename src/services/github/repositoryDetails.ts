@@ -6,7 +6,11 @@ import { parseRepo } from './schema';
 export interface RepositoryDetails {
   repository: GithubRepo;
   defaultBranch: string | null;
-  pushedAt: string | null;
+  /** Null: nothing was ever pushed. Undefined: GitHub did not say. */
+  pushedAt: string | null | undefined;
+  disabled: boolean | undefined;
+  /** GitHub reports a size of zero, also for a short time after the first push. */
+  isEmpty: boolean;
   collectedAt: string;
 }
 
@@ -20,7 +24,9 @@ export async function getRepositoryDetails(client: GithubClient, owner: string, 
   return {
     repository,
     defaultBranch: typeof fields.default_branch === 'string' ? fields.default_branch : null,
-    pushedAt: typeof fields.pushed_at === 'string' && Number.isFinite(Date.parse(fields.pushed_at)) ? fields.pushed_at : null,
+    pushedAt: fields.pushed_at === null ? null : repository.pushed_at,
+    disabled: typeof fields.disabled === 'boolean' ? fields.disabled : undefined,
+    isEmpty: fields.size === 0,
     collectedAt: new Date().toISOString(),
   };
 }

@@ -146,7 +146,7 @@ describe('analysis', () => {
     const asked: string[] = [];
     let licenseStatus = 403;
     server.use(
-      http.get(`${API}/repos/octo/alpha`, () => HttpResponse.json({ ...octo.repos![0], default_branch: 'main' })),
+      http.get(`${API}/repos/octo/alpha`, () => HttpResponse.json({ ...octo.repos![0], default_branch: 'main', archived: false, disabled: false, pushed_at: new Date(Date.now() - 100 * 86_400_000).toISOString() })),
       http.get(`${API}/repos/octo/alpha/:file`, ({ params }) => {
         asked.push(String(params.file));
         if (params.file === 'readme') return HttpResponse.json({ name: 'README.md', size: 2500, encoding: 'base64', content: btoa('# <img src=x>\n## Use\n') });
@@ -159,15 +159,25 @@ describe('analysis', () => {
     await user.click(screen.getByRole('button', { name: `${t.repoDetails}: alpha` }));
     const dialog = within(await screen.findByRole('dialog'));
     const check = await dialog.findByRole('button', { name: t.evidenceCheck });
+    const checks = () => within(dialog.getByRole('list', { name: t.healthTitle })).getAllByRole('listitem').map(({ lastElementChild }) => lastElementChild?.textContent);
+    expect(checks()).toEqual([t.healthMet, t.healthMet, t.unknown, t.unknown]);
+    expect(dialog.getAllByText(t.healthNotChecked)).toHaveLength(2);
     expect(asked).toEqual([]);
     await user.click(check);
     expect(await dialog.findByText(t.evidenceOutline('2.5 kB', '2', '0'))).toBeInTheDocument();
     expect(dialog.getByRole('alert')).toHaveTextContent(t.errForbiddenMsg);
     expect(check).toHaveFocus();
+    // The refused request leaves its check unknown, so there is no total.
+    expect(checks()).toEqual([t.healthMet, t.healthMet, t.healthMet, t.unknown]);
+    expect(dialog.getByText(t.healthNoTotal)).toBeInTheDocument();
     licenseStatus = 200;
     await user.click(check);
     expect(await dialog.findByText(t.evidenceUnrecognized)).toBeInTheDocument();
     expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+    expect(dialog.getByText(t.healthTotal('4', '4'))).toBeInTheDocument();
+    await user.selectOptions(dialog.getByRole('combobox', { name: t.healthThreshold }), '90');
+    expect(checks()).toEqual([t.healthMet, t.healthUnmet, t.healthMet, t.healthMet]);
+    expect(dialog.getByText(t.healthTotal('3', '4'))).toBeInTheDocument();
     expect(asked.sort()).toEqual(['license', 'license', 'readme', 'readme']);
     expect(dialog.queryByRole('img')).not.toBeInTheDocument();
   });
