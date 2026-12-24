@@ -191,6 +191,8 @@ const tr: TranslationSchema = {
   cardFollowersIncomplete: (loaded, total) => `Takipçi listesi eksik: ${total} hesaptan ${loaded} tanesi.`,
   cardFollowingIncomplete: (loaded, total) => `Takip edilenler listesi eksik: ${total} hesaptan ${loaded} tanesi.`,
   cardReposIncomplete: (loaded, total) => `Depo listesi eksik: ${total} depodan ${loaded} tanesi.`,
+  compareTitle: 'İki profili karşılaştır',
+  compareBtn: 'Karşılaştır',
 };
 
 export default tr;

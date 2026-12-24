@@ -644,18 +644,21 @@ describe('comparison', () => {
         if (!found) return HttpResponse.json({}, { status: 404, headers: quotaHeaders(4000) });
         return HttpResponse.json({ ...makeUser(found.id, login), followers: found.followers, following: 0, public_repos: 1 }, { headers: quotaHeaders(4000) });
       }),
-      http.get(`${API}/users/:login/repos`, ({ params }) => HttpResponse.json([makeRepo(profiles[String(params.login)].id, { stargazers_count: profiles[String(params.login)].stars })], { headers: quotaHeaders(4000) })),
+      http.get(`${API}/users/:login/repos`, ({ params }) => HttpResponse.json([makeRepo(profiles[String(params.login)].id, { language: 'TypeScript', stargazers_count: profiles[String(params.login)].stars })], { headers: quotaHeaders(4000) })),
     );
   const side = (name: string) => within(screen.getByRole('region', { name }));
+  /** The two values of one measure. */
+  const values = async (label: string) => within((await screen.findByRole('rowheader', { name: label })).closest('tr')!).getAllByRole('cell').map((cell) => cell.textContent);
 
   it('opens from a link and shows both sides', async () => {
     const asked: string[] = [];
     serveBoth(asked);
     window.history.replaceState({}, '', '/#compare/octo/hub');
     render(<App />);
-    expect(await screen.findByText('40')).toBeInTheDocument();
-    expect(side('octo').getByText('5')).toBeInTheDocument();
-    expect(await side('hub').findByText('7')).toBeInTheDocument();
+    await waitFor(async () => expect(await values(t.metricFollowers)).toEqual(['5', '7']));
+    expect(await values(t.metricTotalStars)).toEqual(['40', '3']);
+    expect(await values('TypeScript')).toEqual(['1 (100%)', '1 (100%)']);
+    expect(screen.queryByText(t.compareSame)).not.toBeInTheDocument();
     expect(new Set(asked)).toEqual(new Set(['octo', 'hub']));
     expect(document.title).toBe('octo, hub | WhoDisGit');
     expect(localStorage.getItem('whodisgit_recent')).toBeNull();
@@ -667,8 +670,10 @@ describe('comparison', () => {
     serveBoth(asked, tokens);
     window.history.replaceState({}, '', '/#compare/octo/nobody');
     render(<App />);
-    expect(await side('octo').findByText('40')).toBeInTheDocument();
     expect(await side('nobody').findByRole('alert')).toHaveTextContent(t.errUserNotFoundTitle);
+    // The missing side is unknown, not zero.
+    expect(await values(t.metricTotalStars)).toEqual(['40', '—']);
+    expect(await values('TypeScript')).toEqual(['1 (100%)', '—']);
     asked.length = 0;
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: t.landingOptions }));
@@ -676,7 +681,7 @@ describe('comparison', () => {
     expect(asked).toEqual([]); // Typing a token sends nothing.
     profiles.nobody = { id: 3, followers: 9, stars: 1 };
     await user.click(screen.getByRole('button', { name: `${t.repoDetailsRetry}: nobody` }));
-    expect(await side('nobody').findByText('9')).toBeInTheDocument();
+    await waitFor(async () => expect(await values(t.metricFollowers)).toEqual(['5', '9']));
     delete profiles.nobody;
     expect(asked).toEqual(['nobody']);
     expect(tokens.at(-1)).toBe('Bearer session-token');
@@ -691,7 +696,7 @@ describe('comparison', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: `${t.cancelBtn}: hub` }));
     expect(side('hub').getByText(t.compareCancelled)).toBeInTheDocument();
-    expect(await side('octo').findByText('40')).toBeInTheDocument();
+    expect(await values(t.metricTotalStars)).toEqual(['40', '—']);
   });
 
   it('takes names from the form, and follows the back button', async () => {
@@ -707,13 +712,47 @@ describe('comparison', () => {
     await user.click(screen.getByRole('button', { name: t.compareBtn }));
     expect(window.location.hash).toBe('#compare/octo/hub');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(await screen.findByText('40')).toBeInTheDocument();
+    await waitFor(async () => expect(await values(t.metricTotalStars)).toEqual(['40', '3']));
     act(() => {
       window.history.replaceState({}, '', '/#compare/hub/octo');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     expect(screen.getByLabelText(t.compareFirst)).toHaveValue('hub');
-    expect(await screen.findByText('40')).toBeInTheDocument();
+    await waitFor(async () => expect(await values(t.metricTotalStars)).toEqual(['3', '40']));
+  });
+
+  it('says when both names are the same account', async () => {
+    serveBoth();
+    window.history.replaceState({}, '', '/#compare/octo/octo');
+    render(<App />);
+    expect(await screen.findByText(t.compareSame)).toBeInTheDocument();
+    expect(await values(t.metricTotalStars)).toEqual(['40', '40']);
+  });
+
+  it('shows incomplete and missing values as such', async () => {
+    serveBoth();
+    server.use(
+      http.get(`${API}/users/octo`, () => HttpResponse.json({ ...makeUser(1, 'octo'), followers: 5, following: 0, public_repos: 3, created_at: '2015-06-01T00:00:00Z' }, { headers: quotaHeaders(4000) })),
+      http.get(`${API}/users/hub/repos`, () => HttpResponse.json({}, { status: 404, headers: quotaHeaders(4000) })),
+    );
+    window.history.replaceState({}, '', '/#compare/octo/hub');
+    render(<App />);
+    await waitFor(() => expect(screen.getAllByText(t.partialTitle)).toHaveLength(2));
+    expect(await values(t.metricTotalStars)).toEqual(['≥ 40', '—']);
+    expect(await values('TypeScript')).toEqual(['≥ 1', '—']);
+    expect(await values(t.metricRepos)).toEqual(['3', '1']);
+    expect((await values(t.metricMemberSince))[0]).toContain('2015');
+    expect(await values(t.metricGists)).toEqual(['—', '—']);
+  });
+
+  it('copies a link with nothing but the names', async () => {
+    serveBoth();
+    window.history.replaceState({}, '', '/?utm=x#compare/octo/hub');
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: t.compareCopy }));
+    expect(await screen.findByText(t.compareCopied)).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/#compare/octo/hub`);
   });
 });
 

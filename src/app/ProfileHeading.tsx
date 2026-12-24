@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useState } from 'react';
 import { isComplete } from '../domain/dataset';
 import type { Language, TranslationSchema } from '../i18n/translations';
 import type { Analysis } from '../services/github/analyzeProfile';
-import { Button } from '../shared/components/Button';
+import { Button, buttonClass } from '../shared/components/Button';
 import type { ThemeMode } from '../types/github';
 import { LoadErrorBoundary } from './LoadErrorBoundary';
 import type { Route, View } from './route';
@@ -53,7 +53,11 @@ export const ProfileHeading: React.FC<ProfileHeadingProps> = ({ analysis, isDemo
             <span className="block font-semibold">{[followers, following, repos].every(isComplete) ? t.stateComplete : t.partialTitle}</span>
             <span className="text-muted">{t.collectedAt(collectedAt)}</span>
           </p>
-          <Button onClick={() => setIsCardOpen(true)}>{t.cardOpen}</Button>
+          <div className="flex flex-wrap gap-2">
+            {/* The profile of the demo does not exist on GitHub. */}
+            {!isDemo && <a href={routeHash({ kind: 'compare', logins: [profile.login, ''] })} className={buttonClass()}>{t.compareBtn}</a>}
+            <Button onClick={() => setIsCardOpen(true)}>{t.cardOpen}</Button>
+          </div>
         </div>
       </div>
       {isCardOpen && (

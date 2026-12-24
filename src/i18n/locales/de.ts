@@ -191,6 +191,8 @@ const de: TranslationSchema = {
   cardFollowersIncomplete: (loaded, total) => `Die Liste der Follower ist unvollständig: ${loaded} von ${total}.`,
   cardFollowingIncomplete: (loaded, total) => `Die Liste der gefolgten Konten ist unvollständig: ${loaded} von ${total}.`,
   cardReposIncomplete: (loaded, total) => `Die Liste der Repositories ist unvollständig: ${loaded} von ${total}.`,
+  compareTitle: 'Zwei Profile vergleichen',
+  compareBtn: 'Vergleichen',
 };
 
 export default de;

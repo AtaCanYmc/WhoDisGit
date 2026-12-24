@@ -1,20 +1,21 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { computeRepoMetrics } from '../../domain/analytics';
 import { isComplete } from '../../domain/dataset';
 import type { Language, WorkspaceTexts } from '../../i18n/translations';
 import type { GithubClient } from '../../services/github/client';
-import type { ProfileSummary } from '../../services/github/profileSummaries';
 import { Button } from '../../shared/components/Button';
 import { smallFieldClass } from '../../shared/components/Field';
 import { Notice } from '../../shared/components/Notice';
-import { formatCount } from '../../shared/format';
+import { useCopy } from '../../shared/hooks/useCopy';
 import { errorText } from '../analysis/errorText';
+import { ComparisonTables } from './ComparisonTables';
 import { useComparison } from './useComparison';
 
 interface ComparisonViewProps {
   /** From the address. An empty name is still to be entered. */
   logins: readonly [string, string];
+  /** The address of this comparison, to pass on. It holds nothing but the names. */
+  link: string;
   token: string;
   clientFor: (token: string) => GithubClient;
   onCompare: (logins: [string, string]) => void;
@@ -24,10 +25,13 @@ interface ComparisonViewProps {
 
 const cleanLogin = (value: FormDataEntryValue | null): string => (typeof value === 'string' ? value.trim().replace(/^@/, '') : '');
 
-export const ComparisonView: React.FC<ComparisonViewProps> = ({ logins, token, clientFor, onCompare, lang, t }) => {
+export const ComparisonView: React.FC<ComparisonViewProps> = ({ logins, link, token, clientFor, onCompare, lang, t }) => {
   const [first, second] = logins;
   const { sides, load, retry, cancel } = useComparison(clientFor);
   const [isIncomplete, setIsIncomplete] = useState(false);
+  const [copied, copy] = useCopy();
+  const summaries = sides.map((side) => (side.status === 'success' ? side.summary : null));
+  const isSameAccount = summaries.length > 1 && summaries.every((summary) => summary && summary.profile.id === summaries[0]?.profile.id);
 
   // The token is read when a request starts. Typing one must not start requests.
   const latestToken = useRef(token);
@@ -64,14 +68,19 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ logins, token, c
       <form onSubmit={submit} className="flex max-w-3xl flex-wrap items-end gap-4">
         {field('first', t.compareFirst, first)}
         {field('second', t.compareSecond, second)}
-        <Button type="submit" variant="primary">{t.compareBtn}</Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="submit" variant="primary">{t.compareBtn}</Button>
+          {sides.length > 0 && <Button onClick={() => copy(link)}>{t.compareCopy}</Button>}
+          <span role="status" className="text-small text-muted">{copied === link ? t.compareCopied : ''}</span>
+        </div>
       </form>
       {isIncomplete && <Notice tone="bad" role="alert"><p>{t.errMissingUsernameMsg}</p></Notice>}
+      {isSameAccount && <Notice tone="info"><p>{t.compareSame}</p></Notice>}
       {sides.length > 0 && (
         <div className="grid gap-x-14 gap-y-10 sm:grid-cols-2">
           {sides.map((side, index) => (
             // The position is the identity of a side. Both can have the same name.
-            <section key={index} aria-labelledby={`comparison-side-${index}`} className="min-w-0 space-y-4">
+            <section key={index} aria-labelledby={`comparison-side-${index}`} className="min-w-0 space-y-3">
               <h2 id={`comparison-side-${index}`} className="type-wide text-heading font-semibold wrap-anywhere">{side.status === 'success' ? side.summary.profile.login : side.login}</h2>
               <p role="status" className={side.status === 'success' ? 'sr-only' : 'text-small text-muted'}>
                 {side.status === 'loading' && t.analysisStarted(side.login)}
@@ -79,39 +88,19 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ logins, token, c
                 {side.status === 'success' && t.analysisReady(side.summary.profile.login)}
               </p>
               {side.status === 'error' && <Notice tone="bad" role="alert" title={errorText(side.error, side.login, lang, t).title}><p>{errorText(side.error, side.login, lang, t).message}</p></Notice>}
-              {side.status === 'success' && <Summary summary={side.summary} lang={lang} t={t} />}
+              {side.status === 'success' && (
+                <p className="text-small text-muted">
+                  {t.collectedAt(new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(side.summary.profileCollectedAt)))}
+                  {!isComplete(side.summary.repos) && <span className="block text-warn">{t.partialTitle}</span>}
+                </p>
+              )}
               {side.status === 'loading' && <Button onClick={() => cancel(index)} aria-label={`${t.cancelBtn}: ${side.login}`}>{t.cancelBtn}</Button>}
               {(side.status === 'cancelled' || side.status === 'error') && <Button onClick={() => retry(index, token)} aria-label={`${t.repoDetailsRetry}: ${side.login}`}>{t.repoDetailsRetry}</Button>}
             </section>
           ))}
         </div>
       )}
+      {summaries.some(Boolean) && <ComparisonTables names={sides.map((side, index) => summaries[index]?.profile.login ?? side.login)} summaries={summaries} lang={lang} t={t} />}
     </div>
-  );
-};
-
-const Summary: React.FC<{ summary: ProfileSummary; lang: Language; t: WorkspaceTexts }> = ({ summary: { profile, profileCollectedAt, repos }, lang, t }) => {
-  const exact = isComplete(repos);
-  const isUnknown = !exact && repos.items.length === 0;
-  const facts = [
-    [t.metricFollowers, formatCount(profile.followers, lang)],
-    [t.metricFollowing, formatCount(profile.following, lang)],
-    [t.metricRepos, formatCount(profile.public_repos, lang)],
-    // The sum over an incomplete list is a lower bound and says so.
-    [t.metricTotalStars, isUnknown ? t.unknown : formatCount(computeRepoMetrics(repos.items).totalStars, lang, exact)],
-  ];
-  return (
-    <>
-      <dl className="border-t border-line">
-        {facts.map(([label, value]) => (
-          <div key={label} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
-            <dt className="text-muted">{label}</dt>
-            <dd className="type-data font-semibold">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {!exact && <p className="text-small text-warn">{t.partialTitle}</p>}
-      <p className="text-small text-muted">{t.collectedAt(new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(profileCollectedAt)))}</p>
-    </>
   );
 };

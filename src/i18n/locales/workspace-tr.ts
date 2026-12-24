@@ -172,12 +172,19 @@ const tr: WorkspaceSchema = {
   healthExplain: (version) => `Sürüm ${version}: eşit ağırlıklı dört kontrol. Kalite veya güvenlik hakkında bir şey söylemez.`,
   healthPush: (days) => `Son ${days} günde push`,
   healthTotal: (met, total) => `${total} kontrolden ${met} tanesi karşılanıyor`,
-  compareTitle: 'İki profili karşılaştır',
   compareExplain: 'İki herkese açık profili ve depolarını okur. Takipçi listelerini okumaz.',
   compareFirst: 'Birinci kullanıcı adı',
   compareSecond: 'İkinci kullanıcı adı',
-  compareBtn: 'Karşılaştır',
   compareCancelled: 'İptal edildi',
+  compareFactsTitle: 'Profil ve depolar',
+  compareLanguagesTitle: 'Diller',
+  compareLanguagesNote: 'Ana diline göre herkese açık depo sayısı, fork’lar dahil. Yüzde, tüm herkese açık depolara göredir.',
+  compareMore: (count) => `Diğer diller: ${count}`,
+  compareSame: 'Her iki ad da aynı hesaba ait.',
+  compareCopy: 'Bağlantıyı kopyala',
+  compareCopied: 'Bağlantı kopyalandı.',
+  compareTopRepo: 'Tek depodaki en çok yıldız',
+  compareMeasure: 'Ölçüt',
 };
 
 export default tr;

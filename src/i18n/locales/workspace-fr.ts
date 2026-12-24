@@ -172,12 +172,19 @@ const fr: WorkspaceSchema = {
   healthExplain: (version) => `Version ${version} : quatre contrôles de même poids. Ils ne disent rien de la qualité ou de la sécurité.`,
   healthPush: (days) => `Push dans les ${days} derniers jours`,
   healthTotal: (met, total) => `${met} contrôles remplis sur ${total}`,
-  compareTitle: 'Comparer deux profils',
   compareExplain: 'Lit deux profils publics et leurs dépôts, mais pas les listes d’abonnés.',
   compareFirst: 'Premier nom d’utilisateur',
   compareSecond: 'Second nom d’utilisateur',
-  compareBtn: 'Comparer',
   compareCancelled: 'Annulé',
+  compareFactsTitle: 'Profil et dépôts',
+  compareLanguagesTitle: 'Langages',
+  compareLanguagesNote: 'Dépôts publics par langage principal, forks compris. La part se rapporte à tous les dépôts publics.',
+  compareMore: (count) => `Autres langages : ${count}`,
+  compareSame: 'Les deux noms appartiennent au même compte.',
+  compareCopy: 'Copier le lien',
+  compareCopied: 'Lien copié.',
+  compareTopRepo: 'Le plus d’étoiles dans un dépôt',
+  compareMeasure: 'Mesure',
 };
 
 export default fr;

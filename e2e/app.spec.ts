@@ -122,7 +122,7 @@ for (const theme of ['light', 'dark'] as const) {
   test(`compares two profiles from a link on a narrow screen (${theme})`, async ({ page, requests }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, '/#compare/octo/nobody', theme);
-    await expect(page.getByRole('region', { name: 'octo' }).getByRole('definition').first()).toHaveText('1,200');
+    await expect(page.getByRole('row', { name: new RegExp(`^${t.metricFollowers}`) }).getByRole('cell')).toHaveText(['1,200', '—']);
     await expect(page.getByRole('region', { name: 'nobody' }).getByRole('alert')).toBeVisible();
     expect(requests.filter(isApiRequest).some((url) => /follow/.test(url))).toBe(false);
     expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
@@ -132,6 +132,24 @@ for (const theme of ['light', 'dark'] as const) {
     expect(requests.filter(isApiRequest).map((url) => new URL(url).pathname).sort()).toEqual(['/users/nobody', '/users/nobody', '/users/octo', '/users/octo/repos']);
   });
 }
+
+test('leads to a comparison from the start page and from a result', async ({ page }) => {
+  await open(page);
+  await page.getByRole('link', { name: t.compareTitle }).click();
+  await expect(page.getByRole('heading', { name: t.compareTitle })).toBeVisible();
+  await expect(page.locator('main')).toBeFocused();
+  await page.goBack();
+  await analyze(page);
+  await page.getByRole('link', { name: t.compareBtn, exact: true }).click();
+  await expect(page.getByLabel(t.compareFirst)).toHaveValue('octo');
+  await page.getByLabel(t.compareSecond).fill('octo');
+  await page.getByRole('button', { name: t.compareBtn, exact: true }).click();
+  await expect(page.getByText(t.compareSame)).toBeVisible();
+  await expect(page).toHaveURL(/#compare\/octo\/octo$/);
+  await page.goBack();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: /Octo Cat/ })).toBeVisible();
+});
 
 test('manages saved observations with the keyboard, and keeps the list after going back', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });

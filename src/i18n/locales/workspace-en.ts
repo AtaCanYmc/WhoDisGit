@@ -172,12 +172,19 @@ const en: WorkspaceSchema = {
   healthExplain: (version) => `Version ${version}: four checks with the same weight. They say nothing about quality or security.`,
   healthPush: (days) => `Push in the last ${days} days`,
   healthTotal: (met, total) => `${met} of ${total} checks met`,
-  compareTitle: 'Compare two profiles',
   compareExplain: 'Reads two public profiles and their repositories, but no follower lists.',
   compareFirst: 'First username',
   compareSecond: 'Second username',
-  compareBtn: 'Compare',
   compareCancelled: 'Cancelled',
+  compareFactsTitle: 'Profile and repositories',
+  compareLanguagesTitle: 'Languages',
+  compareLanguagesNote: 'Public repositories by primary language, including forks. The share is of all public repositories.',
+  compareMore: (count) => `Further languages: ${count}`,
+  compareSame: 'Both names belong to the same account.',
+  compareCopy: 'Copy link',
+  compareCopied: 'Link copied.',
+  compareTopRepo: 'Most stars in one repository',
+  compareMeasure: 'Measure',
 };
 
 export default en;
