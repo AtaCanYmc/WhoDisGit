@@ -40,7 +40,7 @@ const HTML_TAG_ALONE = /^ {0,3}<\/?[a-z][a-z0-9-]*(?:[ \t][^<>]*)?\/?>[ \t]*$/i;
 
 /** What ends the HTML that starts in this line, or null when the line starts none. Follows the rules of Markdown. */
 function htmlEndOf(line: string, followsParagraph: boolean): RegExp | null {
-  if (/^ {0,3}<!--/.test(line)) return /-->/;
+  if (/^ {0,3}<!--/.test(line)) return /--!?>/;
   if (/^ {0,3}<(?:pre|script|style|textarea)(?:[ \t>]|$)/i.test(line)) return /<\/(?:pre|script|style|textarea)>/i;
   return HTML_BLOCK.test(line) || (!followsParagraph && HTML_TAG_ALONE.test(line)) ? /^[ \t]*$/ : null;
 }
